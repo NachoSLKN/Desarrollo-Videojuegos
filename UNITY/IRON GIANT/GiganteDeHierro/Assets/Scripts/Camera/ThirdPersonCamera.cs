@@ -1,85 +1,178 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
+/// <summary>
+/// Cámara orbital de tercera persona para CharacterTest.
+/// Es independiente de la rotación del jugador: WASD lo mueve respecto a la cámara.
+/// </summary>
+[RequireComponent(typeof(Camera))]
 public class ThirdPersonCamera : MonoBehaviour
 {
     [Header("Objetivo")]
     [SerializeField] private Transform target;
+    [SerializeField, Min(0f)] private float lookHeight = 2.2f;
 
-    [Header("Offset")]
-    [SerializeField] private Vector3 offset = new Vector3(0f, 8f, -12f);
+    [Header("Órbita")]
+    [SerializeField, Min(1f)] private float distance = 7f;
+    [SerializeField] private float initialPitch = 15f;
+    [SerializeField] private float minPitch = -30f;
+    [SerializeField] private float maxPitch = 65f;
+    [SerializeField, Min(0.01f)] private float mouseSensitivity = 0.12f;
+    [SerializeField, Min(0f)] private float gamepadLookSpeed = 145f;
 
     [Header("Suavizado")]
-    [SerializeField] private float followSpeed = 5f;
-    [SerializeField] private float rotationSpeed = 6f;
+    [SerializeField, Min(0.01f)] private float followSmoothTime = 0.10f;
 
-    [Header("Movimiento cámara")]
-    [SerializeField] private float bobAmount = 0.05f;
-    [SerializeField] private float bobSpeed = 3f;
+    [Header("Zoom")]
+    [SerializeField, Min(1f)] private float minDistance = 3f;
+    [SerializeField, Min(1f)] private float maxDistance = 12f;
+    [SerializeField, Min(0f)] private float zoomSensitivity = 0.01f;
 
-    [Header("Paso gigante")]
-    [SerializeField] private float stepShake = 0.08f;
-    [SerializeField] private float stepShakeSpeed = 10f;
+    [Header("Cursor (escena de pruebas)")]
+    [SerializeField] private bool lockCursor = true;
 
-    private float bobTimer;
-    private float shake;
+    private float yaw;
+    private float pitch;
+    private Vector3 followVelocity;
+    private bool initialized;
 
-    void LateUpdate()
+    private void Start()
     {
-        if (target == null)
-            return;
-
-        Vector3 desiredPosition =
-            target.position +
-            target.rotation * offset;
-
-        bool moving =
-            Vector3.Distance(target.position, previousPosition) > 0.001f;
-
-        if (moving)
+        if (target != null)
         {
-            bobTimer += Time.deltaTime * bobSpeed;
-
-            desiredPosition.y += Mathf.Sin(bobTimer) * bobAmount;
-
-            shake = Mathf.Lerp(
-                shake,
-                Mathf.Sin(Time.time * stepShakeSpeed) * stepShake,
-                Time.deltaTime * 8f);
-
-            desiredPosition += transform.right * shake;
-        }
-        else
-        {
-            bobTimer = 0f;
-            shake = Mathf.Lerp(shake, 0f, Time.deltaTime * 6f);
+            InitializeOrbit();
         }
 
-        transform.position = Vector3.Lerp(
-            transform.position,
-            desiredPosition,
-            followSpeed * Time.deltaTime);
-
-        Quaternion targetRotation =
-            Quaternion.LookRotation(
-                target.position + Vector3.up * 5f - transform.position);
-
-        transform.rotation = Quaternion.Slerp(
-            transform.rotation,
-            targetRotation,
-            rotationSpeed * Time.deltaTime);
-
-        previousPosition = target.position;
+        if (lockCursor)
+        {
+            CaptureCursor();
+        }
     }
 
-    private Vector3 previousPosition;
+    private void Update()
+    {
+        if (!lockCursor || Keyboard.current == null)
+        {
+            return;
+        }
+
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else if (Mouse.current != null &&
+                 Mouse.current.leftButton.wasPressedThisFrame &&
+                 Cursor.lockState != CursorLockMode.Locked)
+        {
+            CaptureCursor();
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (target == null)
+        {
+            return;
+        }
+
+        if (!initialized)
+        {
+            InitializeOrbit();
+        }
+
+        // El movimiento del ratón se mide en píxeles por frame: no multiplicar por deltaTime.
+        if (Mouse.current != null && (!lockCursor || Cursor.lockState == CursorLockMode.Locked))
+        {
+            Vector2 mouseDelta = Mouse.current.delta.ReadValue();
+            yaw += mouseDelta.x * mouseSensitivity;
+            pitch -= mouseDelta.y * mouseSensitivity;
+
+            float scroll = Mouse.current.scroll.ReadValue().y;
+            distance -= scroll * zoomSensitivity;
+        }
+
+        if (Gamepad.current != null)
+        {
+            Vector2 stick = Gamepad.current.rightStick.ReadValue();
+            if (stick.sqrMagnitude > 0.01f)
+            {
+                yaw += stick.x * gamepadLookSpeed * Time.deltaTime;
+                pitch -= stick.y * gamepadLookSpeed * Time.deltaTime;
+            }
+        }
+
+        pitch = Mathf.Clamp(pitch, Mathf.Min(minPitch, maxPitch), Mathf.Max(minPitch, maxPitch));
+        distance = Mathf.Clamp(distance, Mathf.Min(minDistance, maxDistance), Mathf.Max(minDistance, maxDistance));
+
+        Vector3 pivot = GetPivot();
+        Quaternion orbitRotation = Quaternion.Euler(pitch, yaw, 0f);
+        Vector3 desiredPosition = pivot + orbitRotation * new Vector3(0f, 0f, -distance);
+
+        transform.position = Vector3.SmoothDamp(
+            transform.position, desiredPosition, ref followVelocity, followSmoothTime);
+
+        Vector3 lookDirection = pivot - transform.position;
+        if (lookDirection.sqrMagnitude > 0.0001f)
+        {
+            transform.rotation = Quaternion.LookRotation(lookDirection, Vector3.up);
+        }
+    }
+
+    private Vector3 GetPivot()
+    {
+        return target.position + Vector3.up * lookHeight;
+    }
+
+    private void InitializeOrbit()
+    {
+        yaw = target.eulerAngles.y;
+        pitch = initialPitch;
+        distance = Mathf.Clamp(distance, Mathf.Min(minDistance, maxDistance), Mathf.Max(minDistance, maxDistance));
+
+        Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
+        Vector3 pivot = GetPivot();
+        transform.position = pivot + rotation * new Vector3(0f, 0f, -distance);
+        transform.rotation = Quaternion.LookRotation(pivot - transform.position, Vector3.up);
+        followVelocity = Vector3.zero;
+        initialized = true;
+    }
 
     public void SetTarget(Transform newTarget)
     {
         target = newTarget;
+        followVelocity = Vector3.zero;
 
-        if (target != null)
+        if (target == null)
         {
-            previousPosition = target.position;
+            return;
+        }
+
+        if (!initialized)
+        {
+            InitializeOrbit();
+            return;
+        }
+
+        // Conservar el ángulo al cambiar de personaje, pero saltar a su nueva posición.
+        Vector3 pivot = GetPivot();
+        Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
+        transform.position = pivot + rotation * new Vector3(0f, 0f, -distance);
+        transform.rotation = Quaternion.LookRotation(pivot - transform.position, Vector3.up);
+    }
+
+    private void CaptureCursor()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+    }
+
+    private void OnDisable()
+    {
+        if (lockCursor)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
     }
 }

@@ -8,6 +8,12 @@ public class IronGiantMovement : MonoBehaviour
     [SerializeField] private float walkSpeed = 2.5f;
     [SerializeField] private float runSpeed = 6f;
     [SerializeField] private float rotationSpeed = 8f;
+    [SerializeField] private float groundAcceleration = 14f;
+    [SerializeField] private float groundDeceleration = 20f;
+
+    [Header("Camera-relative movement")]
+    [Tooltip("Main Camera: movement follows the horizontal direction of the camera.")]
+    [SerializeField] private Transform cameraTransform;
 
     [Header("Flying")]
     [SerializeField] private float flySpeed = 8f;
@@ -40,6 +46,7 @@ public class IronGiantMovement : MonoBehaviour
     private Vector2 moveInput;
     private float flyVerticalInput;
     private float verticalVelocity;
+    private Vector3 horizontalVelocity;
 
     private bool isSprinting;
     private bool isPushing;
@@ -61,6 +68,19 @@ public class IronGiantMovement : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+
+        if (cameraTransform == null && Camera.main != null)
+        {
+            cameraTransform = Camera.main.transform;
+        }
+
+        if (cameraTransform == null)
+        {
+            Debug.LogWarning(
+                "IronGiantMovement: assign the Main Camera in Camera Transform for camera-relative controls.",
+                this
+            );
+        }
 
         if (animator == null)
         {
@@ -166,6 +186,7 @@ public class IronGiantMovement : MonoBehaviour
         }
 
         isFlying = !isFlying;
+        horizontalVelocity = Vector3.zero;
 
         if (isFlying)
         {
@@ -248,82 +269,73 @@ public class IronGiantMovement : MonoBehaviour
         }
     }
 
-    private void MoveOnGround()
+    // The input is interpreted in the horizontal reference frame of the camera.
+    // Preserves analog stick intensity and ignores camera pitch.
+    private Vector3 GetCameraRelativeDirection()
     {
-        Vector3 direction = new Vector3(
-            moveInput.x,
-            0f,
-            moveInput.y
+        Vector3 inputDirection = new Vector3(moveInput.x, 0f, moveInput.y);
+
+        if (cameraTransform == null && Camera.main != null)
+        {
+            cameraTransform = Camera.main.transform;
+        }
+
+        if (cameraTransform == null)
+        {
+            // Fallback for a scene without a Main Camera; assign it in Inspector.
+            return inputDirection;
+        }
+
+        Quaternion cameraYaw = Quaternion.Euler(
+            0f, cameraTransform.eulerAngles.y, 0f
         );
 
-        bool isMoving =
-            direction.sqrMagnitude > 0.01f;
+        return cameraYaw * inputDirection;
+    }
+
+    private void MoveOnGround()
+    {
+        Vector3 direction = GetCameraRelativeDirection();
+        bool isMoving = direction.sqrMagnitude > 0.01f;
 
         if (isMoving)
         {
-            direction.Normalize();
-            RotateTowards(direction);
+            RotateTowards(direction.normalized);
         }
+
+        float movementSpeed = isSprinting ? runSpeed : walkSpeed;
+        Vector3 targetVelocity = direction * movementSpeed;
+        float changeRate = isMoving ? groundAcceleration : groundDeceleration;
+
+        horizontalVelocity = Vector3.MoveTowards(
+            horizontalVelocity,
+            targetVelocity,
+            Mathf.Max(0f, changeRate) * Time.deltaTime
+        );
 
         if (!isGrounded)
         {
-            verticalVelocity +=
-                gravity * Time.deltaTime;
+            verticalVelocity += gravity * Time.deltaTime;
         }
 
-        float horizontalSpeed = 0f;
-
-        if (isMoving)
-        {
-            horizontalSpeed = isSprinting
-                ? runSpeed
-                : walkSpeed;
-        }
-
-        Vector3 velocity =
-            direction * horizontalSpeed +
-            Vector3.up * verticalVelocity;
-
-        characterController.Move(
-            velocity * Time.deltaTime
-        );
+        Vector3 velocity = horizontalVelocity + Vector3.up * verticalVelocity;
+        characterController.Move(velocity * Time.deltaTime);
     }
 
     private void MoveFlying()
     {
-        Vector3 horizontalDirection =
-            new Vector3(
-                moveInput.x,
-                0f,
-                moveInput.y
-            );
-
-        if (horizontalDirection.sqrMagnitude > 1f)
-        {
-            horizontalDirection.Normalize();
-        }
+        Vector3 horizontalDirection = GetCameraRelativeDirection();
 
         if (horizontalDirection.sqrMagnitude > 0.01f)
         {
-            RotateTowards(
-                horizontalDirection
-            );
+            RotateTowards(horizontalDirection.normalized);
         }
 
-        Vector3 horizontalVelocity =
-            horizontalDirection * flySpeed;
-
-        Vector3 verticalVelocityVector =
-            Vector3.up *
-            flyVerticalInput *
-            verticalFlySpeed;
-
-        Vector3 finalVelocity =
-            horizontalVelocity +
-            verticalVelocityVector;
+        Vector3 horizontalFlightVelocity = horizontalDirection * flySpeed;
+        Vector3 verticalFlightVelocity = Vector3.up * flyVerticalInput * verticalFlySpeed;
 
         characterController.Move(
-            finalVelocity * Time.deltaTime
+            (horizontalFlightVelocity + verticalFlightVelocity) * Time.deltaTime
         );
     }
 
@@ -502,6 +514,7 @@ public class IronGiantMovement : MonoBehaviour
         isFlying = false;
 
         verticalVelocity = 0f;
+        horizontalVelocity = Vector3.zero;
 
         /*
          * Aquí sí limpiamos todo porque el componente
