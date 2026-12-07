@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34186eccdb76fa24989d50e159a9358e, type: 3}
+  m_Name: Aurora_Sport
+  m_EditorClassIdentifier: Assembly-CSharp::AuroraVehicles.VehicleDefinition
+  prefab: {fileID: 5403184015725687566, guid: 4b34a93dae31bb94cb61f605e6f3efd6, type: 3}
+  dimensions: {x: 2.38, y: 1.713, z: 4.755}
+  wheelRadius: 0.444
+  wheelbase: 2.86
+  wheelCentres:
+  - {x: -0.9699999, y: 0.444, z: 1.4300001}
+  - {x: 0.97000015, y: 0.444, z: 1.4299998}
+  - {x: -0.97000015, y: 0.444, z: -1.4299998}
+  - {x: 0.9699999, y: 0.444, z: -1.4300001}

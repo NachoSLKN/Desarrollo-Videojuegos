@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34186eccdb76fa24989d50e159a9358e, type: 3}
+  m_Name: Metro_Hatch
+  m_EditorClassIdentifier: Assembly-CSharp::AuroraVehicles.VehicleDefinition
+  prefab: {fileID: 8766805373991231047, guid: b01ccee1d9602e04b90e2ee9fc711f71, type: 3}
+  dimensions: {x: 2.02, y: 1.603, z: 3.945}
+  wheelRadius: 0.34
+  wheelbase: 2.31
+  wheelCentres:
+  - {x: -0.79999995, y: 0.34, z: 1.1300001}
+  - {x: 0.8000001, y: 0.34, z: 1.1299999}
+  - {x: -0.8000001, y: 0.34, z: -1.1799998}
+  - {x: 0.79999995, y: 0.34, z: -1.1800001}

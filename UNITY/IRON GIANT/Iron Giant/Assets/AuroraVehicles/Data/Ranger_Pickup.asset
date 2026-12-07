@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34186eccdb76fa24989d50e159a9358e, type: 3}
+  m_Name: Ranger_Pickup
+  m_EditorClassIdentifier: Assembly-CSharp::AuroraVehicles.VehicleDefinition
+  prefab: {fileID: 1669668272841126120, guid: ae333e9105c661b44ba1ac31d0d8a6af, type: 3}
+  dimensions: {x: 2.3900003, y: 1.9316, z: 5.2250004}
+  wheelRadius: 0.445
+  wheelbase: 3.1
+  wheelCentres:
+  - {x: -0.9849999, y: 0.445, z: 1.5400001}
+  - {x: 0.98500013, y: 0.445, z: 1.5399998}
+  - {x: -0.98500013, y: 0.445, z: -1.5599998}
+  - {x: 0.9849999, y: 0.445, z: -1.5600001}

@@ -1,0 +1,7 @@
+Aurora Vehicles - Third-Party Notices
+
+No external font files, music, audio, textures, manufacturer logos, or third-party runtime code are bundled in this package.
+
+The sports-car base geometry was supplied in the workspace by the publisher. The publisher must retain evidence of its provenance and rights to redistribute it. Nine additional vehicle models, replacement wheels, palette textures and package preparation were produced with AI-assisted Blender Python and Unity Editor tooling.
+
+Unity and Blender are authoring tools, not redistributed components. URP is obtained separately through Unity's package registry and is subject to its own Unity package licence.

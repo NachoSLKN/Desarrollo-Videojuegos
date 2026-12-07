@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34186eccdb76fa24989d50e159a9358e, type: 3}
+  m_Name: Trail_SUV
+  m_EditorClassIdentifier: Assembly-CSharp::AuroraVehicles.VehicleDefinition
+  prefab: {fileID: 1403601607583595258, guid: 8672a499b23e0434396f958a58410fd9, type: 3}
+  dimensions: {x: 2.3100002, y: 2.0263002, z: 4.5975}
+  wheelRadius: 0.435
+  wheelbase: 2.71
+  wheelCentres:
+  - {x: -0.9449999, y: 0.435, z: 1.3400002}
+  - {x: 0.9450001, y: 0.435, z: 1.3399999}
+  - {x: -0.9450001, y: 0.435, z: -1.3699999}
+  - {x: 0.9449999, y: 0.435, z: -1.3700001}

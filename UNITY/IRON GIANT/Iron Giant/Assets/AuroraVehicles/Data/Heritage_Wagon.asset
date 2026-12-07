@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34186eccdb76fa24989d50e159a9358e, type: 3}
+  m_Name: Heritage_Wagon
+  m_EditorClassIdentifier: Assembly-CSharp::AuroraVehicles.VehicleDefinition
+  prefab: {fileID: 3313216586397771079, guid: 53d9939de697d7949818edc72ade2a2b, type: 3}
+  dimensions: {x: 2.2, y: 1.7075001, z: 4.895}
+  wheelRadius: 0.355
+  wheelbase: 2.8899999
+  wheelCentres:
+  - {x: -0.88999987, y: 0.355, z: 1.4600002}
+  - {x: 0.8900001, y: 0.355, z: 1.4599999}
+  - {x: -0.8900001, y: 0.355, z: -1.4299998}
+  - {x: 0.88999987, y: 0.355, z: -1.4300001}

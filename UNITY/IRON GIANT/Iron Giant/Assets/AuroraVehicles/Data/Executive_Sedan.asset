@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34186eccdb76fa24989d50e159a9358e, type: 3}
+  m_Name: Executive_Sedan
+  m_EditorClassIdentifier: Assembly-CSharp::AuroraVehicles.VehicleDefinition
+  prefab: {fileID: 7253573068759278215, guid: 3f23cff29fd1a544b952f3a23d4abc42, type: 3}
+  dimensions: {x: 2.17, y: 1.5830001, z: 4.8450003}
+  wheelRadius: 0.365
+  wheelbase: 2.81
+  wheelCentres:
+  - {x: -0.8749999, y: 0.365, z: 1.3900001}
+  - {x: 0.8750001, y: 0.365, z: 1.3899999}
+  - {x: -0.8750001, y: 0.365, z: -1.4199998}
+  - {x: 0.8749999, y: 0.365, z: -1.4200001}

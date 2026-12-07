@@ -1,0 +1,23 @@
+﻿/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Bb]uild/
+/[Bb]uilds/
+/.vs/
+/.idea/
+/.vscode/
+/[Mm]emory[Cc]aptures/
+/[Rr]ecordings/
+/[Bb]ackups/
+*.csproj
+*.sln
+*.slnx
+*.cs.bak
+*.tmp
+*.bak
+
+fmod_editor.log
+
+/Assets/Shaders/Flat Kit Toon Shading and Water v4.9.8/*.unitypackage
