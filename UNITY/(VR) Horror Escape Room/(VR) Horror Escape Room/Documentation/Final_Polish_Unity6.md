@@ -245,3 +245,28 @@ El menú inicial es un único panel físico situado delante del acceso, con el l
 
 No se restauró la escena antigua ni se hizo push a GitHub.
 
+
+---
+
+## Iteración final de puertas, altura y modelos de mando
+
+La escena guardada es `Assets/Scenes/ProyectoCasaVR.unity`. Se trabajó con Unity **6000.3.17f1**, Unity CLI **1.3.0**, XRI **3.3.1** y OpenXR **1.16.1**. La copia de seguridad local previa está en `E:\Unity\CasaVR-Iteration-Backup-20261208-001434` e incluye `Assets`, `Packages`, `ProjectSettings` y `Documentation`.
+
+- **Opciones → Modelo de mando.** MANOS y MANDOS alternan los modelos izquierdo y derecho del rig original. Ambos usan las poses, acciones e interactores de los mandos. `CasaSession` guarda la selección en `CasaVR.Options.v1`. Esta escena usa OpenXR con mandos y carece de un rig activo de seguimiento óptico de manos.
+- **Puerta D-A y cofre.** La puerta abre al acercarse desde el pasillo. El cierre empieza cuando se supera el plano de la puerta con margen para el radio y la tolerancia de la cápsula. El bloqueador sirve a la locomoción continua, la protección de desplazamiento de cabeza y la validación del teletransporte. El cruce se hace a pie mientras el objetivo está pendiente. La interacción con el cofre desde dentro completa el objetivo y vuelve a abrir la puerta.
+- **Puerta D-B y salida.** D-B queda cerrada hasta activar su placa de objetivo y después permanece abierta. Ambas puertas interiores muestrean la misma curva de Animator en ambos sentidos durante un segundo, con bloqueo sólido hasta que la apertura termina. La salida principal sigue vinculada a los cinco objetivos y muestra **HAS ESCAPADO** tras cruzarla.
+- **Continuar.** El checkpoint v1 conserva la carga de partidas anteriores. El indicador opcional `chestRoom` reanuda dentro de la sala si se guardó durante el encierro. La máscara de objetivos reconstruye el estado del cofre y de ambas puertas al cargar.
+- **Altura.** Se ajustaron a **1,75 m** el offset nominal del XR Origin, la cápsula inicial y la cámara de escritorio. En Simulator se usa ese offset. OpenXR conserva la pose del visor y la altura física cuando el origen de tracking se configura a nivel de suelo. Se elevaron los nueve controles con sus placas, textos e interactores a `Y = 75.48` sobre el plano transitable de referencia `Y = 74.00`, a **1,48 m**.
+
+### Validación ejecutada
+
+| Prueba | Resultado |
+| --- | --- |
+| Unity CLI, recompilación y consola | Compilación finalizada. 0 errores en consola. |
+| Escena principal | 0 componentes con scripts faltantes, contando objetos inactivos. Se recorrieron las referencias de juego al ejecutar la partida. |
+| Simulator y escritorio | Cámara a 1,75 m en ambos modos. Ambos modelos de mano y mando alternaron en Simulator. MANDOS se restauró tras cargar de nuevo la escena. Escritorio permitió continuar y mover el personaje. |
+| Recorrido automatizado en Simulator | Se usó el Character Controller para cruzar umbrales, con reposicionamiento entre estaciones. Se probó el cierre principal, la apertura de D-A al llegar, la espera con la cápsula en el umbral, el bloqueo físico y la denegación de teletransporte. Se invocaron los eventos serializados de las placas, se verificó la apertura de D-A y D-B, la máscara 31/31 y el panel final al cruzar la salida. |
+| Alcance de las placas | Rayos físicos cortos alcanzaron los colliders de las nueve placas elevadas. |
+| Guardado y carga | Se verificó el guardado al entrar y al abrir el cofre. Se recargó la escena y se continuó dentro de la sala bloqueada. Un guardado v1 antiguo con ambos objetivos completados abrió las dos puertas interiores. |
+
+La prueba automatizada usó eventos de selección de XRI y rayos físicos. Quedan pendientes el recorrido continuo con entrada real de los mandos, la ergonomía en estéreo y la altura y el seguimiento en un visor OpenXR físico. El Editor quedó fuera de Play Mode con las preferencias y el guardado originales restaurados.

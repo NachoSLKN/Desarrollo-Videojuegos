@@ -735,7 +735,7 @@ Transform:
   m_GameObject: {fileID: 68451679}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0.38063064, z: -0, w: 0.92472714}
-  m_LocalPosition: {x: 478.24582, y: 75.23, z: 701.6515}
+  m_LocalPosition: {x: 478.24582, y: 75.48, z: 701.6515}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2261,6 +2261,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   anim: {fileID: 122750899}
+  blocker: {fileID: 919132149602701852}
+  approach: {fileID: 122750901}
+  chestRoom: 1
+  roomInterior: {fileID: 1547557387}
 --- !u!65 &122750901
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2298,9 +2302,17 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Mano
       objectReference: {fileID: 0}
+    - target: {fileID: 1680501587, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.75
+      objectReference: {fileID: 0}
     - target: {fileID: 153982007679157697, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_MoveSpeed
       value: 8.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1178791450436251564, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      propertyPath: m_CameraYOffset
+      value: 1.75
       objectReference: {fileID: 0}
     - target: {fileID: 1717954561962503725, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_Name
@@ -2351,8 +2363,16 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6232745470614056090, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      propertyPath: m_Height
+      value: 1.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 6232745470614056090, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_Radius
       value: 0.24
+      objectReference: {fileID: 0}
+    - target: {fileID: 6232745470614056090, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      propertyPath: m_Center.y
+      value: 0.91
       objectReference: {fileID: 0}
     - target: {fileID: 6232745470614056090, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_SkinWidth
@@ -2966,7 +2986,7 @@ Transform:
   m_GameObject: {fileID: 209598087}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.9889742, z: -0, w: -0.14808765}
-  m_LocalPosition: {x: 464.7604, y: 75.23, z: 724.9792}
+  m_LocalPosition: {x: 464.7604, y: 75.48, z: 724.9792}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3960,7 +3980,7 @@ Transform:
   m_GameObject: {fileID: 279215784}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.8248313, z: -0, w: 0.5653789}
-  m_LocalPosition: {x: 514.6166, y: 75.23, z: 735.59753}
+  m_LocalPosition: {x: 514.6166, y: 75.48, z: 735.59753}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4202,6 +4222,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   anim: {fileID: 290605211}
+  roomDoor: {fileID: 122750900}
 --- !u!1 &294511873
 GameObject:
   m_ObjectHideFlags: 0
@@ -8183,6 +8204,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ListaObjetivosCasa
   textoObjetivos: {fileID: 215386780}
+  contador: {fileID: 0}
+  barraProgreso: {fileID: 0}
 --- !u!4 &759740093
 Transform:
   m_ObjectHideFlags: 0
@@ -9137,7 +9160,7 @@ Transform:
   m_GameObject: {fileID: 873165074}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.92302734, z: -0, w: -0.38473436}
-  m_LocalPosition: {x: 434.22318, y: 75.23, z: 708.94946}
+  m_LocalPosition: {x: 434.22318, y: 75.48, z: 708.94946}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -12372,6 +12395,9 @@ MonoBehaviour:
   openOffsets:
   - {x: 21, y: 0, z: 0}
   animationSeconds: 1.2
+  interiorDoors:
+  - {fileID: 1386528628}
+  - {fileID: 122750900}
 --- !u!4 &1311754899
 Transform:
   m_ObjectHideFlags: 0
@@ -12402,12 +12428,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CasaSession
   rig: {fileID: 138480745}
+  desktopEyeHeight: 1.75
   flow: {fileID: 1311754898}
   desktop: {fileID: 1311754902}
   objectives: {fileID: 759740092}
   menu: {fileID: 1311754901}
   puzzleControls: {fileID: 1756548816}
   chest: {fileID: 290605212}
+  chestRoomDoor: {fileID: 122750900}
   interiorDoor: {fileID: 511923572}
   windows:
   - {fileID: 1952132782}
@@ -12686,7 +12714,7 @@ Transform:
   m_GameObject: {fileID: 1377707382}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.38473436, z: -0, w: 0.92302734}
-  m_LocalPosition: {x: 541.54987, y: 75.23, z: 764.01337}
+  m_LocalPosition: {x: 541.54987, y: 75.48, z: 764.01337}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -12794,6 +12822,7 @@ GameObject:
   - component: {fileID: 1386528630}
   - component: {fileID: 1386528629}
   - component: {fileID: 1386528628}
+  - component: {fileID: 1386528631}
   m_Layer: 0
   m_Name: PuertaDeslizanteD-B
   m_TagString: Untagged
@@ -12844,6 +12873,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   anim: {fileID: 1386528629}
+  blocker: {fileID: 1386528631}
+  approach: {fileID: 1386528630}
+  chestRoom: 0
+  roomInterior: {fileID: 0}
 --- !u!95 &1386528629
 Animator:
   serializedVersion: 7
@@ -12887,6 +12920,27 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.4648081, y: 4.130157, z: 4.902817}
   m_Center: {x: 0.13403156, y: 1.5650786, z: -0.1709879}
+--- !u!65 &1386528631
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1386528626}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.2, y: 3.8, z: 2.5}
+  m_Center: {x: 0.02, y: 1.8, z: -0.19}
 --- !u!4 &1390797104 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6dd3727e9f9fe734ab0c95ca6cc505a4, type: 3}
@@ -14331,7 +14385,7 @@ Transform:
   m_GameObject: {fileID: 1542029520}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.38473436, z: -0, w: 0.92302734}
-  m_LocalPosition: {x: 484.75922, y: 75.23, z: 821.32806}
+  m_LocalPosition: {x: 484.75922, y: 75.48, z: 821.32806}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14427,6 +14481,37 @@ MonoBehaviour:
   m_StartingInteractionStrengthFilters: []
   m_AutoFindParentInteractableInHierarchy: 0
   m_ParentInteractableObject: {fileID: 0}
+--- !u!1 &1547557386
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1547557387}
+  m_Layer: 0
+  m_Name: Punto de guardado de la sala
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1547557387
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1547557386}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.3205533, y: 0.02019562, z: -3.726918}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 543450653251700897}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1550765955
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15154,7 +15239,7 @@ Transform:
   m_GameObject: {fileID: 1665226235}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0.38063064, z: -0, w: 0.92472714}
-  m_LocalPosition: {x: 460.69315, y: 75.23, z: 813.9247}
+  m_LocalPosition: {x: 460.69315, y: 75.48, z: 813.9247}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -15970,7 +16055,7 @@ Transform:
   m_GameObject: {fileID: 1731954404}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0.38063064, z: -0, w: 0.92472714}
-  m_LocalPosition: {x: 411.00314, y: 75.23, z: 765.51263}
+  m_LocalPosition: {x: 411.00314, y: 75.48, z: 765.51263}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -18573,7 +18658,7 @@ Transform:
   m_GameObject: {fileID: 1984101794}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.38473436, z: -0, w: 0.92302734}
-  m_LocalPosition: {x: 502.5504, y: 75.23, z: 803.1448}
+  m_LocalPosition: {x: 502.5504, y: 75.48, z: 803.1448}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -20474,6 +20559,7 @@ Transform:
   - {fileID: 8098729038472217363}
   - {fileID: 5476712036417455295}
   - {fileID: 1752556010}
+  - {fileID: 1547557387}
   m_Father: {fileID: 777679239}
   m_LocalEulerAnglesHint: {x: 0, y: 45.062, z: 0}
 --- !u!1001 &551665269587507406
@@ -20925,6 +21011,7 @@ GameObject:
   - component: {fileID: 122750901}
   - component: {fileID: 122750899}
   - component: {fileID: 122750900}
+  - component: {fileID: 919132149602701852}
   m_Layer: 0
   m_Name: PuertaDeslizanteD-A
   m_TagString: Untagged
@@ -20932,6 +21019,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!65 &919132149602701852
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 919132149602701851}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.2, y: 3.8, z: 2.5}
+  m_Center: {x: 0.02, y: 1.8, z: -0.19}
 --- !u!33 &921913059835681270
 MeshFilter:
   m_ObjectHideFlags: 0

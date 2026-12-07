@@ -20,6 +20,8 @@ public class ListaObjetivosCasa : MonoBehaviour
         "Descubrir al fantasma"
     };
 
+    public bool ChestCompleted => completados[0];
+    public bool DoorCompleted => completados[1];
     public int CompletedCount { get; private set; }
     public bool AllCompleted => CompletedCount == objetivos.Length;
     public event Action AllObjectivesCompleted;

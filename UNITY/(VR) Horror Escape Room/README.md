@@ -38,3 +38,11 @@ Los scripts dentro de este repositorio representan la base del comportamiento de
 ## 🙌 Notas
 Este repositorio continuará creciendo conforme se depure y amplíe el proyecto completo.
 
+
+## Iteración Unity 6
+
+Abre la carpeta del proyecto con **Unity 6000.3.17f1** y carga `Assets/Scenes/ProyectoCasaVR.unity`. Usa **Gestor XR → 1 - Simulator** para probar en el Editor y **2 - Meta Quest Link (OpenXR)** para usar un visor compatible. El menú permite elegir el modo de escritorio.
+
+Completa los cinco objetivos para abrir la salida. La puerta de la sala del cofre se cierra tras entrar y vuelve a abrirse al completar ese objetivo. En **Opciones → Modelo de mando** puedes elegir **MANOS** o **MANDOS** para cambiar la representación de ambos mandos.
+
+[Documentación técnica y resultados de pruebas](./%28VR%29%20Horror%20Escape%20Room/Documentation/Final_Polish_Unity6.md)

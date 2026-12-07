@@ -30,6 +30,7 @@ public sealed class CasaEscapeFlow : MonoBehaviour
     [SerializeField] private Transform[] doorLeaves;
     [SerializeField] private Vector3[] openOffsets;
     [SerializeField, Min(0.1f)] private float animationSeconds = 1.2f;
+    [SerializeField] private PuertaDeslizanteZona[] interiorDoors;
 
     public Phase CurrentPhase { get; private set; }
 
@@ -58,6 +59,8 @@ public sealed class CasaEscapeFlow : MonoBehaviour
         }
 
         body = player.GetComponent<CharacterController>();
+        foreach (var door in interiorDoors)
+            if (door) door.Initialize(body, player.Camera.transform, objectives);
         initialProviders = player.GetComponentsInChildren<LocomotionProvider>(true)
             .Where(provider => provider.enabled).ToArray();
         foreach (var provider in initialProviders)
@@ -138,6 +141,9 @@ public sealed class CasaEscapeFlow : MonoBehaviour
 
         var feet = player.Camera.transform.position;
         feet.y = player.Origin.transform.position.y;
+        if (interiorDoors.Any(door => door && door.RequiresWalking(feet, destination)))
+            return false;
+
         Transform frame = doorway.transform;
         var current = frame.InverseTransformPoint(feet) - doorway.center;
         var target = frame.InverseTransformPoint(destination) - doorway.center;
@@ -173,7 +179,7 @@ public sealed class CasaEscapeFlow : MonoBehaviour
         var previous = previousHeadOffset;
         previous.y = current.y;
         Vector3 delta = origin.TransformVector(current - previous);
-        if (structuralColliders && delta.sqrMagnitude > 0.000001f)
+        if (delta.sqrMagnitude > 0.000001f)
         {
             Vector3 start = origin.TransformPoint(previous);
             float distance = delta.magnitude;
@@ -184,7 +190,8 @@ public sealed class CasaEscapeFlow : MonoBehaviour
             for (int i = 0; i < hits; i++)
             {
                 var hit = headHits[i];
-                if (hit.collider.transform.IsChildOf(structuralColliders) && Mathf.Abs(hit.normal.y) < 0.65f)
+                if ((hit.collider.transform.IsChildOf(structuralColliders) ||
+                    interiorDoors.Any(door => door && door.Blocks(hit.collider))) && Mathf.Abs(hit.normal.y) < 0.65f)
                     allowed = Mathf.Min(allowed, Mathf.Max(0f, hit.distance - 0.01f));
             }
 

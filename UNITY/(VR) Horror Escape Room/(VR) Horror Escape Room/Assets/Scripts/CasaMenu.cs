@@ -299,7 +299,7 @@ public sealed class CasaMenu : MonoBehaviour
             Toggle("Permitir teletransporte", s.teleport, () => s.teleport = !s.teleport);
             Toggle("Viñeta de confort", s.comfort, () => s.comfort = !s.comfort);
             Toggle("Mostrar brújula en VR", s.vrCompass, () => s.vrCompass = !s.vrCompass);
-            Choice("Visual de control", s.handModels ? "MANOS" : "MANDOS", () =>
+            Choice("Modelo de mando", s.handModels ? "MANOS" : "MANDOS", () =>
             {
                 s.handModels = !s.handModels;
                 session.SaveOptions();

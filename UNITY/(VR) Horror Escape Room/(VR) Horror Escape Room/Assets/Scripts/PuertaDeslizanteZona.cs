@@ -1,72 +1,102 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-public class PuertaDeslizanteZona : MonoBehaviour
+public sealed class PuertaDeslizanteZona : MonoBehaviour
 {
+    private static readonly int OpenState = Animator.StringToHash("AnimacionPuertaDeslizanteAbrir");
+
     public Animator anim;
-    private bool isOpen = false;
+    [SerializeField] private BoxCollider blocker;
+    [SerializeField] private BoxCollider approach;
+    [SerializeField] private bool chestRoom;
+    [SerializeField] private Transform roomInterior;
 
-    private bool onCooldown = false;
-    private float Cooldown = 0;
+    private CharacterController player;
+    private Transform head;
+    private ListaObjetivosCasa objectives;
+    private bool opened, entered, approached;
+    private float openness;
 
-    private bool locked = false;
+    public bool PlayerIsLockedInside => entered && !objectives.ChestCompleted;
+    public bool CanOpenChest => PlayerIsLockedInside && RoomSide(head.position) > 0f;
+    public Vector3 RoomCheckpoint => roomInterior.position;
+    public event System.Action PlayerEntered;
 
-
-    // Start is called before the first frame update
-    void Start()
+    public void RestoreEntry()
     {
+        entered = true;
+        openness = 0f;
+        ApplyPose();
+    }
+    public bool Blocks(Collider other) => other == blocker;
 
+    public void Initialize(CharacterController body, Transform camera, ListaObjetivosCasa progress)
+    {
+        player = body;
+        head = camera;
+        objectives = progress;
+        anim.speed = 0f;
+        openness = 0f;
+        ApplyPose();
     }
 
-    // Update is called once per frame
-    void Update() //Miramos si estamos haciendo la cuenta atrás de los 7 segundos y suma si es así. 
-        //Si en el frame en el que estamos la suma pasa de 7 se resetea y DIOS MIO PARA. 
+    private float RoomSide(Vector3 point)
     {
+        Vector3 normal = blocker.transform.right;
+        Vector3 center = blocker.transform.TransformPoint(blocker.center);
+        return Vector3.Dot(point - center, normal) *
+            Mathf.Sign(Vector3.Dot(roomInterior.position - center, normal));
+    }
 
-        if (onCooldown)
+    public bool RequiresWalking(Vector3 start, Vector3 destination)
+    {
+        // The chest-room entry has to observe the capsule clearing the threshold.
+        if (!chestRoom || objectives.ChestCompleted) return false;
+
+        float from = RoomSide(start);
+        float to = RoomSide(destination);
+        if ((from > 0f) == (to > 0f)) return false;
+
+        Vector3 intersection = Vector3.Lerp(start, destination, from / (from - to));
+        Vector3 local = blocker.transform.InverseTransformPoint(intersection) - blocker.center;
+        return Mathf.Abs(local.z) <= blocker.size.z * .5f + player.radius;
+    }
+
+    private void LateUpdate()
+    {
+        if (!player || !blocker || !anim) return;
+
+        if (chestRoom && !objectives.ChestCompleted)
         {
-            Cooldown += Time.deltaTime;
-            if (Cooldown > 7)
+            Vector3 position = head.position;
+            bool nearby = approach.bounds.Contains(position) &&
+                Mathf.Abs(blocker.transform.InverseTransformPoint(position).z - blocker.center.z) <= blocker.size.z * .5f;
+            float side = RoomSide(position);
+            float clearance = blocker.size.x * Mathf.Abs(blocker.transform.lossyScale.x) * .5f +
+                player.radius + player.skinWidth;
+            if (nearby && side <= 0f) approached = true;
+            if (!entered && nearby && approached && !blocker.enabled && side > clearance)
             {
-                onCooldown = false;
-                Cooldown = 0;
-
-                anim.Play("AnimacionPuertaDeslizanteCerrar");
-                locked = true;
-
+                entered = true;
+                PlayerEntered?.Invoke();
             }
+            if (!nearby && side < -clearance) approached = false;
+
+            // Keep the passage clear while the player is still straddling it.
+            opened = !entered && (nearby && approached || opened && Mathf.Abs(side) <= clearance);
         }
+        else
+            opened = chestRoom ? objectives.ChestCompleted : objectives.DoorCompleted;
 
-
-
+        float next = Mathf.MoveTowards(openness, opened ? 1f : 0f, Time.deltaTime);
+        if (next == openness) return;
+        openness = next;
+        ApplyPose();
     }
 
-
-    private void OnTriggerEnter(Collider other)
+    private void ApplyPose()
     {
-
-
-        if (other.tag == "Player" && isOpen == false && !locked)
-        {
-            Debug.Log("vamo");
-            anim.Play("AnimacionPuertaDeslizanteAbrir");
-            isOpen = true;
-            //Empezar cuenta regresiva de 7 segundos
-            onCooldown = true;
-        }
+        blocker.enabled = openness < 1f;
+        anim.Play(OpenState, 0, openness);
+        anim.Update(0f);
     }
-
-    private void OnTriggerExit(Collider other)
-    {
-
-
-        if (other.tag == "Player" && isOpen == true)
-        {
-            anim.Play("AnimacionPuertaDeslizanteCerrar");
-            isOpen = false;
-
-        }
-    }
-
 }

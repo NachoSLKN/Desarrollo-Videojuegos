@@ -37,20 +37,21 @@ public sealed class CasaSession : MonoBehaviour
     private sealed class Checkpoint
     {
         public int version;
-        public bool inside;
+        public bool inside, chestRoom;
         public int objectives, windows;
     }
 
     public const string OptionsKey = "CasaVR.Options.v1";
     public const string CheckpointKey = "CasaVR.Checkpoint.v1";
     [SerializeField] private XROrigin rig;
-    [SerializeField, Range(1.65f, 2.1f)] private float desktopEyeHeight = 1.85f;
+    [SerializeField, Range(1.65f, 2.1f)] private float desktopEyeHeight = 1.75f;
     [SerializeField] private CasaEscapeFlow flow;
     [SerializeField] private CasaDesktopController desktop;
     [SerializeField] private ListaObjetivosCasa objectives;
     [SerializeField] private CasaMenu menu;
     [SerializeField] private Transform puzzleControls;
     [SerializeField] private Baul chest;
+    [SerializeField] private PuertaDeslizanteZona chestRoomDoor;
     [SerializeField] private BotonPuertaDB interiorDoor;
     [SerializeField] private Ventana[] windows;
     [SerializeField] private GameObject[] xrControllers, handVisuals, controllerVisuals;
@@ -135,6 +136,7 @@ public sealed class CasaSession : MonoBehaviour
         fieldOfView = View.fieldOfView;
         Settings = LoadOptions(desktop.DefaultWalkSpeed, xrMove ? xrMove.moveSpeed : 8.5f);
         objectives.ProgressChanged += StoreCheckpoint;
+        if (chestRoomDoor) chestRoomDoor.PlayerEntered += StoreCheckpoint;
         foreach (var window in windows) window.Opened += StoreCheckpoint;
     }
 
@@ -157,6 +159,7 @@ public sealed class CasaSession : MonoBehaviour
     private void OnDestroy()
     {
         objectives.ProgressChanged -= StoreCheckpoint;
+        if (chestRoomDoor) chestRoomDoor.PlayerEntered -= StoreCheckpoint;
         foreach (var window in windows) if (window) window.Opened -= StoreCheckpoint;
         pauseAction?.Dispose();
     }
@@ -435,12 +438,15 @@ public sealed class CasaSession : MonoBehaviour
         {
             var body = rig.GetComponent<CharacterController>();
             body.enabled = false;
-            rig.transform.position += flow.InteriorCheckpoint - rig.transform.position -
+            bool restoreRoom = save.chestRoom && (save.objectives & 1) == 0 && chestRoomDoor;
+            Vector3 checkpoint = restoreRoom ? chestRoomDoor.RoomCheckpoint : flow.InteriorCheckpoint;
+            rig.transform.position += checkpoint - rig.transform.position -
                 Vector3.ProjectOnPlane(View.transform.position - rig.transform.position, Vector3.up);
             body.enabled = true;
+            flow.ResetHeadTracking();
             flow.RestoreInterior();
-            if ((save.objectives & 1) != 0 && chest) chest.Interact();
-            if ((save.objectives & 2) != 0 && interiorDoor) interiorDoor.Interact();
+            if (restoreRoom) chestRoomDoor.RestoreEntry();
+            if ((save.objectives & 1) != 0 && chest) chest.RestoreOpen();
             if ((save.objectives & 4) != 0 && puzzleControls)
             {
                 var butterfly = puzzleControls.Find("Liberar la mariposa")?.GetComponent<XRSimpleInteractable>();
@@ -477,6 +483,7 @@ public sealed class CasaSession : MonoBehaviour
         if (inside)
         {
             save.objectives = objectives.CompletedMask;
+            save.chestRoom = chestRoomDoor && chestRoomDoor.PlayerIsLockedInside;
             for (int i = 0; i < windows.Length; i++)
                 if (windows[i].IsOpen) save.windows |= 1 << i;
         }
