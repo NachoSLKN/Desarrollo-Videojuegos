@@ -1,0 +1,124 @@
+Unity 6000.3.17f1 · ProyectoCasaVR · XR Origin
+
+XR Origin (XR Rig) — XROrigin, CharacterController, InputActionManager, XRInputModalityManager, XRGazeAssistance (disabled)
+  Camera Offset
+    Main Camera — Camera, AudioListener, TrackedPoseDriver
+      Canvas_Objetivos — Canvas, CanvasScaler, GraphicRaycaster
+        Panel_Objetivos — CanvasRenderer, Image
+          Texto_Objetivos — CanvasRenderer, TextMeshProUGUI
+    Gaze Interactor [inactive] — XRGazeInteractor, GazeInputManager, TrackedPoseDriver
+    Gaze Stabilized [inactive] — XRTransformStabilizer
+      Gaze Stabilized Attach
+    Left Controller — ControllerInputActionManager, XRInteractionGroup, HapticImpulsePlayer, TrackedPoseDriver, SphereCollider, Rigidbody
+      Poke Interactor — XRPokeInteractor, SimpleHapticFeedback
+        Poke Point
+          Pinch_Pointer_LOD0 — SkinnedMeshRenderer
+        Poke Point Affordances
+          Poke — XRInteractorAffordanceStateProvider, MaterialPropertyBlockHelper, ColorMaterialPropertyAffordanceReceiver
+          NearFar — XRInteractorAffordanceStateProvider, MaterialPropertyBlockHelper, ColorMaterialPropertyAffordanceReceiver
+      Near-Far Interactor — NearFarInteractor, InteractionAttachController, SphereInteractionCaster, CurveInteractionCaster, SimpleHapticFeedback
+        LineVisual — CurveVisualController, LineRenderer, SortingGroup
+      Teleport Interactor — XRRayInteractor, LineRenderer, XRInteractorLineVisual, SortingGroup, SimpleHapticFeedback
+      Left Controller Visual — ControllerAnimator
+        UniversalController
+          Bumper — MeshFilter, MeshRenderer
+          Button_Home — MeshFilter, MeshRenderer
+          Controller_Base — MeshFilter, MeshRenderer
+          TouchPad — MeshFilter, MeshRenderer
+          Trigger — MeshFilter, MeshRenderer
+          XRController_Thumbstick_Buttons
+            Button_A — MeshFilter, MeshRenderer
+            Button_B — MeshFilter, MeshRenderer
+            ThumbStick — MeshFilter, MeshRenderer
+            ThumbStick_Base — MeshFilter, MeshRenderer
+      Mano izquierda · cuero oscuro — Animator, CasaHandPose
+        hands:hands_geom
+          hands:Lhand — SkinnedMeshRenderer
+        hands:l_hand_world
+          hands:b_l_hand
+            hands:b_l_grip
+            hands:b_l_hand_ignore
+            hands:b_l_index1
+              hands:b_l_index2
+                hands:b_l_index3
+                  hands:b_l_index_ignore
+            hands:b_l_middle1
+              hands:b_l_middle2
+                hands:b_l_middle3
+                  hands:b_l_middle_ignore
+            hands:b_l_pinky0
+              hands:b_l_pinky1
+                hands:b_l_pinky2
+                  hands:b_l_pinky3
+                    hands:b_l_pinky_ignore
+            hands:b_l_ring1
+              hands:b_l_ring2
+                hands:b_l_ring3
+                  hands:b_l_ring_ignore
+            hands:b_l_thumb1
+              hands:b_l_thumb2
+                hands:b_l_thumb3
+                  hands:b_l_thumb_ignore
+    Left Controller Teleport Stabilized Origin — XRTransformStabilizer
+      Left Controller Stabilized Attach
+    Right Controller — ControllerInputActionManager, XRInteractionGroup, HapticImpulsePlayer, TrackedPoseDriver, SphereCollider, Rigidbody
+      Poke Interactor — XRPokeInteractor, SimpleHapticFeedback
+        Poke Point
+          Pinch_Pointer_LOD0 — SkinnedMeshRenderer
+        Poke Point Affordances
+          Poke — XRInteractorAffordanceStateProvider, MaterialPropertyBlockHelper, ColorMaterialPropertyAffordanceReceiver
+          NearFar — XRInteractorAffordanceStateProvider, MaterialPropertyBlockHelper, ColorMaterialPropertyAffordanceReceiver
+      Near-Far Interactor — NearFarInteractor, InteractionAttachController, SphereInteractionCaster, CurveInteractionCaster, SimpleHapticFeedback
+        LineVisual — CurveVisualController, LineRenderer, SortingGroup
+      Teleport Interactor — XRRayInteractor, LineRenderer, XRInteractorLineVisual, SortingGroup, SimpleHapticFeedback
+      Right Controller Visual — ControllerAnimator
+        UniversalController
+          Bumper — MeshFilter, MeshRenderer
+          Button_Home — MeshFilter, MeshRenderer
+          Controller_Base — MeshFilter, MeshRenderer
+          TouchPad — MeshFilter, MeshRenderer
+          Trigger — MeshFilter, MeshRenderer
+          XRController_Thumbstick_Buttons
+            Button_A — MeshFilter, MeshRenderer
+            Button_B — MeshFilter, MeshRenderer
+            ThumbStick — MeshFilter, MeshRenderer
+            ThumbStick_Base — MeshFilter, MeshRenderer
+      Mano derecha · cuero oscuro — Animator, CasaHandPose
+        hands:hands_geom
+          hands:Rhand — SkinnedMeshRenderer
+        hands:r_hand_world
+          hands:b_r_hand
+            hands:b_r_grip
+            hands:b_r_hand_ignore
+            hands:b_r_index1
+              hands:b_r_index2
+                hands:b_r_index3
+                  hands:b_r_index_ignore
+            hands:b_r_middle1
+              hands:b_r_middle2
+                hands:b_r_middle3
+                  hands:b_r_middle_ignore
+            hands:b_r_pinky0
+              hands:b_r_pinky1
+                hands:b_r_pinky2
+                  hands:b_r_pinky3
+                    hands:b_r_pinky_ignore
+            hands:b_r_ring1
+              hands:b_r_ring2
+                hands:b_r_ring3
+                  hands:b_r_ring_ignore
+            hands:b_r_thumb1
+              hands:b_r_thumb2
+                hands:b_r_thumb3
+                  hands:b_r_thumb_ignore
+    Right Controller Teleport Stabilized Origin — XRTransformStabilizer
+      Right Controller Stabilized Attach
+  Locomotion — LocomotionMediator, XRBodyTransformer
+    Turn — SnapTurnProvider, ContinuousTurnProvider
+    Move — DynamicMoveProvider
+    Grab Move [inactive] — GrabMoveProvider, GrabMoveProvider, TwoHandedGrabMoveProvider
+    Teleportation — TeleportationProvider (disabled), CasaTeleportationProvider
+    Climb — ClimbProvider
+      Climb Teleport — ClimbTeleportInteractor, ClimbTeleportDestinationIndicator
+    Gravity — GravityProvider
+    Jump — JumpProvider
