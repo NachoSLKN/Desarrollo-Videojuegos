@@ -1,4 +1,4 @@
-# VR Escape Room de Terror – Proyecto en Unity
+# Horror Escape Room VR (2023–2026)
 
 ![Portada](Screenshots/portada.png)
 

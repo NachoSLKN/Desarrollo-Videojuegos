@@ -162,6 +162,24 @@
                       "github":  "https://github.com/NachoSLKN/Desarrollo-Videojuegos/tree/main/UNITY/UnityCardBattler",
                       "readme":  "https://github.com/NachoSLKN/Desarrollo-Videojuegos/blob/main/UNITY/UnityCardBattler/README.md",
                       "imageUrl":  "https://raw.githubusercontent.com/NachoSLKN/Desarrollo-Videojuegos/main/UNITY/UnityCardBattler/Portada.png"
+                  },
+                  {
+                      "id":  "horror-escape-room-vr",
+                      "title":  "Horror Escape Room VR",
+                      "engine":  "Unity",
+                      "folder":  "UNITY/(VR) Horror Escape Room",
+                      "status":  "Finalizado · 2023–2026",
+                      "description":  "Escape room de terror psicológico con interacciones físicas en VR, sonido 3D y puzles. Explora la casa, inspecciona el entorno y encuentra la salida.",
+                      "tags":  [
+                                   "Unity 6",
+                                   "C#",
+                                   "VR",
+                                   "XR",
+                                   "WebGL"
+                               ],
+                      "github":  "https://github.com/NachoSLKN/Desarrollo-Videojuegos/tree/main/UNITY/(VR)%20Horror%20Escape%20Room",
+                      "readme":  "https://github.com/NachoSLKN/Desarrollo-Videojuegos/blob/main/UNITY/(VR)%20Horror%20Escape%20Room/README.md",
+                      "imageUrl":  "https://raw.githubusercontent.com/NachoSLKN/Desarrollo-Videojuegos/main/UNITY/(VR)%20Horror%20Escape%20Room/Screenshots/portada.png"
                   }
               ]
 }
