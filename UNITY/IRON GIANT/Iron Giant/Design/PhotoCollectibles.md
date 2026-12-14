@@ -1,0 +1,5 @@
+# Archivo fotográfico V8
+
+StoryArchive.Photograph toma una única exposición con una copia de la cámara activa y una textura temporal 1280 × 720. Rechaza imágenes sin contraste y libera los recursos. Se guardan PNG originales en Application.persistentDataPath/IG.archive.v1.<id>.png mediante fichero temporal y cambio de nombre. El archivo presente equivale a negativo pendiente. PlayerPrefs almacena photo.<id> para revelada o vista y zoom.<id> para el encuadre central de 1 a 1,8. Todas las claves llevan el prefijo IG.archive.v1. No hay coste de revelado. RESET restaura el encuadre. Las miniaturas reutilizan las tres imágenes. Falta generación independiente de miniaturas, recuperación de archivos corruptos y perfilado de la codificación síncrona.
+
+Los disparadores son el giro del Gigante en la costa, la primera mirada en el bosque y el plano nocturno del faro. La prueba de Play Mode escribió dos PNG con prefijo de ensayo fuera de Assets. Ver [álbum](Evidence/V8/Album.png) y [revelado](Evidence/V8/Print.png).

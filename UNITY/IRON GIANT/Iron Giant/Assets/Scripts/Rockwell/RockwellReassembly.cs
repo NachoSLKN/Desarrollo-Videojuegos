@@ -40,46 +40,77 @@ public sealed class RockwellReassembly : MonoBehaviour
 
     private RockwellPart[] parts;
     private Transform batch;
-    private InputAction move, cycle, dock;
+    private InputAction move, cycle, dock, debugDestruction, debugDamage;
     private int index = -1;
     private Vector3 dockingOrigin;
     private float invulnerableUntil;
+    public event System.Action<float> HealthChanged;
+    public float HealthFraction => Health / maxHealth;
 
     private void Awake()
     {
-        Health = maxHealth;
+        Health = Mathf.Clamp(maxHealth*DeanShopUI.ConsumeCondition(),1,maxHealth);
+        if (lifeFill) lifeFill.enabled = false;
+        if (status)
+        {
+            var outline = status.GetComponent<Outline>() ?? status.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color32(24, 15, 41, 255);
+            outline.effectDistance = new Vector2(2f, -2f);
+        }
         move = new InputAction("Recovery Move");
         move.AddCompositeBinding("2DVector").With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
             .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
         move.AddBinding("<Gamepad>/leftStick");
-        cycle = new InputAction("Next part", InputActionType.Button, "<Keyboard>/tab");
+        cycle = new InputAction("Next part", InputActionType.Button, GameControls.RecoveryNext);
         cycle.AddBinding("<Gamepad>/rightShoulder");
-        dock = new InputAction("Assemble part", InputActionType.Button, "<Keyboard>/e");
+        dock = new InputAction("Assemble part", InputActionType.Button, GameControls.RecoveryDock);
         dock.AddBinding("<Gamepad>/buttonSouth");
+        if (Application.isEditor || Debug.isDebugBuild || testControls)
+        {
+            debugDestruction = new InputAction("Debug self destruction", InputActionType.Button, GameControls.SelfDestruct);
+            debugDamage = new InputAction("Debug surface damage", InputActionType.Button, GameControls.TestDamage);
+        }
         if (testButton)
             testButton.gameObject.SetActive(testControls);
     }
 
+    private void OnEnable()
+    {
+        debugDestruction?.Enable();
+        debugDamage?.Enable();
+    }
+
+    private void OnDisable()
+    {
+        debugDestruction?.Disable();
+        debugDamage?.Disable();
+    }
+
     private void OnDestroy()
     {
-        move?.Dispose(); cycle?.Dispose(); dock?.Dispose();
+        move?.Dispose(); cycle?.Dispose(); dock?.Dispose(); debugDestruction?.Dispose(); debugDamage?.Dispose();
     }
 
     private void Update()
     {
-        if (testControls && Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame)
+        if (Time.timeScale <= 0f) return;
+        if (debugDestruction?.WasPressedThisFrame() == true)
             AutoDestruction();
+        else if (debugDamage?.WasPressedThisFrame() == true && player && !player.IsHogarth)
+            TakeDamage(maxHealth * .23f);
 
         if (State == Phase.Scattered)
         {
             if (cycle.WasPressedThisFrame()) SelectNext();
             if (dock.WasPressedThisFrame()) TryDock();
         }
-        if (lifeFill) { lifeFill.enabled = !player.IsHogarth && !BlocksWorldReset; lifeFill.fillAmount = Health / maxHealth; }
         if (status)
-            status.text = BlocksWorldReset
-                ? $"PIEZAS  {Recovered}/{Required}    {Controlled?.Identifier}\nWASD  MOVER    TAB  PIEZA    E  ENSAMBLAR"
-                : (player.IsHogarth ? "HOGARTH    ESPACIO  SALTO    TAB  GIGANTE" : $"GIGANTE    VIDA {Mathf.CeilToInt(Health)}/{maxHealth}    TAB  HOGARTH");
+        {
+            bool show = State == Phase.Scattered;
+            if (status.gameObject.activeSelf != show) status.gameObject.SetActive(show);
+            if (show)
+                status.text = $"PIEZAS  {Recovered}/{Required}    {Controlled?.Identifier}\nWASD  MOVER    TAB  PIEZA    E  ENSAMBLAR";
+        }
     }
 
     private void FixedUpdate()
@@ -104,7 +135,7 @@ public sealed class RockwellReassembly : MonoBehaviour
 
     public void AutoDestruction()
     {
-        if (!testControls || State != Phase.Alive || !player || !player.Giant || player.IsCinematic) return;
+        if (debugDestruction == null || BlocksWorldReset || !player || !player.Giant || player.IsCinematic) return;
         if (player.IsHogarth) player.SetCharacter(false);
         TakeDamage(maxHealth);
     }
@@ -113,7 +144,9 @@ public sealed class RockwellReassembly : MonoBehaviour
     {
         if (!player.Giant || player.IsCinematic || BlocksWorldReset || Time.time < invulnerableUntil || amount <= 0f) return;
         Health = Mathf.Max(0f, Health - amount);
+        HealthChanged?.Invoke(HealthFraction);
         if (Health > 0f) return;
+        StreetSignals.Emit(this, StreetSignals.Kind.Blast, player.Giant.transform.position);
         State = Phase.Exploding;
         StartCoroutine(Explode());
     }
@@ -121,13 +154,14 @@ public sealed class RockwellReassembly : MonoBehaviour
     private IEnumerator Explode()
     {
         Vector3 origin = player.Giant.transform.position;
+        var armor = UpgradeManager.Equipped;
         player.SuspendForRecovery();
         batch = Instantiate(partsPrefab, origin, Quaternion.identity, transform).transform;
         parts = batch.GetComponentsInChildren<RockwellPart>();
         dockingOrigin = assemblySite;
         foreach (var part in parts)
         {
-            part.SetVariant(player.IsWar);
+            part.SetVariant(armor);
             if (!part.Recoverable)
             {
                 part.transform.position = dockingOrigin + part.AssemblyOffset;
@@ -142,11 +176,7 @@ public sealed class RockwellReassembly : MonoBehaviour
             direction.y = Mathf.Abs(direction.y);
             part.Body.AddForce(direction * scatter, ForceMode.Impulse);
         }
-        if (burst)
-        {
-            var effect = Instantiate(burst, origin + Vector3.up * 1.1f, Quaternion.identity);
-            effect.SetScaleMultiplier(2.1f);
-        }
+        batch.gameObject.AddComponent<RecoveryEffects>().Bind(this,parts,burst,origin);
         yield return new WaitForSeconds(explosionTime);
         yield return Fade(1f);
         player.HideGiant();
@@ -175,7 +205,7 @@ public sealed class RockwellReassembly : MonoBehaviour
     {
         RockwellPart part = Controlled;
         if (State != Phase.Scattered || !part || part.Collected ||
-            Vector3.Distance(part.transform.position, dockingOrigin + Vector3.up) > dockRadius)
+            Vector3.Distance(part.Body.position, dockingOrigin + Vector3.up) > dockRadius)
             return false;
         State = Phase.Reassembling;
         StartCoroutine(Dock(part));
@@ -184,8 +214,8 @@ public sealed class RockwellReassembly : MonoBehaviour
 
     private IEnumerator Dock(RockwellPart part)
     {
-        Vector3 start = part.transform.position;
-        Quaternion spin = part.transform.rotation;
+        Vector3 start = part.Body.position;
+        Quaternion spin = part.Body.rotation;
         part.BeginDock();
         Vector3 end = dockingOrigin + part.AssemblyOffset;
         for (float t = 0; t < dockTime; t += Time.deltaTime)
@@ -207,6 +237,7 @@ public sealed class RockwellReassembly : MonoBehaviour
         parts = null;
         index = -1;
         Health = Mathf.Clamp(restoredHealth, 1f, maxHealth);
+        HealthChanged?.Invoke(HealthFraction);
         invulnerableUntil = Time.time + 2f;
         player.RestoreGiant(dockingOrigin);
         State = Phase.Restored;

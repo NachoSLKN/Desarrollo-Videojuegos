@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,7 +16,7 @@ public sealed class RockwellDayNight : MonoBehaviour
     [SerializeField] private Camera shotCamera;
     [SerializeField] private Transform shotStart, shotEnd;
     [SerializeField] private CanvasGroup fade;
-    [SerializeField] private bool automaticCycle = true;
+    [SerializeField] private bool automaticCycle;
 
     private Material sky;
     private Material originalSky;
@@ -24,6 +24,39 @@ public sealed class RockwellDayNight : MonoBehaviour
     private float elapsed;
     private bool active;
     private bool preview;
+    private bool cinematic;
+    private Transform station, lighthouse;
+
+    public void BindLandmarks(Transform powerStation, Transform lantern)
+    {
+        station = powerStation;
+        lighthouse = lantern;
+    }
+
+    // Keep the cutaways on the darker side of both transitions.
+    private void FrameLandmarks(float phase)
+    {
+        if (preset.transitionSeconds < 6f) return;
+        bool hasStation = station && station.gameObject.activeInHierarchy;
+        bool hasLight = lighthouse && lighthouse.gameObject.activeInHierarchy;
+        if (!hasStation && !hasLight) return;
+        const float first = .585f, cut = .765f, last = .945f;
+        float distance = Mathf.Min(Mathf.Abs(phase-first), Mathf.Abs(phase-last));
+        if (hasStation && hasLight) distance = Mathf.Min(distance, Mathf.Abs(phase-cut));
+        if (fade && preset.cinematicFade)
+            fade.alpha = Mathf.Max(fade.alpha, Mathf.SmoothStep(1f, 0f, distance * preset.transitionSeconds / .22f));
+        if (phase < first || phase >= last) return;
+        bool coastal = hasLight && (!hasStation || phase >= cut);
+        float u = Mathf.InverseLerp(coastal && hasStation ? cut : first, !coastal && hasLight ? cut : last, phase);
+        Vector3 focus = coastal ? lighthouse.position - Vector3.up*2f : station.position;
+        Vector3 offset = coastal
+            ? Vector3.Lerp(new Vector3(-19,3,-10),new Vector3(-16,3.8f,-14),u)
+            : Vector3.Lerp(new Vector3(-1,-2.2f,-18),new Vector3(1,-1.7f,-16),u);
+        shotCamera.transform.SetPositionAndRotation(focus+offset, Quaternion.LookRotation(-offset));
+    }
+    private Vector3 originalPosition;
+    private Quaternion originalRotation;
+    private float originalFade;
     private SceneLighting initial;
     private struct SceneLighting
     {
@@ -38,19 +71,27 @@ public sealed class RockwellDayNight : MonoBehaviour
     }
     public bool IsNight { get; private set; }
     public bool IsTransitioning => active;
+    public float NightBlend { get; private set; }
     public RockwellDayNightPreset Preset => preset;
 
-    private void Start()
+    private void OnEnable()
     {
-        IsNight = false;
         elapsed = 0f;
         BeginPreview(IsNight);
     }
 
+    private System.Collections.IEnumerator Start()
+    {
+        if(StoryArchive.Replay!="twilight")yield break;
+        yield return null;
+        if(!SetNight(!IsNight))StoryArchive.ExitReplay();
+    }
+
     private void Update()
     {
-        if (!preset || active) return;
-        if (Keyboard.current != null && Keyboard.current.nKey.wasPressedThisFrame)
+        if (ForestChapter.Active || SeaPrologue.Active || !preset || active || Time.timeScale <= 0f) return;
+        if (Keyboard.current is { } keyboard &&
+            (keyboard[GameControls.Timelapse].wasPressedThisFrame || keyboard.nKey.wasPressedThisFrame))
         {
             SetNight(!IsNight);
             return;
@@ -63,7 +104,7 @@ public sealed class RockwellDayNight : MonoBehaviour
 
     public bool SetNight(bool night)
     {
-        if (!Application.isPlaying || !preset || active || IsNight == night ||
+        if (!Application.isPlaying || !isActiveAndEnabled || !preview || !preset || active || IsNight == night ||
             (reassembly && reassembly.BlocksWorldReset)) return false;
         StartCoroutine(Change(night));
         return true;
@@ -72,9 +113,14 @@ public sealed class RockwellDayNight : MonoBehaviour
     private IEnumerator Change(bool night)
     {
         active = true;
-        bool cinematic = preset.cinematic && player && shotCamera && shotStart && shotEnd && player.BeginCinematic();
-        Vector3 originalPosition = cinematic ? shotCamera.transform.position : default;
-        Quaternion originalRotation = cinematic ? shotCamera.transform.rotation : default;
+        cinematic = preset.cinematic && player && shotCamera && shotStart && shotEnd && player.BeginCinematic();
+        if (cinematic)
+        {
+            originalPosition = shotCamera.transform.position;
+            originalRotation = shotCamera.transform.rotation;
+            originalFade = fade ? fade.alpha : 0f;
+        }
+        bool skipped=false, captured=false;
         for (float timer = 0f; timer < preset.transitionSeconds; timer += Time.unscaledDeltaTime)
         {
             float t = Mathf.Clamp01(timer / preset.transitionSeconds);
@@ -82,25 +128,34 @@ public sealed class RockwellDayNight : MonoBehaviour
             Apply(night ? ease : 1f - ease);
             if (cinematic)
             {
-                shotCamera.transform.SetPositionAndRotation(Vector3.Lerp(shotStart.position, shotEnd.position,ease),
-                    Quaternion.Slerp(shotStart.rotation,shotEnd.rotation,ease));
+                float weight = Mathf.SmoothStep(0f, 1f, Mathf.Min(t / .23f, (1f - t) / .23f));
+                Vector3 position = Vector3.Lerp(originalPosition, Vector3.Lerp(shotStart.position, shotEnd.position, ease), weight);
+                Vector3 from = night ? -sun.transform.forward : -moon.transform.forward;
+                Vector3 to = night ? -moon.transform.forward : -sun.transform.forward;
+                Vector3 focus = Vector3.Slerp(from, to, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.25f, .75f, t)));
+                focus.y = Mathf.Max(.12f, focus.y - .16f);
+                Quaternion rotation = Quaternion.Slerp(originalRotation, Quaternion.LookRotation(focus), weight);
+                shotCamera.transform.SetPositionAndRotation(position, rotation);
                 if (fade && preset.cinematicFade)
-                    fade.alpha = Mathf.Max(1f - t * 10f, Mathf.Clamp01((t - .88f) * 8f));
+                    fade.alpha = Mathf.Clamp01(1f - Mathf.Abs(t - .5f) * 32f) * .18f;
+                FrameLandmarks(night ? t : 1f-t);
+                if(!captured && night && t>.855f && t<.9f && lighthouse){
+                    captured=true;
+                    StoryArchive.Photograph(shotCamera,"twilight");
+                }
             }
-            if (preset.allowSkip && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) break;
+            if (preset.allowSkip && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame){skipped=true;break;}
             yield return null;
         }
         Apply(night ? 1f : 0f);
-        if (!night && preset.resetAtDawn && world) world.TryRestore();
-        if (cinematic)
-        {
-            shotCamera.transform.SetPositionAndRotation(originalPosition, originalRotation);
-            player.EndCinematic();
-            if (fade) fade.alpha = 0f;
-        }
+        if (StoryArchive.Replay==null && !night && preset.resetAtDawn && world) world.TryRestore();
+        bool cinematicPlayed=cinematic;
+        RestoreCinematic();
         IsNight = night;
         elapsed = 0f;
         active = false;
+        if(skipped || !cinematicPlayed)StoryArchive.ExitReplay();
+        else if(cinematicPlayed)StoryArchive.Complete("twilight");
     }
 
     public void BeginPreview(bool night)
@@ -146,10 +201,26 @@ public sealed class RockwellDayNight : MonoBehaviour
         }
     }
 
-    private void OnDisable() => EndPreview();
+    private void RestoreCinematic()
+    {
+        if (!cinematic) return;
+        cinematic = false;
+        if (shotCamera) shotCamera.transform.SetPositionAndRotation(originalPosition, originalRotation);
+        if (player) player.EndCinematic();
+        if (fade) fade.alpha = originalFade;
+    }
+
+    private void OnDisable()
+    {
+        if (active) StopAllCoroutines();
+        RestoreCinematic();
+        active = false;
+        EndPreview();
+    }
 
     private void Apply(float t)
     {
+        NightBlend = t;
         var day = preset.day;
         var night = preset.night;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;

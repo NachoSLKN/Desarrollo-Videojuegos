@@ -149,3 +149,8 @@ The cover carries four printed captions. New Game opens The Encounter and introd
 - In `ComicMenuPrototype.cs`, book scale and stationary forest framing now update only when the viewport changes, with a forced layout pass when the preview caption is first created. The zoom coroutine still updates the image during the animation.
 - Unity's bundled compiler accepted the revised gameplay assembly with no diagnostics. These input and resize changes still need the Play Mode checks above. The pre-edit source and documentation are in `Backups/ComicMenuContinuation-20261201-080015`.
 
+
+## Iteración V4
+
+- Options incorpora [Controls](Controls.md) con desplazamiento mediante rueda y teclado, y regreso a Options mediante Back o Esc.
+- Continue muestra el panel CLANG! facilitado por el usuario en los tres espacios. El estado Empty slot y las acciones desactivadas siguen dependiendo de la ausencia de partidas guardadas.

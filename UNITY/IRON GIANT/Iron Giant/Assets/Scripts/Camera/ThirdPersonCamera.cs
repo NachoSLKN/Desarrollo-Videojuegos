@@ -35,6 +35,8 @@ public class ThirdPersonCamera : MonoBehaviour
     [SerializeField] private LayerMask collisionLayers;
     [SerializeField, Min(.05f)] private float collisionRadius = .22f;
 
+    private IronGiantCannon armPose;
+    private float shoulderView;
     private float yaw;
     private float pitch;
     private Vector3 followVelocity;
@@ -53,12 +55,12 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private void Update()
     {
-        if (!lockCursor || Keyboard.current == null)
+        if (Time.timeScale <= 0f || !lockCursor || Keyboard.current == null)
         {
             return;
         }
 
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (Keyboard.current.escapeKey.wasPressedThisFrame && !FindFirstObjectByType<ChapterPresentation>())
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
@@ -71,9 +73,15 @@ public class ThirdPersonCamera : MonoBehaviour
         }
     }
 
+    public void FaceDirection(Vector3 direction)
+    {
+        float heading = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+        yaw = Mathf.MoveTowardsAngle(yaw, heading, 300f * Time.deltaTime);
+    }
+
     private void LateUpdate()
     {
-        if (target == null)
+        if (Time.timeScale <= 0f || target == null)
         {
             return;
         }
@@ -113,6 +121,21 @@ public class ThirdPersonCamera : MonoBehaviour
 
         Vector3 pivot = GetPivot();
         Quaternion orbitRotation = Quaternion.Euler(pitch, yaw, 0f);
+        // The entire forearm projects behind the shoulder in the centred rear view.
+        // Shift the orbit pivot while keeping mouse rotation and collision testing.
+        if(!armPose && target.name=="CameraTarget")armPose=target.GetComponentInParent<IronGiantCannon>();
+        bool aiming=armPose && armPose.HasRangedArm && Mouse.current?.rightButton.isPressed==true;
+        shoulderView=Mathf.MoveTowards(shoulderView,aiming?1f:0f,Time.deltaTime*5.5f);
+        if(shoulderView>0)
+        {
+            float height=GiantAppearance.Shared.height;
+            float blend=Mathf.SmoothStep(0,1,shoulderView);
+            var offset=orbitRotation*new Vector3(.42f,.19f,0)*Mathf.Min(height,distance*.53f);
+            if(collisionLayers.value!=0 && Physics.SphereCast(pivot,collisionRadius,offset.normalized,
+                out var obstruction,offset.magnitude,collisionLayers,QueryTriggerInteraction.Ignore))
+                offset=offset.normalized*Mathf.Max(0,obstruction.distance-.15f);
+            pivot+=offset*blend;
+        }
         Vector3 desiredPosition = ResolveOrbit(pivot, orbitRotation);
 
         transform.position = Vector3.SmoothDamp(
@@ -153,9 +176,21 @@ public class ThirdPersonCamera : MonoBehaviour
         initialized = true;
     }
 
+    public void SetGiantHeight(float meters)
+    {
+        float factor=meters/3.2f;
+        minDistance*=factor;
+        maxDistance*=factor;
+        distance*=factor*.74f;
+        zoomSensitivity*=factor;
+        initialized=false;
+    }
+
     public void SetTarget(Transform newTarget)
     {
         target = newTarget;
+        armPose=target?target.GetComponentInParent<IronGiantCannon>():null;
+        shoulderView=0;
         followVelocity = Vector3.zero;
 
         if (target == null)

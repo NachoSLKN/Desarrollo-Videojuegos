@@ -1,0 +1,4 @@
+LakeBoy swimming=True rings=4 depth=0.8468704 beacon=False
+LakeGiant swimming=True rings=2 depth=3.213125 beacon=False
+OceanBoy swimming=True rings=4 depth=0.8507253 beacon=False
+OceanGiant swimming=True rings=2 depth=3.209143 beacon=True

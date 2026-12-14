@@ -23,6 +23,10 @@ public sealed class RockwellWorldReset : MonoBehaviour
     {
         if (!liveWorld || !template || (reassembly && reassembly.BlocksWorldReset)) return false;
         if (destructionManager) destructionManager.ClearAll();
+        // Generated streets and landmarks live outside the cloned debris hierarchy.
+        foreach (var target in FindObjectsByType<FracturableTarget>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (target.gameObject.scene == gameObject.scene && !target.transform.IsChildOf(liveWorld))
+                target.RestoreIfBroken();
         var parent = liveWorld.parent;
         liveWorld.gameObject.SetActive(false);
         Destroy(liveWorld.gameObject);

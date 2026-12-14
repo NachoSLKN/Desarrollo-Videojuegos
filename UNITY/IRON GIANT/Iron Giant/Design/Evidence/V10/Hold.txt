@@ -1,0 +1,6 @@
+0.5581512 Recovering off=True lamps=0 smoke=0
+1.576736 Recovering off=True lamps=0 smoke=1
+8.034775 Recovering off=True lamps=0 smoke=4
+16.46837 Recovering off=False lamps=2 smoke=0
+16.96483 Recovering off=False lamps=2 smoke=0
+20.57207 Chasing off=False lamps=2 smoke=0

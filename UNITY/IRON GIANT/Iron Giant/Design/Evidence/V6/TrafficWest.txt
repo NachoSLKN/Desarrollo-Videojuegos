@@ -1,0 +1,6 @@
+Traffic Trail_SUV False (60.15, 0.22, -57.48) damage True
+Traffic Apex_Muscle True (27.25, 0.18, 2.73) damage True
+Traffic Parcel_Van True (45.25, 0.22, 42.23) damage True
+Traffic Heritage_Wagon True (42.15, 0.22, -24.70) damage False
+Traffic Ranger_Pickup True (24.15, 0.22, 31.37) damage False
+Traffic Executive_Sedan False (0.00, 0.00, 0.00) damage False

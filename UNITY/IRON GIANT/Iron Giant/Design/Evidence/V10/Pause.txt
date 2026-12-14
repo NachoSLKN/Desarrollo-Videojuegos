@@ -1,0 +1,4 @@
+Town paused scale=0 back=Controls resume=0 same scene=True
+Town paused scale=0 back=Home resume=1 same scene=True
+Forest paused scale=0 back=Home resume=1 same scene=True
+Sea paused scale=0 back=Home resume=1 same scene=True

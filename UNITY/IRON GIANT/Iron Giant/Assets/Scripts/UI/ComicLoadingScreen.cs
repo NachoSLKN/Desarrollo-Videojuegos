@@ -11,7 +11,7 @@ public class ComicLoadingScreen : MonoBehaviour
     [SerializeField] private TMP_Text loadingText;
     [SerializeField, Min(0f)] private float minimumDisplayTime = 2f;
     [SerializeField, Min(.1f)] private float progressPerSecond = 2f;
-    [SerializeField] private string directEntryFallback = "MainMenu";
+    [SerializeField] private string directEntryFallback = "ComicMenuPrototype";
     [System.Serializable]
     private struct CoverCrop
     {

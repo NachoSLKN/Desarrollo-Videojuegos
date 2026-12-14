@@ -5,7 +5,7 @@ public class MenuManager : MonoBehaviour
 {
     public void PlayGame()
     {
-        SceneTransition.Load("CharacterTest");
+        SceneTransition.Load("ComicMenuPrototype");
     }
 
     public void QuitGame()

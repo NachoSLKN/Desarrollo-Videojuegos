@@ -52,6 +52,7 @@ public class DestructibleBlock : MonoBehaviour, IEyeBeamDamageReceiver
     )
     {
         destroyed = true;
+        StreetSignals.Emit(this, StreetSignals.Kind.Collapse, hitPoint);
 
         if (crashPrefab != null)
 {
@@ -69,6 +70,7 @@ public class DestructibleBlock : MonoBehaviour, IEyeBeamDamageReceiver
         else
         {
             CurrencyManager.Instance.AddScrap(10);
+            RockwellComicEffects.Scrap(hitPoint + Vector3.up * 2f);
             Debug.Log("Tornillos totales: " + CurrencyManager.Instance.Scrap);
         }
 

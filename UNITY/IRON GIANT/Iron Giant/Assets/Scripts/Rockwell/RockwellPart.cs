@@ -20,8 +20,16 @@ public sealed class RockwellPart : MonoBehaviour
     public Rigidbody Body { get; private set; }
     private void Awake() => Body = GetComponent<Rigidbody>();
 
-    public void SetVariant(bool war)
+    public void SetVariant(UpgradeManager.GiantVariant armor)
     {
+        var relevantPart = identifier switch
+        {
+            "BRAZO IZQUIERDO" or "MANO IZQUIERDA" => UpgradeManager.GiantVariant.LeftArmWar,
+            "BRAZO DERECHO" or "MANO DERECHA" => UpgradeManager.GiantVariant.RightArm,
+            "PIERNA IZQUIERDA" or "PIERNA DERECHA" => UpgradeManager.GiantVariant.Legs,
+            _ => UpgradeManager.GiantVariant.Normal
+        };
+        bool war = relevantPart != UpgradeManager.GiantVariant.Normal && (armor & relevantPart) != 0;
         if (!warVisual) return;
         warVisual.SetActive(war);
         normalVisual.SetActive(!war);

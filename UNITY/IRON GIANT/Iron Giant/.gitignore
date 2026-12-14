@@ -1,23 +1,21 @@
-﻿/[Ll]ibrary/
+﻿# Unity generated folders
+/[Ll]ibrary/
 /[Tt]emp/
 /[Oo]bj/
-/[Ll]ogs/
-/[Uu]ser[Ss]ettings/
 /[Bb]uild/
 /[Bb]uilds/
-/.vs/
-/.idea/
-/.vscode/
-/[Mm]emory[Cc]aptures/
-/[Rr]ecordings/
-/[Bb]ackups/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/Backups/
+
+# Generated files
 *.csproj
 *.sln
 *.slnx
-*.cs.bak
+*.user
 *.tmp
 *.bak
+*.log
 
-fmod_editor.log
-
+# Large imported package
 /Assets/Shaders/Flat Kit Toon Shading and Water v4.9.8/*.unitypackage

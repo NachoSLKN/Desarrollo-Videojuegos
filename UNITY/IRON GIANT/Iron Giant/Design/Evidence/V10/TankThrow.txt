@@ -1,0 +1,3 @@
+Iron Giant WAR (Playable) floor 0.1738377 held floor 0.2298365 Rockwell tank 2 held=True grip=0.9032556
+released=True v=(-5.49, 29.21, -33.92)
+landing floor 0.2298365 flight=190.3226m active=False

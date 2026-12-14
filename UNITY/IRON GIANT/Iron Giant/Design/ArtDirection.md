@@ -51,3 +51,8 @@ Crear un shader o materiales maestros URP con:
 - colores planos;
 - especular limitado;
 - outlines solo si funcionan bien con la escala y el rendimiento.
+
+
+## Segunda entrega · capturas de Unity
+
+[Rockwell Twilight](Evidence/V6/Rockwell%20Twilight.mp4) contiene 480 fotogramas de Unity a 24 fps. La música instrumental se sintetizó para el montaje. No modifica FMOD. Comparar 08-Armor con 15-ArmorAfter y revisar los planos de la central y el faro en 13 y 14. Para el bosque conservar ArtSource/ForestSky-V4.ora, editar por capas en Krita y exportar PNG transparentes con dimensiones y pivotes compatibles. Las capturas son de ejecución. La programación, las pruebas automatizadas y el montaje recibieron asistencia de IA. Identificar las aportaciones antes de la entrega académica.

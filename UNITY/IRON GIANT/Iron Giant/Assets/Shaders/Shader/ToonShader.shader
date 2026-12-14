@@ -4,8 +4,12 @@ Shader "TheVayuputra/ToonShader"
     {
         [MainTexture] _BaseMap ("Texture", 2D) = "white" {}
         [MainColor] _BaseColor ("Color", Color) = (0.5,0.5,0.5,1)
+        _PineBands ("Forest vertex tints", Range(0,1)) = 0
+        _PrintMap ("Surface Print", 2D) = "white" {}
+        _PrintStrength ("Surface Print Strength", Range(0, 1)) = 0
 
         _ShadeThreshold ("Shade Threshold", Range(0, 1)) = 0.5
+        _MinimumShade ("Minimum Shade", Range(0, 1)) = 0
         _ShadeSoftness ("Shade Softness", Range(0, 1)) = 0.04
 
         _GlossThreshold ("Gloss Threshold", Range(0, 1)) = 0.6
@@ -18,6 +22,8 @@ Shader "TheVayuputra/ToonShader"
 
         _StrokeWidth ("Stroke Width", Range(0.0, 1.0)) = 0.15
         _StrokeColor ("Stroke Color", Color) = (0,0,0,1)
+        [Enum(UnityEngine.Rendering.CullMode)] _SurfaceCull ("Surface culling", Float) = 2
+        _ScenePointLighting ("Scene Point Lighting", Range(0, 1)) = 0
     }
 
     SubShader
@@ -27,6 +33,7 @@ Shader "TheVayuputra/ToonShader"
         Pass
         {
             Name "ForwardPass"
+            Cull [_SurfaceCull]
             Tags { "LightMode"="UniversalForward" }
 
             HLSLPROGRAM
@@ -36,6 +43,8 @@ Shader "TheVayuputra/ToonShader"
             #pragma multi_compile _ _SHADOWS_SOFT
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
 
@@ -44,22 +53,29 @@ Shader "TheVayuputra/ToonShader"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_PrintMap); SAMPLER(sampler_PrintMap);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor;
                 float _ShadeThreshold;
                 float _ShadeSoftness;
+                float _MinimumShade;
+                float _SurfaceCull;
                 float _GlossThreshold;
                 float _GlossSoftness;
                 float4 _GlossTint;
                 float _EdgeThreshold;
                 float _EdgeSoftness;
                 float4 _EdgeColor;
+                float _ScenePointLighting;
+                float _PrintStrength;
+                float _PineBands;
             CBUFFER_END
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float4 tint : COLOR;
                 float3 normalOS   : NORMAL;
                 float4 tangentOS  : TANGENT;
                 float2 uv         : TEXCOORD0;
@@ -74,6 +90,7 @@ Shader "TheVayuputra/ToonShader"
                 float4 shadowCoord : TEXCOORD3;
                 half fogCoord : TEXCOORD4;
                 float3 positionWS : TEXCOORD5;
+                half3 tint : TEXCOORD6;
                 float4 positionCS : SV_POSITION;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -93,6 +110,7 @@ Shader "TheVayuputra/ToonShader"
                 output.normalWS = normInput.normalWS;
                 output.viewDirWS = GetCameraPositionWS() - posInput.positionWS;
                 output.uv = input.uv;
+                output.tint = input.tint.rgb;
 
                 output.shadowCoord = TransformWorldToShadowCoord(posInput.positionWS);
                 output.fogCoord = ComputeFogFactor(posInput.positionCS.z);
@@ -105,38 +123,48 @@ Shader "TheVayuputra/ToonShader"
                 UNITY_SETUP_INSTANCE_ID(input);
 
                 float3 N = normalize(input.normalWS);
-                float3 V = normalize(input.viewDirWS);
-                float3 L = normalize(_MainLightPosition.xyz);
-                float3 H = normalize(V + L);
-
-                float NL = dot(N, L) * 0.5 + 0.5;
-                float NV = dot(N, V);
-                float NH = dot(N, H);
-
+                // Mirrored panels on the single-mesh character can face inward.
+                if (_SurfaceCull < 0.5 && dot(N,input.viewDirWS) < 0) N = -N;
                 float3 baseMap = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb;
+                if (_PrintStrength > 0.001)
+                    baseMap *= lerp(1, SAMPLE_TEXTURE2D(_PrintMap, sampler_PrintMap, input.uv).rgb, _PrintStrength);
 
-                float shadeFactor = smoothstep(_ShadeThreshold - _ShadeSoftness,
-                                               _ShadeThreshold + _ShadeSoftness, NL);
-
-                float glossFactor = smoothstep(
-                    (1 - _GlossThreshold * 0.05) - _GlossSoftness * 0.05,
-                    (1 - _GlossThreshold * 0.05) + _GlossSoftness * 0.05,
-                    NH
-                );
-
-                float shadow = MainLightRealtimeShadow(input.shadowCoord);
-
-                float edge = smoothstep(
-                    (1 - _EdgeThreshold) - _EdgeSoftness * 0.5,
-                    (1 - _EdgeThreshold) + _EdgeSoftness * 0.5,
-                    0.5 - NV
-                );
-
-                float3 diffuse = _MainLightColor.rgb * baseMap * _BaseColor.rgb * shadeFactor * shadow;
-                float3 specular = _GlossTint.rgb * shadow * shadeFactor * glossFactor;
-                float3 ambient = edge * _EdgeColor.rgb + SampleSH(N) * _BaseColor.rgb * baseMap;
-
-                float3 finalColor = diffuse + ambient + specular;
+                // Keep the authored albedo and print. Only the silhouette receives ink.
+                Light sun = GetMainLight(input.shadowCoord);
+                float3 albedo = baseMap * _BaseColor.rgb;
+                float3 finalColor = albedo * (SampleSH(N) + sun.color *
+                    saturate(dot(N, sun.direction)) * sun.shadowAttenuation);
+                if (_PineBands > .01)
+                {
+                    half3 pigment=input.tint;
+                    #ifndef UNITY_COLORSPACE_GAMMA
+                    pigment=SRGBToLinear(saturate(pigment));
+                    #endif
+                    float light=dot(N,sun.direction)*.5+.5;
+                    float band=.64+.44*step(.42,light)+.37*step(.73,light);
+                    finalColor=pigment*band*lerp(.75,1,sun.shadowAttenuation);
+                }
+                #if defined(_ADDITIONAL_LIGHTS)
+                if (_ScenePointLighting > 0.001)
+                {
+                    InputData inputData = (InputData)0;
+                    inputData.positionWS = input.positionWS;
+                    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                    uint pixelLightCount = GetAdditionalLightsCount();
+                    LIGHT_LOOP_BEGIN(pixelLightCount)
+                        Light lamp = GetAdditionalLight(lightIndex, input.positionWS);
+                        float softDiffuse = saturate(dot(N, lamp.direction) * 0.82 + 0.18);
+                        finalColor += baseMap * _BaseColor.rgb * lamp.color * softDiffuse *
+                                      lamp.distanceAttenuation * _ScenePointLighting;
+                    LIGHT_LOOP_END
+                }
+                #endif
+                if (_SurfaceCull < 0.5)
+                {
+                    float facing = saturate(dot(N, normalize(input.viewDirWS)));
+                    float ink = smoothstep(.025, .14, facing);
+                    finalColor = max(finalColor, albedo * _MinimumShade) * lerp(.18, 1, ink);
+                }
                 finalColor = MixFog(finalColor, input.fogCoord);
 
                 return float4(finalColor, 1.0);
@@ -171,6 +199,7 @@ Shader "TheVayuputra/ToonShader"
                 half fogCoord : TEXCOORD0;
             };
 
+            float _SurfaceCull;
             float _StrokeWidth;
             float4 _StrokeColor;
 
@@ -178,10 +207,20 @@ Shader "TheVayuputra/ToonShader"
             {
                 v2f o;
 
-                float3 pos = v.vertex.xyz + v.normal * _StrokeWidth * 0.1;
-                o.pos = TransformObjectToHClip(pos);
-
+                o.pos = TransformObjectToHClip(v.vertex.xyz);
+                float3 normal = TransformWorldToViewDir(TransformObjectToWorldNormal(v.normal));
+                float2 edge = normal.xy / max(.001, length(normal.xy));
+                float width = _StrokeWidth > 0 ? clamp(3 + 25 * _StrokeWidth, 3, 6) : 0;
+                o.pos.xy += edge * (2 * width / _ScaledScreenParams.xy) * o.pos.w;
                 VertexPositionInputs posInput = GetVertexPositionInputs(v.vertex.xyz);
+                // Keep the ink hull behind the two-sided metal, including mirrored faces.
+                if (_SurfaceCull < 0.5)
+                {
+                    float3 behind = posInput.positionVS;
+                    behind.z -= min(.18, abs(behind.z) * .005);
+                    float4 ink = mul(UNITY_MATRIX_P, float4(behind, 1));
+                    o.pos.z = (ink.z / max(.001, ink.w)) * o.pos.w;
+                }
                 o.fogCoord = ComputeFogFactor(posInput.positionCS.z);
 
                 return o;
@@ -189,7 +228,7 @@ Shader "TheVayuputra/ToonShader"
 
             float4 frag(v2f i) : SV_Target
             {
-                float3 col = MixFog(_StrokeColor.rgb, i.fogCoord);
+                float3 col = MixFog(float3(0,0,0), i.fogCoord);
                 return float4(col, 1.0);
             }
 

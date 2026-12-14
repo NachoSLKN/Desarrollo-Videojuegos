@@ -1,0 +1,12 @@
+rig=Iron Giant Normal (Playable) active  Hogarth=True lamp=none Base Chapter02_Rockwell_3D cost=0 arms/legs=0 eye=False outfits=0
+rig=Iron Giant Normal (Playable) active  Hogarth=True lamp=none EyeLaser Chapter02_Rockwell_3D cost=0 arms/legs=0 eye=True outfits=0
+rig=Iron Giant WAR (Playable) active PlasmaCanon,RightArm.001 Hogarth=True lamp=none LeftArm Chapter02_Rockwell_3D cost=0 arms/legs=1 eye=True outfits=0
+rig=Iron Giant WAR (Playable) active LeftArm.001,RightCanon Hogarth=True lamp=none RightArm Chapter02_Rockwell_3D cost=0 arms/legs=2 eye=True outfits=0
+rig=Iron Giant WAR (Playable) active LeftArm.001,RightArm.001,LeftShin,RightShin Hogarth=True lamp=none Legs Chapter02_Rockwell_3D cost=0 arms/legs=4 eye=True outfits=0
+rig=Iron Giant WAR (Playable) active PlasmaCanon,RightCanon Hogarth=True lamp=none BothArms Chapter02_Rockwell_3D cost=0 arms/legs=3 eye=True outfits=0
+rig=Iron Giant WAR (Playable) active PlasmaCanon,RightArm.001,LeftShin,RightShin Hogarth=True lamp=none PlasmaLegs Chapter02_Rockwell_3D cost=0 arms/legs=5 eye=True outfits=0
+rig=Iron Giant WAR (Playable) active LeftArm.001,LeftShin,RightCanon,RightShin Hogarth=True lamp=none MissileLegs Chapter02_Rockwell_3D cost=0 arms/legs=6 eye=True outfits=0
+rig=Iron Giant WAR (Playable) active PlasmaCanon,LeftShin,RightCanon,RightShin Hogarth=True lamp=none FullArmor Chapter02_Rockwell_3D cost=0 arms/legs=7 eye=True outfits=0
+rig=Iron Giant WAR (Playable) active PlasmaCanon,Hero Mantle(Clone),Red S,LeftShin,RightCanon,RightShin Hogarth=True lamp=none Cape Chapter02_Rockwell_3D cost=0 arms/legs=7 eye=True outfits=1
+rig=Iron Giant WAR (Playable) active PlasmaCanon,Hero Mantle(Clone),Red S,LeftShin,RightCanon,RightShin Hogarth=True lamp=mixamorig:LeftHand Point Explorer Chapter02_Rockwell_3D cost=0 arms/legs=7 eye=True outfits=3
+rig=Iron Giant WAR (Playable) active PlasmaCanon,Hero Mantle(Clone),Red S,LeftShin,RightCanon,RightShin Hogarth=True lamp=mixamorig:LeftHand Point Repair Chapter02_Rockwell_3D cost=0 arms/legs=7 eye=True outfits=3

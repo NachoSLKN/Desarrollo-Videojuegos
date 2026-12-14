@@ -1,0 +1,1 @@
+(625.00, 96.00, 795.00) station (-386.00, 13.70, 301.00) base 8.999451 lake end 4.001099 houses 30 power samples 430 lake samples 88

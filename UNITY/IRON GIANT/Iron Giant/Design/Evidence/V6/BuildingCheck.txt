@@ -1,0 +1,37 @@
+Cottage building True
+Coastal lighthouse True
+Rockwell Destructible Building 4 True
+Cottage building True
+Rockwell Destructible Building 3 True
+POST OFFICE building True
+Cottage building True
+RECORD SHOP building True
+Cottage building True
+GENERAL STORE building True
+LARK DINER building True
+Cottage building True
+COASTAL HARDWARE building True
+HARBOR PHARMACY building True
+Cottage building True
+Rockwell Destructible Building 2 True
+Central station True
+Cottage building True
+Cottage building True
+BARBER building True
+Cottage building True
+Cottage building True
+Cottage building True
+Cottage building True
+Cottage building True
+Rockwell Destructible Building 1 True
+Cottage building True
+Cottage building True
+Dean workshop building True
+Cottage building True
+BAKERY building True
+Cottage building True
+Cottage building True
+yard active True
+debris 51
+reset True
+restored 36

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>Binds the existing player controllers and orbit cameras to the prototype's active role.</summary>
@@ -12,37 +12,109 @@ public sealed class RockwellPlayerRig : MonoBehaviour
     [SerializeField] private Transform hogarthTarget;
     [SerializeField] private Transform recoveryPivot;
     [SerializeField] private bool startAsHogarth;
+    [SerializeField] private TerrainCollider spawnGround;
     private Transform followedPart;
     private InputAction switchCharacter;
     private bool locked;
     private bool recovery;
     private bool cinematic;
+    private bool pendingSwitch;
     public GameObject Giant { get; private set; }
+    public GameObject Hogarth => hogarth;
     public bool IsCinematic => cinematic;
     public bool IsWar => Giant == war;
     public bool IsHogarth { get; private set; }
 
+    public void Dress(UpgradeManager.Outfit item,bool wear)
+    {
+        if(item==UpgradeManager.Outfit.Explorer)hogarth.GetComponent<CharacterOutfits>()?.Select(wear?1:0);
+        else
+        {
+            normal.GetComponent<CharacterOutfits>()?.Select(wear?1:0);
+            war.GetComponent<CharacterOutfits>()?.Select(wear?1:0);
+        }
+    }
+
     private void Start()
     {
-        Giant = UpgradeManager.Instance && UpgradeManager.Instance.CurrentVariant == UpgradeManager.GiantVariant.LeftArmWar ? war : normal;
+        if(!SeaPrologue.Active && !ForestChapter.Active) GameSlots.Checkpoint(GameSlots.Chapter.Rockwell);
+        Giant = UpgradeManager.Equipped == UpgradeManager.GiantVariant.Normal ? normal : war;
+        PlayerVariantLoader.MatchBaseRig(normal.transform, war.transform);
+        giantOrbit.SetGiantHeight(GiantAppearance.Shared.height);
+        CharacterOutfits.BindUpgradedGiant(normal, war);
         normal.SetActive(Giant == normal);
         war.SetActive(Giant == war);
-        SetCharacter(startAsHogarth);
+        // An already active rig may have received OnEnable before the inventory was bound.
+        if(Giant==war)war.GetComponent<IronGiantCannon>()?.RefreshArmor();
+        if(UpgradeManager.Instance && !SeaPrologue.Active && StoryArchive.Replay==null){
+            if(UpgradeManager.Instance.Wearing(UpgradeManager.Outfit.Cape))
+            {
+                normal.GetComponent<CharacterOutfits>()?.Select(1);
+                war.GetComponent<CharacterOutfits>()?.Select(1);
+            }
+            if(UpgradeManager.Instance.Wearing(UpgradeManager.Outfit.Explorer))hogarth.GetComponent<CharacterOutfits>()?.Select(1);
+        }
+        // The visual origin is at the soles. The Rockwell capsule is centred on the actor.
+        var visual = hogarth.transform.Find("Hogarth_Visual");
+        if (visual && hogarth.TryGetComponent(out CharacterController capsule))
+        {
+            var local = visual.localPosition;
+            local.y = capsule.center.y - capsule.height * .5f;
+            visual.localPosition = local;
+        }
+        GroundActorSpawn(hogarth);
+        hogarth.AddComponent<ComicThought>().Bind(this);
+        GroundActorSpawn(Giant);
+        Giant.AddComponent<GiantVehicleThrow>();
+        bool fromWorkshop = DeanShopUI.ConsumeGiantReturn(gameObject.scene.name);
+        SetCharacter(startAsHogarth && !fromWorkshop);
         var actions = hogarth.GetComponent<PlayerInput>().actions;
         switchCharacter = actions.FindAction("Player/SwitchCharacter", true).Clone();
         switchCharacter.Enable();
     }
 
+    private void GroundActorSpawn(GameObject actor)
+    {
+        if (!spawnGround && Terrain.activeTerrain)spawnGround=Terrain.activeTerrain.GetComponent<TerrainCollider>();
+        if (!spawnGround || !actor.TryGetComponent(out CharacterController controller)) return;
+        Vector3 position = actor.transform.position;
+        var ray = new Ray(new Vector3(position.x, spawnGround.bounds.max.y + 2f, position.z), Vector3.down);
+        if (!spawnGround.Raycast(ray,out RaycastHit hit,spawnGround.bounds.size.y+4f))
+        {
+            ray.origin = position+Vector3.up*3f;
+            if (!Physics.Raycast(ray,out hit,12f,1<<spawnGround.gameObject.layer,QueryTriggerInteraction.Ignore))
+                return;
+        }
+        float feetOffset = actor.transform.TransformVector(controller.center - Vector3.up * (controller.height * .5f)).y;
+        bool enabled = controller.enabled;
+        controller.enabled = false;
+        position.y = hit.point.y - feetOffset + Mathf.Min(.028f,controller.skinWidth*.3f);
+        actor.transform.position = position;
+        controller.enabled = enabled;
+        if(actor.TryGetComponent<IronGiantMovement>(out var movement))movement.ResetFall();
+    }
+
     private void Update()
     {
-        if (!locked && !cinematic && switchCharacter?.WasPressedThisFrame() == true)
-            SetCharacter(!IsHogarth);
+        if (Time.timeScale <= 0f || locked || switchCharacter?.WasPressedThisFrame() != true) return;
+        if (cinematic) pendingSwitch = !pendingSwitch;
+        else SetCharacter(!IsHogarth);
     }
 
     private void OnDestroy() => switchCharacter?.Dispose();
 
     private void LateUpdate()
     {
+        // The tall rig has a pivot above its soles. Recover only after an actual terrain crossing.
+        if(!recovery && !cinematic && Giant && Giant.activeInHierarchy && spawnGround &&
+            Giant.TryGetComponent<CharacterController>(out var cc) && cc.enabled && !cc.isGrounded)
+        {
+            var p=Giant.transform.position;
+            if(!RockwellCoastalScenery.WaterAt(p,out _) &&
+                spawnGround.Raycast(new Ray(new Vector3(p.x,spawnGround.bounds.max.y+2,p.z),Vector3.down),
+                    out var floor,spawnGround.bounds.size.y+4) && cc.bounds.min.y<floor.point.y-1f)
+                GroundActorSpawn(Giant);
+        }
         if (recovery && followedPart)
             recoveryPivot.position = followedPart.position;
     }
@@ -89,8 +161,9 @@ public sealed class RockwellPlayerRig : MonoBehaviour
     {
         recovery = false;
         followedPart = null;
-        Giant.transform.SetPositionAndRotation(point + Vector3.up * .95f, Quaternion.identity);
+        Giant.transform.SetPositionAndRotation(point, Quaternion.identity);
         Giant.SetActive(true);
+        GroundActorSpawn(Giant);
         Giant.GetComponent<IronGiantMovement>().enabled = true;
         locked = false;
         SetCharacter(false);
@@ -116,7 +189,8 @@ public sealed class RockwellPlayerRig : MonoBehaviour
         cinematic = false;
         Giant.GetComponent<IronGiantMovement>().enabled = true;
         hogarth.GetComponent<HogarthMovement>().enabled = true;
-        SetCharacter(IsHogarth);
+        SetCharacter(pendingSwitch ? !IsHogarth : IsHogarth);
+        pendingSwitch = false;
     }
 
     private static void SetInput(GameObject actor, bool active)
@@ -134,7 +208,7 @@ public sealed class RockwellPlayerRig : MonoBehaviour
             hogarthMovement.enabled = true;
             hogarthMovement.SetControlled(active);
         }
-        if (actor.TryGetComponent(out CharacterController controller)) controller.enabled = active || isHogarth || isGiant;
+        if (actor.TryGetComponent(out CharacterController controller)) controller.enabled = (active || isHogarth || isGiant) && (!isHogarth || !hogarthMovement.IsAttached);
         if (actor.TryGetComponent(out PlayerInput input)) input.enabled = active;
     }
 }

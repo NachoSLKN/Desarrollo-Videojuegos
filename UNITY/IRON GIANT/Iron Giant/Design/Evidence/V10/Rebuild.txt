@@ -1,0 +1,12 @@
+start=68 profile=4
+17 hits Exploding
+parts=8 Scattered
+CABEZA dock=True count=1
+TORNILLO dock=True count=2
+BRAZO IZQUIERDO dock=True count=3
+MANO IZQUIERDA dock=True count=4
+BRAZO DERECHO dock=True count=5
+MANO DERECHA dock=True count=6
+PIERNA IZQUIERDA dock=True count=7
+PIERNA DERECHA dock=True count=8
+Restored active=True control=True hp=70 y=0.02441597 terrain=0.0004138947 remaining=0

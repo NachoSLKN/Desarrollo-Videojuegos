@@ -47,3 +47,8 @@ Unity 6.3 LTS con URP.
 ## Estado
 
 Preproducción / prototipo temprano.
+
+
+## V8 · Apertura y continuidad
+
+[Costa](CinematicPrologue.md) → [Bosque](ForestEncounter.md) → Rockwell libre. Una sola escena 3D sirve para las dos visitas. El primer objeto luminoso es el propio Gigante. La cámara del bosque se queda con Hogarth y los pies del Gigante. El menú conserva los ajustes y añade [fotos](PhotoCollectibles.md) y [repeticiones](CinematicGallery.md).

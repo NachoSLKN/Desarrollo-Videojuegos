@@ -21,6 +21,130 @@ public class HogarthMovement : MonoBehaviour
     private float bufferedJump;
     private bool sprinting;
     public bool HasControl { get; private set; } = true;
+    public bool IsAttached => heldGiant;
+    public bool IsOnLedge => isHanging;
+    private IronGiantMovement heldGiant;
+    private CharacterController giantBody;
+    private Transform palm;
+    private float climbAngle, climbY;
+    private InputAction interactInput, movementInput, jumpInput, sprintInput;
+
+    private void Interact()
+    {
+        if (heldGiant)
+        {
+            ReleaseGiant(false);
+            return;
+        }
+
+        foreach (var giant in FindObjectsByType<IronGiantMovement>(FindObjectsSortMode.None))
+        {
+            if (!giant.enabled || !giant.TryGetComponent(out CharacterController body) || !body.enabled) continue;
+            if ((body.bounds.ClosestPoint(transform.position) - transform.position).sqrMagnitude > 1.65f * 1.65f) continue;
+            Attach(giant, body, null);
+            break;
+        }
+    }
+
+    public bool TryTakePalm(IronGiantMovement giant)
+    {
+        if (heldGiant == giant && palm)
+        {
+            ReleaseGiant(false);
+            return true;
+        }
+
+        if (!giant.TryGetComponent(out CharacterController body)) return false;
+        if (heldGiant != giant && (body.bounds.ClosestPoint(transform.position) - transform.position).sqrMagnitude > 2.1f * 2.1f)
+            return false;
+
+        var giantAnimator = giant.GetComponent<Animator>();
+        Transform hand = giantAnimator && giantAnimator.isHuman ? giantAnimator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+        if (!hand)
+        {
+            foreach (Transform bone in giant.GetComponentsInChildren<Transform>())
+            {
+                if (bone.name != "mixamorig:RightHand") continue;
+                hand = bone;
+                break;
+            }
+        }
+        if (!hand) return false;
+        Attach(giant, body, hand);
+        return true;
+    }
+
+    private void Attach(IronGiantMovement giant, CharacterController body, Transform hand)
+    {
+        heldGiant = giant;
+        giantBody = body;
+        palm = hand;
+        Vector3 offset = giant.transform.InverseTransformPoint(transform.position) - body.center;
+        climbAngle = Mathf.Atan2(offset.x, offset.z);
+        climbY = Mathf.Clamp(offset.y, -body.height * 0.35f, body.height * 0.55f);
+        isHanging = isJumpingFromWall = false;
+        bufferedJump = coyoteRemaining = 0f;
+        verticalVelocity = 0f;
+        planarVelocity = Vector3.zero;
+        characterController.enabled = false;
+        if (animator)
+        {
+            animator.SetBool(IsHangingHash, !palm);
+            animator.SetBool(IsGroundedHash, palm != null);
+            animator.SetFloat(SpeedHash, 0f);
+        }
+    }
+
+    private bool returningToTown;
+
+    private void LateUpdate()
+    {
+        if (!heldGiant)
+        {
+            if (!ReferenceEquals(heldGiant, null)) ReleaseGiant(false);
+            return;
+        }
+        if (!heldGiant.gameObject.activeInHierarchy)
+        {
+            ReleaseGiant(false);
+            return;
+        }
+
+        if (palm)
+        {
+            transform.position = palm.position + heldGiant.transform.up * 0.14f;
+            transform.rotation = heldGiant.transform.rotation;
+            return;
+        }
+
+        if (animator) animator.SetFloat(HangDirectionHash, HasControl ? moveInput.x : 0f);
+        if (HasControl)
+        {
+            climbAngle += moveInput.x * (1.9f * Time.deltaTime);
+            climbY = Mathf.Clamp(climbY + moveInput.y * (1.1f * Time.deltaTime),
+                -giantBody.height * 0.35f, giantBody.height * 0.61f);
+        }
+        Vector3 outward = new Vector3(Mathf.Sin(climbAngle), 0f, Mathf.Cos(climbAngle));
+        Transform giant = heldGiant.transform;
+        transform.position = giant.TransformPoint(giantBody.center + Vector3.up * climbY + outward * (giantBody.radius + 0.28f));
+        transform.rotation = Quaternion.LookRotation(-giant.TransformDirection(outward), giant.up);
+    }
+
+    private void ReleaseGiant(bool jump)
+    {
+        Vector3 away = -transform.forward;
+        if (heldGiant && palm)
+            away = heldGiant.transform.right;
+        heldGiant = null;
+        giantBody = null;
+        palm = null;
+        transform.position += away * 0.5f;
+        characterController.enabled = true;
+        if (animator) animator.SetBool(IsHangingHash, false);
+        verticalVelocity = jump ? 3f : -0.5f;
+        planarVelocity = jump ? away * 2.5f : Vector3.zero;
+        ledgeRegrabTimer = ledgeRegrabDelay;
+    }
 
     public void SetControlled(bool active)
     {
@@ -42,8 +166,6 @@ public class HogarthMovement : MonoBehaviour
         if (isHanging) JumpFromWall();
         else bufferedJump = Mathf.Max(.001f, jumpBuffer);
     }
-
-    public void OnSprint(InputValue value) => sprinting = HasControl && value.isPressed;
 
     [Header("Gravity")]
     [SerializeField] private float gravity = -20f;
@@ -102,6 +224,11 @@ public class HogarthMovement : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        var input = GetComponent<PlayerInput>().actions;
+        interactInput = input.FindAction("Player/Interact", true).Clone();
+        movementInput = input.FindAction("Player/Move", true).Clone();
+        jumpInput = input.FindAction("Player/Jump", true).Clone();
+        sprintInput = input.FindAction("Player/Sprint", true).Clone();
 
         if (animator == null)
         {
@@ -125,46 +252,46 @@ public class HogarthMovement : MonoBehaviour
         }
     }
 
-    public void OnMove(InputValue value)
+    private void OnEnable()
     {
-        if (!HasControl) return;
-        moveInput = value.Get<Vector2>();
-
-        if (moveInput.sqrMagnitude < 0.01f)
-        {
-            moveInput = Vector2.zero;
-        }
-        else
-        {
-            moveInput = Vector2.ClampMagnitude(moveInput, 1f);
-        }
-
-        if (showInputDebug)
-        {
-            Debug.Log(
-                $"[HOGARTH MOVE] Input: {moveInput}",
-                this
-            );
-        }
+        interactInput?.Enable();
+        movementInput?.Enable();
+        jumpInput?.Enable();
+        sprintInput?.Enable();
     }
 
-    public void OnJump(InputValue value)
+    private void OnDestroy()
     {
-        if (!value.isPressed)
-        {
-            return;
-        }
-
-        if (showInputDebug)
-        {
-            Debug.Log("[HOGARTH] Jump input received.", this);
-        }
-
-        QueueJump();
+        interactInput?.Dispose();
+        movementInput?.Dispose();
+        jumpInput?.Dispose();
+        sprintInput?.Dispose();
     }
 
     private void Update()
     {
+        if (Time.timeScale <= 0f) return;
+        if (HasControl)
+        {
+            Vector2 intent = movementInput.ReadValue<Vector2>();
+            Keyboard keyboard = Keyboard.current;
+            if (intent.sqrMagnitude < 0.001f && keyboard != null)
+            {
+                float x = (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed ? 1f : 0f) -
+                    (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed ? 1f : 0f);
+                float y = (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed ? 1f : 0f) -
+                    (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed ? 1f : 0f);
+                intent = new Vector2(x, y);
+            }
+            moveInput = Vector2.ClampMagnitude(intent, 1f);
+            sprinting = sprintInput.IsPressed() || Keyboard.current?.leftShiftKey.isPressed == true;
+            if (interactInput.WasPressedThisFrame() || Keyboard.current?.eKey.wasPressedThisFrame == true) Interact();
+            if (jumpInput.WasPressedThisFrame())
+            {
+                if (heldGiant) ReleaseGiant(true);
+                else QueueJump();
+            }
+        }
         if (characterController == null || !characterController.enabled) return;
         UpdateTimers();
 
@@ -198,6 +325,11 @@ public class HogarthMovement : MonoBehaviour
 
         if (!movementCamera && Camera.main) movementCamera = Camera.main.transform;
         if (movementCamera) direction = Quaternion.Euler(0f, movementCamera.eulerAngles.y, 0f) * direction;
+        if (RockwellCoastalScenery.ReturnToTown(transform, movementCamera, ref returningToTown, ref direction))
+        {
+            isJumpingFromWall = false;
+            planarVelocity = direction * walkSpeed;
+        }
 
         float inputMagnitude =
             Mathf.Clamp01(direction.magnitude);
@@ -254,7 +386,7 @@ public class HogarthMovement : MonoBehaviour
         {
             isJumpingFromWall = false;
 
-            bool running = sprinting || (Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed);
+            bool running = sprinting;
             Vector3 desired = direction * (running ? runSpeed : walkSpeed) * inputMagnitude;
             float blend = characterController.isGrounded ? 1f : airControl;
             planarVelocity = Vector3.MoveTowards(planarVelocity, desired,
@@ -262,6 +394,7 @@ public class HogarthMovement : MonoBehaviour
             horizontalVelocity = planarVelocity;
         }
 
+        SwimMotion.Apply(characterController,animator,false,ref horizontalVelocity,ref verticalVelocity);
         Vector3 velocity =
             horizontalVelocity +
             Vector3.up * verticalVelocity;
@@ -332,7 +465,7 @@ public class HogarthMovement : MonoBehaviour
         wallJumpTimer = 0f;
         wallJumpHorizontalVelocity = Vector3.zero;
 
-        if (animator != null)
+        if (animator && animator.isActiveAndEnabled && animator.isInitialized && animator.runtimeAnimatorController)
         {
             animator.SetFloat(SpeedHash, 0f);
             animator.SetFloat(HangDirectionHash, 0f);
@@ -415,7 +548,7 @@ public class HogarthMovement : MonoBehaviour
 
         float targetSpeed =
             moveInput.sqrMagnitude > 0.01f
-                ? Mathf.Clamp01(moveInput.magnitude)
+                ? Mathf.Clamp01(moveInput.magnitude) * (sprinting ? 1f : .5f)
                 : 0f;
 
         if (targetSpeed <= 0f)
@@ -453,6 +586,10 @@ public class HogarthMovement : MonoBehaviour
 
     private void OnDisable()
     {
+        interactInput?.Disable();
+        movementInput?.Disable();
+        jumpInput?.Disable();
+        sprintInput?.Disable();
         ResetInputState();
     }
 
@@ -476,7 +613,7 @@ public class HogarthMovement : MonoBehaviour
         ledgeRegrabTimer = 0f;
         wallJumpHorizontalVelocity = Vector3.zero;
 
-        if (animator != null)
+        if (animator && animator.isActiveAndEnabled && animator.isInitialized && animator.runtimeAnimatorController)
         {
             animator.SetFloat(SpeedHash, 0f);
             animator.SetFloat(HangDirectionHash, 0f);

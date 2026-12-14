@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -13,6 +13,8 @@ public sealed class ComicMenuPrototype : MonoBehaviour
     [SerializeField] private Texture2D coverArt, paperArt, forestArt, giantArt;
     [SerializeField] private Texture2D editorialArt;
     [SerializeField] private Texture2D[] archivePrints;
+    [SerializeField] private Texture2D controlsArt;
+    [SerializeField] private InputActionAsset gameplayBindings;
     [SerializeField] private TMP_FontAsset coverFont;
     [SerializeField] private AudioClip pageFlip, captionClick;
     [SerializeField] private AudioClip menuMusic;
@@ -41,7 +43,7 @@ public sealed class ComicMenuPrototype : MonoBehaviour
     private static readonly Rect BarcodePrint = new(480, 250, 130, 224);
     private static readonly Rect MoonPrint = new(625, 250, 135, 137);
 
-    private enum PageId { Cover, NewGame, Continue, Options, Exit }
+    private enum PageId { PickSlot, Cover, NewGame, Continue, Options, Controls, Exit, Album, Films, Print, Outfits }
     private enum MenuState { Opening, Reading, Turning, EnteringForest, ForestPreview, LeavingForest }
 
     private sealed class Page
@@ -52,7 +54,9 @@ public sealed class ComicMenuPrototype : MonoBehaviour
     }
 
     private readonly Dictionary<PageId, Page> pages = new();
-    private PageId current;
+    private PageId current=PageId.Cover;
+    int selectedSlot;
+    TextMeshProUGUI slotNotice;
     private RectTransform viewport, book, forestPanel;
     private RawImage zoomArt;
     private RectTransform zoomMessage, zoomCaption;
@@ -62,10 +66,8 @@ public sealed class ComicMenuPrototype : MonoBehaviour
     private MenuState state = MenuState.Opening;
     private InputSystemUIInputModule input;
     private GameObject coverSelection;
+    private ScrollRect controlsScroll;
     private Vector2 fittedViewportSize;
-    private RawImage readingSurface;
-    private Rect readingCrop;
-    private Vector2 readingOffset;
     private CanvasGroup coverMasthead, coverPublication, coverCaptions;
 
     private void Awake()
@@ -74,7 +76,7 @@ public sealed class ComicMenuPrototype : MonoBehaviour
         cameraObject.transform.SetParent(transform, false);
         var camera = cameraObject.GetComponent<Camera>();
         camera.clearFlags = CameraClearFlags.SolidColor;
-        camera.backgroundColor = Ink;
+        camera.backgroundColor = Color.black;
         camera.cullingMask = 0;
         sound = gameObject.AddComponent<AudioSource>();
         sound.playOnAwake = false;
@@ -85,15 +87,6 @@ public sealed class ComicMenuPrototype : MonoBehaviour
         canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
         viewport = (RectTransform)canvasObject.transform;
 
-        var backdrop = Fill("ReadingSurface", viewport);
-        InkFill(backdrop, new Color32(19, 24, 27, 255));
-        if (forestArt != null)
-        {
-            readingSurface = Fill("ForestBehindBook", backdrop).gameObject.AddComponent<RawImage>();
-            readingSurface.texture = forestArt;
-            readingSurface.color = new Color(.36f, .38f, .45f, .27f);
-            readingSurface.raycastTarget = false;
-        }
         book = Box("Book", viewport, 0, 0, PageWidth, PageHeight);
         book.anchorMin = book.anchorMax = book.pivot = new Vector2(.5f, .5f);
         book.anchoredPosition = Vector2.zero;
@@ -109,8 +102,12 @@ public sealed class ComicMenuPrototype : MonoBehaviour
         PlayMenuMusic();
         CreateCover();
         CreateEncounter();
-        CreateSaves();
+        CreateSaves(false);
+        CreateSaves(true);
         CreateOptions();
+        CreateOutfits();
+        CreateControls();
+        Collections();
         CreateExit();
         foreach (var pair in pages)
         {
@@ -142,18 +139,25 @@ public sealed class ComicMenuPrototype : MonoBehaviour
         state = MenuState.Reading;
         SetInteraction(cover, true);
         events.SetSelectedGameObject(cover.First.gameObject);
+        if(StoryArchive.TakeReturn())Navigate(PageId.Films);
     }
 
     private void Update()
     {
         Fit();
-        MoveReadingSurface();
+
+        if (state == MenuState.Reading && current == PageId.Controls && Keyboard.current is { } keyboard)
+        {
+            if (keyboard.pageDownKey.wasPressedThisFrame) controlsScroll.verticalNormalizedPosition -= .36f;
+            if (keyboard.pageUpKey.wasPressedThisFrame) controlsScroll.verticalNormalizedPosition += .36f;
+            controlsScroll.verticalNormalizedPosition = Mathf.Clamp01(controlsScroll.verticalNormalizedPosition);
+        }
         if (input.cancel?.action?.WasPressedThisFrame() != true)
             return;
         if (state == MenuState.ForestPreview)
             StartCoroutine(ReturnFromForest());
         else if (state == MenuState.Reading && current != PageId.Cover)
-            Navigate(PageId.Cover);
+            Navigate(current == PageId.Print ? PageId.Album : current is PageId.Controls or PageId.Album or PageId.Films or PageId.Outfits ? PageId.Options : PageId.Cover);
     }
 
     private void Fit(bool force = false)
@@ -162,11 +166,6 @@ public sealed class ComicMenuPrototype : MonoBehaviour
         if (size.x <= 0 || size.y <= 0 || (!force && size == fittedViewportSize))
             return;
         fittedViewportSize = size;
-        if (readingSurface != null)
-        {
-            ComicMenuMotion.CropToFill(readingSurface, size);
-            readingCrop = readingSurface.uvRect;
-        }
         float scale = Mathf.Min((size.x - 16) / PageWidth, (size.y - 16) / PageHeight);
         scale = Mathf.Max(.001f, scale);
         book.localScale = new Vector3(scale, scale, 1);
@@ -175,23 +174,6 @@ public sealed class ComicMenuPrototype : MonoBehaviour
             ComicMenuMotion.LayoutZoom(viewport, forestPanel, zoomArt, pages[PageId.NewGame].Group, 1);
             zoomCaption.localScale = Vector3.one * Mathf.Min(1, size.x / 760, size.y / 480);
         }
-    }
-
-    private void MoveReadingSurface()
-    {
-        if (readingSurface == null || fittedViewportSize.x <= 0)
-            return;
-
-        Vector2 target = Vector2.zero;
-        if (current == PageId.Cover && state == MenuState.Reading && Mouse.current != null)
-        {
-            Vector2 point = Mouse.current.position.ReadValue() / fittedViewportSize;
-            target = new Vector2(Mathf.Clamp01(point.x) - .5f, Mathf.Clamp01(point.y) - .5f) * .014f;
-        }
-        readingOffset = Vector2.Lerp(readingOffset, target, 1 - Mathf.Exp(-5 * Time.unscaledDeltaTime));
-        Vector2 inset = readingCrop.size * .012f;
-        readingSurface.uvRect = new Rect(readingCrop.position + inset + Vector2.Scale(readingOffset, readingCrop.size),
-            readingCrop.size - 2 * inset);
     }
 
     private Page CreatePage(PageId id)
@@ -236,7 +218,7 @@ public sealed class ComicMenuPrototype : MonoBehaviour
         coverCaptions = captions.gameObject.AddComponent<CanvasGroup>();
 
         var newGame = Caption(page, "NEW GAME", 75, 216, 452, 69,
-            () => Navigate(PageId.NewGame), Orange, .9f, coverCaption: true);
+            () => Navigate(PageId.PickSlot), Orange, .9f, coverCaption: true);
         var continueGame = Caption(page, "CONTINUE", 550, 216, 393, 67,
             () => Navigate(PageId.Continue), Paper, -.8f, coverCaption: true);
         var options = Caption(page, "OPTIONS", 102, 291, 426, 61,
@@ -282,13 +264,14 @@ public sealed class ComicMenuPrototype : MonoBehaviour
     private void CreateEncounter()
     {
         Page page = CreatePage(PageId.NewGame);
-        Heading(page, "CHAPTER ONE", "THE ENCOUNTER");
+        Heading(page, "PROLOGUE  /  ROCKWELL COAST", "THE ENCOUNTER");
         Panel(page.Root, 58, 274, 908, 514, Ink);
         forestPanel = Art(page.Root, forestArt, 64, 280, 896, 502);
         InkFill(Box("ForestCaptionShadow", page.Root, 87, 320, 425, 67), Ink);
         Panel(page.Root, 80, 313, 425, 67, Ink);
         Label(page.Root, "ROCKWELL, MAINE • 1957", 88, 317, 409, 57, 28, Paper);
-        var enter = Caption(page, "ENTER THE FOREST", 433, 682, 504, 79,
+        slotNotice=Label(page.Root,"",58,1250,908,76,32,Ink,TextAlignmentOptions.Left);
+        var enter = Caption(page, "SET SAIL", 433, 682, 504, 79,
             forestArt != null ? EnterForest : null, Orange, coverCaption: true,
             panelHitArea: new Rect(64, 280, 896, 502));
         Panel(page.Root, 58, 831, 414, 415, Blue);
@@ -304,24 +287,142 @@ public sealed class ComicMenuPrototype : MonoBehaviour
         MapCaption(back, up: forestArt != null ? enter : null);
     }
 
-    private void CreateSaves()
+    void CreateSaves(bool fresh)
     {
-        Page page = CreatePage(PageId.Continue);
-        Heading(page, "SAVED GAMES", "CONTINUE");
-        for (int i = 0; i < 3; i++)
+        Page page=CreatePage(fresh?PageId.PickSlot:PageId.Continue);
+        Heading(page,fresh?"CHOOSE A SAVE SLOT":"SAVED GAMES",fresh?"NEW GAME":"CONTINUE");
+        for(int i=0;i<3;i++)
         {
-            float y = 287 + 284 * i;
-            Panel(page.Root, 58, y, 908, 240, Paper);
-            Panel(page.Root, 65, y + 7, 237, 226, NightInk);
-            var print = archivePrints != null && i < archivePrints.Length ? archivePrints[i] : null;
-            if (print != null)
-                Art(page.Root, print, 104, y + 14, 158, 211, contain: true);
-            InkFill(Box("SlotDivider", page.Root, 329, y + 27, 3, 186), Ink);
-            Label(page.Root, $"SLOT {i + 1}", 367, y + 20, 467, 64, 42, Ink, TextAlignmentOptions.Left);
-            Label(page.Root, "Empty slot", 367, y + 84, 467, 54, 35, Ink, TextAlignmentOptions.Left);
-            Caption(page, "CONTINUE", 367, y + 154, 292, 60, null, Blue);
+            int id=i+1;
+            var chapter=GameSlots.Read(id);
+            bool used=chapter!=GameSlots.Chapter.Empty;
+            float y=287+306*i;
+            Panel(page.Root,58,y,908,270,Paper);
+            Panel(page.Root,66,y+8,246,254,NightInk);
+            if(archivePrints!=null && i<archivePrints.Length)
+                Art(page.Root,archivePrints[i],72,y+14,234,242);
+            InkFill(Box("SlotDivider",page.Root,326,y+21,3,226),Ink);
+            Label(page.Root,$"SLOT {id}",354,y+10,565,56,39,Ink,TextAlignmentOptions.Left);
+            string title=chapter switch
+            {
+                GameSlots.Chapter.Atlantic=>"PROLOGUE / ATLANTIC",
+                GameSlots.Chapter.Forest=>"CH. 1 / FOREST",
+                GameSlots.Chapter.Rescue=>"CH. 1 / POWER STATION",
+                GameSlots.Chapter.Chase=>"CH. 1 / CHASE",
+                GameSlots.Chapter.Rockwell=>"CH. 2 / ROCKWELL",
+                _=>"EMPTY SLOT"
+            };
+            Label(page.Root,title,354,y+66,588,50,33,Ink,TextAlignmentOptions.Left);
+            Label(page.Root,GameSlots.Details(id),354,y+119,588,45,28,NightInk,TextAlignmentOptions.Left);
+            Action select=null;
+            if(fresh) select=()=>{
+                selectedSlot=id;
+                slotNotice.text=used?$"SET SAIL WILL REPLACE SLOT {id}":$"SAVING TO SLOT {id}";
+                Navigate(PageId.NewGame);
+            };
+            else if(used) select=()=>GameSlots.Open(id,false);
+            Caption(page,fresh?(used?"REPLACE":"SELECT"):"CONTINUE",354,y+182,362,63,select,used?Orange:Blue);
         }
         Back(page);
+    }
+
+    readonly List<Texture2D> prints = new();
+    RawImage enlargement;
+    string selectedPrint;
+    void OnDestroy(){foreach(var image in prints)if(image)Destroy(image);}
+    void Collections()
+    {
+        var album=CreatePage(PageId.Album);
+        var cinema=CreatePage(PageId.Films);
+        var detail=CreatePage(PageId.Print);
+        Heading(album,"THE ROCKWELL ARCHIVE","PHOTO ALBUM");
+        Heading(cinema,"THE ROCKWELL ARCHIVE","CINEMATICS");
+        Heading(detail,"CONTACT SHEET","DARKROOM");
+        Panel(detail.Root,54,340,918,520,Ink);
+        enlargement=Box("Original",detail.Root,61,347,904,506).gameObject.AddComponent<RawImage>();
+        void Frame(float zoom){
+            StoryArchive.Edit(selectedPrint,zoom);
+            float w=1/zoom;
+            enlargement.uvRect=new Rect((1-w)/2,(1-w)/2,w,w);
+        }
+        Caption(detail,"ZOOM",65,950,410,83,()=>Frame(Mathf.Min(1.8f,StoryArchive.Zoom(selectedPrint)+.2f)),Orange);
+        Caption(detail,"RESET",515,950,420,83,()=>Frame(1),Blue);
+        Arrow(detail,65,1350,()=>Navigate(PageId.Album));
+        int row=0;
+        foreach(var entry in StoryArchive.Entries)
+        {
+            float y=284+row++*260;
+            int stage=StoryArchive.Stage(entry.id);
+            var image=StoryArchive.Read(entry.id);
+            if(image)prints.Add(image);
+            foreach(var sheet in new[]{album,cinema})
+            {
+                Panel(sheet.Root,58,y,900,244,NightInk);
+                Label(sheet.Root,entry.title,487,y+6,440,54,39,Paper);
+                Label(sheet.Root,entry.description,487,y+60,440,80,27,Paper);
+                if(image)Art(sheet.Root,image,80,y+12,390,220,true);
+                else Label(sheet.Root,"#0"+row,80,y+12,390,220,100,Orange);
+            }
+            if(stage==0 || (stage>=2&&!image))Label(album.Root,stage==0?"LOCKED":"UNREADABLE",487,y+146,440,80,40,Orange);
+            else{
+                var action=Caption(album,stage==1?"DEVELOP":"VIEW",490,y+146,420,82,()=>{
+                    if(StoryArchive.Stage(entry.id)==1){
+                        StoryArchive.Mark(entry.id,2);
+                        image=StoryArchive.Read(entry.id);
+                        if(!image)return;
+                        prints.Add(image);
+                        Art(album.Root,image,80,y+12,390,220,true);
+                        Art(cinema.Root,image,80,y+12,390,220,true);
+                    }
+                    selectedPrint=entry.id;
+                    enlargement.texture=image;
+                    Frame(StoryArchive.Zoom(selectedPrint));
+                    StoryArchive.Mark(selectedPrint,3);
+                    Navigate(PageId.Print);
+                },Orange);
+                action.onClick.AddListener(()=>action.GetComponentInChildren<TextMeshProUGUI>().text="VIEW");
+            }
+            if(StoryArchive.Open(entry))Caption(cinema,"REPLAY",490,y+146,420,82,()=>StoryArchive.Play(entry),Orange);
+            else Label(cinema.Root,"LOCKED",487,y+146,440,80,40,Orange);
+        }
+        foreach(var sheet in new[]{album,cinema})
+            Arrow(sheet,58,1350,()=>Navigate(PageId.Options));
+    }
+
+
+    private void CreateOutfits()
+    {
+        var page=CreatePage(PageId.Outfits);
+        Heading(page,"CHARACTER CUSTOMIZATION","OUTFITS");
+        Label(page.Root,"IRON GIANT   /   CAPE AND S",58,275,908,64,37,Ink);
+        Label(page.Root,"HOGARTH   /   FOREST EXPLORER",58,345,908,64,37,Ink);
+        Label(page.Root,"Blue jacket, pilot helmet, goggles, flashlight and toy rifle",58,414,908,88,28,Ink);
+        for(int i=1;i<=3;i++)
+        {
+            int id=i;
+            float y=530+260*(id-1);
+            Panel(page.Root,58,y,908,235,NightInk);
+            bool empty=GameSlots.Read(id)==GameSlots.Chapter.Empty;
+            Label(page.Root,"SLOT "+id+(empty?"    /    EMPTY":"    /    GIANT                  HOGARTH"),82,y+12,860,78,32,Paper);
+            if(empty)
+            {
+                Label(page.Root,"Start a game to choose outfits.",84,y+104,855,86,32,Paper);
+                continue;
+            }
+            void Choice(UpgradeManager.Outfit item,float x,string name,Color color)
+            {
+                string Title()=>GameSlots.Dressed(id,item)?name:"CLASSIC";
+                TextMeshProUGUI label=null;
+                var button=Caption(page,Title(),x,y+100,405,94,()=>{
+                    GameSlots.ToggleCostume(id,item);
+                    label.text=Title();
+                },color);
+                label=button.GetComponentInChildren<TextMeshProUGUI>();
+            }
+            Choice(UpgradeManager.Outfit.Cape,84,"CAPE + S",Orange);
+            Choice(UpgradeManager.Outfit.Explorer,530,"EXPLORER",Blue);
+        }
+        Arrow(page,58,1350,()=>Navigate(PageId.Options));
     }
 
     private void CreateOptions()
@@ -390,6 +491,11 @@ public sealed class ComicMenuPrototype : MonoBehaviour
                 Color.Lerp(Paper, Blue, .5f)).fontStyle = FontStyles.Bold | FontStyles.Italic;
         }
 
+        var photos=Caption(page,"PHOTO ALBUM",58,1299,440,64,()=>Navigate(PageId.Album),Orange);
+        var films=Caption(page,"CINEMATICS",540,1299,385,64,()=>Navigate(PageId.Films),Blue);
+        var controls = Caption(page, "CONTROLS", 540, 1374, 385, 77,
+            () => Navigate(PageId.Controls), Orange, coverCaption: true);
+        var outfits=Caption(page,"OUTFITS",164,1374,334,77,()=>Navigate(PageId.Outfits),Orange);
         var back = Back(page, 1374);
         MapCaption(volumeDown, right: volumeUp, down: modeButton);
         MapCaption(volumeUp, left: volumeDown, down: modeButton);
@@ -400,10 +506,54 @@ public sealed class ComicMenuPrototype : MonoBehaviour
             MapCaption(qualityUp, left: qualityDown, up: modeButton, down: itchAvailable ? itch : website);
         }
         MapCaption(website, right: itchAvailable ? itch : null, up: canChangeQuality ? qualityDown : modeButton,
-            down: back);
+            down: photos);
         if (itchAvailable)
-            MapCaption(itch, left: website, up: canChangeQuality ? qualityUp : modeButton, down: back);
-        MapCaption(back, up: website);
+            MapCaption(itch, left: website, up: canChangeQuality ? qualityUp : modeButton, down: films);
+        MapCaption(photos,right:films,up:website,down:outfits);
+        MapCaption(films,left:photos,up:itchAvailable?itch:website,down:controls);
+        MapCaption(controls, left: outfits, up: films);
+        MapCaption(outfits,left:back,right:controls,up:photos);
+        MapCaption(back, right: outfits, up: photos);
+    }
+
+    private void CreateControls()
+    {
+        Page page = CreatePage(PageId.Controls);
+        Heading(page, "OPTIONS", "CONTROLS");
+        float top = 282;
+        if (controlsArt)
+        {
+            Panel(page.Root, 58, top, 908, 205, NightInk);
+            Art(page.Root, controlsArt, 67, top + 8, 890, 189, contain: true);
+            top = 501;
+        }
+        Panel(page.Root, 58, top, 908, 1310 - top, Blue);
+        var viewport = Box("Controls viewport", page.Root, 71, top + 15, 882, 1277 - top);
+        var hitArea = viewport.gameObject.AddComponent<Image>();
+        hitArea.color = new Color(0, 0, 0, 0);
+        viewport.gameObject.AddComponent<RectMask2D>();
+        controlsScroll = viewport.gameObject.AddComponent<ScrollRect>();
+        controlsScroll.viewport = viewport;
+        controlsScroll.horizontal = false;
+        controlsScroll.movementType = ScrollRect.MovementType.Clamped;
+        controlsScroll.scrollSensitivity = 68;
+        var body = Box("Bindings", viewport, 0, 0, 882, 1);
+        controlsScroll.content = body;
+        float y = 16;
+        foreach (var section in GameControls.Sections(gameplayBindings))
+        {
+            var lines = section.Split('\n');
+            float height = 68 + (lines.Length - 1) * 47;
+            Panel(body, 11, y, 860, height, Paper);
+            Panel(body,11,y,860,55,NightInk);
+            Label(body, lines[0], 32, y + 3, 818, 48, 35, Orange, TextAlignmentOptions.Left);
+            for (int i = 1; i < lines.Length; i++)
+                Label(body, lines[i], 32, y + 55 + (i - 1) * 47, 812, 46, 31, Ink, TextAlignmentOptions.Left);
+            y += height + 13;
+        }
+        body.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, y);
+        Label(page.Root, "MOUSE WHEEL  /  PAGE UP & DOWN", 59, 1314, 907, 45, 28, Ink);
+        Arrow(page,58,1374,()=>Navigate(PageId.Options));
     }
 
     private void OpenProjectWebsite()
@@ -472,7 +622,23 @@ public sealed class ComicMenuPrototype : MonoBehaviour
     }
 
     private UnityEngine.UI.Button Back(Page page, float y = 1351) =>
-        Caption(page, "BACK TO COVER", 58, y, 466, 77, () => Navigate(PageId.Cover), Blue, coverCaption: true);
+        Arrow(page,58,y,()=>Navigate(PageId.Cover));
+
+    UnityEngine.UI.Button Arrow(Page page,float x,float y,Action action,float size=82)
+    {
+        var root=Box("Back",page.Root,x,y,size,size);
+        var tile=ControlTile.Make(root,ControlTile.Key.Left,Vector2.zero,size).GetComponent<ControlTile>();
+        tile.raycastTarget=true;
+        var button=tile.gameObject.AddComponent<UnityEngine.UI.Button>();
+        button.targetGraphic=tile;
+        var tint=button.colors;
+        tint.highlightedColor=tint.selectedColor=Orange;
+        tint.pressedColor=Blue;
+        button.colors=tint;
+        button.onClick.AddListener(()=>{if(captionClick)sound.PlayOneShot(captionClick);action();});
+        page.First??=button;
+        return button;
+    }
 
     private void Heading(Page page, string kicker, string title)
     {
@@ -536,9 +702,7 @@ public sealed class ComicMenuPrototype : MonoBehaviour
         ComicMenuMotion.LayoutZoom(viewport, forestPanel, zoomArt, page.Group, 0);
         yield return ComicMenuMotion.Zoom(viewport, forestPanel, zoomArt, page.Group, false);
 
-        if (!string.IsNullOrWhiteSpace(encounterScene) && SceneTransition.CanLoad(encounterScene) &&
-            SceneTransition.TryLoad(encounterScene))
-            yield break;
+        if (GameSlots.Open(selectedSlot,true)) yield break;
 
         zoomMessage = Fill("EncounterPrototype", viewport);
         var caption = zoomCaption = Box("ChapterStatus", zoomMessage, 0, 0, 700, 160);
@@ -552,8 +716,7 @@ public sealed class ComicMenuPrototype : MonoBehaviour
             : "Chapter 1 could not be opened.";
         Label(caption, status, 18, 56, 664, 40, 23, Ink);
         var preview = new Page { Root = caption };
-        var back = Caption(preview, "‹  BACK TO THE PAGE", 138, 106, 424, 44,
-            () => StartCoroutine(ReturnFromForest()), Orange);
+        var back = Arrow(preview,322,101,()=>StartCoroutine(ReturnFromForest()),55);
         state = MenuState.ForestPreview;
         Fit(force: true);
         events.SetSelectedGameObject(back.gameObject);
@@ -702,7 +865,7 @@ public sealed class ComicMenuPrototype : MonoBehaviour
         label.color = color;
         label.fontSize = size;
         label.fontSizeMax = size;
-        label.fontSizeMin = size * .72f;
+        label.fontSizeMin = size * .52f;
         label.enableAutoSizing = true;
         label.fontStyle = FontStyles.Bold;
         label.alignment = align;

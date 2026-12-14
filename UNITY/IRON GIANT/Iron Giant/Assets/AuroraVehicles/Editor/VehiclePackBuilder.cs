@@ -284,7 +284,7 @@ namespace AuroraVehicles.Editor
             var cam=new GameObject("Showcase Camera").AddComponent<Camera>(); cam.tag="MainCamera";
             cam.transform.position=new Vector3(13,17,23); cam.transform.LookAt(new Vector3(0,.6f,0));
             cam.fieldOfView=43; cam.clearFlags=CameraClearFlags.SolidColor; cam.backgroundColor=new Color(.09f,.12f,.17f);
-            EditorSceneManager.SaveScene(scene,Root+"/Scenes/VehicleShowcase.unity");
+            EditorSceneManager.SaveScene(scene,"Assets/Scenes/ThirdPartyDemos/AuroraVehicles/VehicleShowcase.unity");
         }
 
         public static void InspectAndValidate()

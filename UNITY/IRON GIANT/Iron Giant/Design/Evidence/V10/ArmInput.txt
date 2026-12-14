@@ -1,0 +1,4 @@
+0 Plasma verde rightNext=True meshes=38
+1 Misil de cómic rightNext=False meshes=38
+2 Plasma verde rightNext=True meshes=38
+3 Misil de cómic rightNext=False meshes=38

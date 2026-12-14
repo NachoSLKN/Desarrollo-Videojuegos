@@ -42,6 +42,7 @@ public class IronGiantMovement : MonoBehaviour
     [SerializeField] private bool showDebug;
 
     private CharacterController characterController;
+    private InputAction interactInput, flightInput;
 
     private Vector2 moveInput;
     private float flyVerticalInput;
@@ -52,6 +53,7 @@ public class IronGiantMovement : MonoBehaviour
     private bool isPushing;
     private bool isGrounded;
     private bool isFlying;
+    private bool returningToTown;
     public bool HasControl { get; private set; } = true;
 
     public void SetControlled(bool active)
@@ -76,6 +78,9 @@ public class IronGiantMovement : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        var input = GetComponent<PlayerInput>().actions;
+        interactInput = input.FindAction("Player/Interact", true).Clone();
+        flightInput = input.FindAction("Player/Fly", true).Clone();
 
         if (cameraTransform == null && Camera.main != null)
         {
@@ -120,8 +125,13 @@ public class IronGiantMovement : MonoBehaviour
 
     private void Update()
     {
-        if (characterController == null || !characterController.enabled) return;
-        if (HasControl) UpdateSprintInput();
+        if (Time.timeScale <= 0f || characterController == null || !characterController.enabled) return;
+        if (HasControl)
+        {
+            UpdateSprintInput();
+            if (interactInput.WasPressedThisFrame() || Keyboard.current?.eKey.wasPressedThisFrame == true) Interact();
+            if (flightInput.WasPressedThisFrame() || Keyboard.current?.fKey.wasPressedThisFrame == true) ToggleFlight();
+        }
         CheckGround();
 
         if (isFlying)
@@ -169,12 +179,15 @@ public class IronGiantMovement : MonoBehaviour
     //}
 
     // Input: E toggles pushing mode.
-    public void OnInteract(InputValue value)
+    private void Interact()
     {
-        if (!HasControl || !value.isPressed || isFlying)
+        if (isFlying)
         {
             return;
         }
+
+        var hogarth = FindFirstObjectByType<HogarthMovement>();
+        if (hogarth && hogarth.enabled && hogarth.TryTakePalm(this)) return;
 
         isPushing = !isPushing;
 
@@ -188,9 +201,9 @@ public class IronGiantMovement : MonoBehaviour
     }
 
     // Input: F / gamepad button toggles flying mode.
-    public void OnFly(InputValue value)
+    private void ToggleFlight()
     {
-        if (!HasControl || !value.isPressed)
+        if (!UpgradeManager.CanFly)
         {
             return;
         }
@@ -204,6 +217,7 @@ public class IronGiantMovement : MonoBehaviour
             isPushing = false;
 
             PlayFlightEffects();
+            RockwellComicEffects.Flight(transform.position + Vector3.up * 1.8f);
         }
         else
         {
@@ -243,6 +257,12 @@ public class IronGiantMovement : MonoBehaviour
         {
             flyVerticalInput = 0f;
         }
+    }
+
+    public void ResetFall()
+    {
+        verticalVelocity=0f;
+        isGrounded=true;
     }
 
     private void CheckGround()
@@ -307,6 +327,8 @@ public class IronGiantMovement : MonoBehaviour
     private void MoveOnGround()
     {
         Vector3 direction = GetCameraRelativeDirection();
+        if (RockwellCoastalScenery.ReturnToTown(transform, cameraTransform, ref returningToTown, ref direction))
+            horizontalVelocity = direction * walkSpeed;
         bool isMoving = direction.sqrMagnitude > 0.01f;
 
         if (isMoving)
@@ -315,6 +337,7 @@ public class IronGiantMovement : MonoBehaviour
         }
 
         float movementSpeed = isSprinting ? runSpeed : walkSpeed;
+        if (UpgradeManager.HasArmor(UpgradeManager.GiantVariant.Legs)) movementSpeed *= 1.25f;
         Vector3 targetVelocity = direction * movementSpeed;
         float changeRate = isMoving ? groundAcceleration : groundDeceleration;
 
@@ -329,13 +352,16 @@ public class IronGiantMovement : MonoBehaviour
             verticalVelocity += gravity * Time.deltaTime;
         }
 
-        Vector3 velocity = horizontalVelocity + Vector3.up * verticalVelocity;
+        Vector3 swimPlanar=horizontalVelocity;
+        SwimMotion.Apply(characterController,animator,true,ref swimPlanar,ref verticalVelocity);
+        Vector3 velocity = swimPlanar + Vector3.up * verticalVelocity;
         characterController.Move(velocity * Time.deltaTime);
     }
 
     private void MoveFlying()
     {
         Vector3 horizontalDirection = GetCameraRelativeDirection();
+        RockwellCoastalScenery.ReturnToTown(transform, cameraTransform, ref returningToTown, ref horizontalDirection);
 
         if (horizontalDirection.sqrMagnitude > 0.01f)
         {
@@ -536,7 +562,7 @@ public class IronGiantMovement : MonoBehaviour
          */
         StopFlightEffects(true);
 
-        if (animator != null)
+        if (animator && animator.isActiveAndEnabled && animator.isInitialized && animator.runtimeAnimatorController)
         {
             animator.SetFloat(
                 SpeedHash,
@@ -555,8 +581,22 @@ public class IronGiantMovement : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        interactInput?.Enable();
+        flightInput?.Enable();
+    }
+
+    private void OnDestroy()
+    {
+        interactInput?.Dispose();
+        flightInput?.Dispose();
+    }
+
     private void OnDisable()
     {
+        interactInput?.Disable();
+        flightInput?.Disable();
         ResetInputState();
     }
 

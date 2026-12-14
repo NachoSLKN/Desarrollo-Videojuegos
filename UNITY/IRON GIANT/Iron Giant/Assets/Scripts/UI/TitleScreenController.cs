@@ -7,7 +7,7 @@ using TMPro;
 public class TitleScreenController : MonoBehaviour
 {
     [Header("Scene")]
-    [SerializeField] private string mainMenuScene = "MainMenu";
+    [SerializeField] private string mainMenuScene = "ComicMenuPrototype";
 
     [Header("Press Any Button Animation")]
     [SerializeField] private TMP_Text pressAnyButtonText;
@@ -59,8 +59,7 @@ public class TitleScreenController : MonoBehaviour
 
         if (keyboard || mouse || gamepad)
         {
-            transitioning = true;
-SceneTransition.Load(mainMenuScene);        
-}
+            transitioning = SceneTransition.TryLoad(mainMenuScene);
+        }
     }
 }

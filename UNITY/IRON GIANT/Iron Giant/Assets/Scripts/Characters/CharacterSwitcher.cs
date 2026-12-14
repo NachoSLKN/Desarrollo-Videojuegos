@@ -89,6 +89,8 @@ public class CharacterSwitcher : MonoBehaviour
         hogarthLockOn.ClearTarget();
 
         giantPortrait.SetActive(useGiant);
+        StyleHUD(useGiant ? giantPortrait : hogarthPortrait,
+            useGiant ? new Color32(255, 174, 74, 255) : new Color32(116, 225, 246, 255));
         giantHealthBar.SetActive(useGiant);
 
         hogarthPortrait.SetActive(!useGiant);
@@ -109,6 +111,14 @@ public class CharacterSwitcher : MonoBehaviour
         }
     }
 
+    private static void StyleHUD(GameObject portrait, Color accent)
+    {
+        if (!portrait.TryGetComponent(out UnityEngine.UI.Graphic image)) return;
+        var outline = portrait.GetComponent<UnityEngine.UI.Outline>() ?? portrait.AddComponent<UnityEngine.UI.Outline>();
+        outline.effectColor = accent;
+        outline.effectDistance = new Vector2(3f, -3f);
+    }
+
     private static void SetControl(PlayerInput input, bool active)
     {
         bool isHogarth = input.TryGetComponent(out HogarthMovement hogarthMovement);
@@ -123,7 +133,7 @@ public class CharacterSwitcher : MonoBehaviour
             giantMovement.enabled = true;
             giantMovement.SetControlled(active);
         }
-        if (input.TryGetComponent(out CharacterController controller)) controller.enabled = active || isHogarth || isGiant;
+        if (input.TryGetComponent(out CharacterController controller)) controller.enabled = (active || isHogarth || isGiant) && (!isHogarth || !hogarthMovement.IsAttached);
         if (input.TryGetComponent(out Animator animator)) animator.enabled = true;
         input.enabled = active;
     }

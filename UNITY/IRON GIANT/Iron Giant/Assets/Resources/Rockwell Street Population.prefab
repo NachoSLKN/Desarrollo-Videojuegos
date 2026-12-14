@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4285585326183619458
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1090437961525905880}
+  - component: {fileID: 214707045191831613}
+  m_Layer: 0
+  m_Name: Rockwell Street Population
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1090437961525905880
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4285585326183619458}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &214707045191831613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4285585326183619458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6def7e84b16c46243bcc018fe71f9972, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StreetPopulation
+  residents:
+  - prefab: {fileID: 7896383663750789098, guid: 58d90e49c5692284eabae3c77e0f7a57, type: 3}
+    profile: {fileID: 11400000, guid: 69f3d6a09c8876f4486b884e124ba881, type: 2}
+    lane: -4.93
+    start: -16
+  - prefab: {fileID: 6318635134692460964, guid: cc2fb1fe8c3326f4bb86e5a7ac281207, type: 3}
+    profile: {fileID: 11400000, guid: 5f7a1f29a1c4bbe46a3865adffefde06, type: 2}
+    lane: 4.87
+    start: 7
+  - prefab: {fileID: 8522778656200316936, guid: a09ee6ac2a556174fb681be40f21f070, type: 3}
+    profile: {fileID: 11400000, guid: abf70f7c173f06a46a45f8a211dd454c, type: 2}
+    lane: -4.26
+    start: 1
+  - prefab: {fileID: 6909830293566905556, guid: 77705f3f6b652c14c870926e745a400d, type: 3}
+    profile: {fileID: 11400000, guid: 96d77abf2314b64489bc58fc6ebce83d, type: 2}
+    lane: -3.04
+    start: -11
+  - prefab: {fileID: 6909830293566905556, guid: 77705f3f6b652c14c870926e745a400d, type: 3}
+    profile: {fileID: 11400000, guid: 5ae63db74cc3e94429bf89f746607c8a, type: 2}
+    lane: 3.04
+    start: 11

@@ -1,0 +1,12 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 3121daef908a4c02adc10c05711949be, type: 3}
+  m_Name: ComicType
+  display: {fileID: 11400000, guid: 610eb68a7edf62543a7c3d67b01cc933, type: 2}
+  letters: {fileID: 12800000, guid: 2203fe6a11b196945a06f5c7c2c2b1bf, type: 3}
+  keys: {fileID: 2800000, guid: df7b17496b2d49a6a2c01ab6c200df45, type: 3}

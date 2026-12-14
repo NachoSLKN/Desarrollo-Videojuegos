@@ -1,0 +1,27 @@
+﻿Locked True
+Legs grant True
+Ground True head (0.46, 17.42, -3.46) toe (-1.43, 1.41, -4.28)
+FullArmor position (0.80, 7.50, -3.50) scale (6.50, 6.50, 6.50) controller (5.19, 19.50, 5.19) actual (19.50, 19.50, 19.50) camera (0.80, 21.70, -33.99) flight True
+Cannon True control True
+Variant FullArmor equipped FullArmor player Iron Giant WAR (Playable) count 38 plasma True right True legs True hidden 0
+Release 1 after 0.9694269 at 0.3826684
+Repeat 1 charge True spawn True hidden 0 ring 4.956559 to 4.956566
+Release 2 after 1.017121 at 0.3970187
+Repeat 2 charge True spawn True hidden 0 ring 4.956557 to 4.956564
+Release 3 after 0.9859667 at 0.3834436
+Repeat 3 charge True spawn True hidden 0 ring 4.956556 to 4.956564
+Release 4 after 0.9956808 at 0.3846667
+Repeat 4 charge True spawn True hidden 0 ring 4.956558 to 4.956564
+Ground True head (0.46, 17.42, -3.46) toe (-1.43, 1.41, -4.28)
+LeftArmWar position (0.80, 7.50, -3.50) scale (6.50, 6.50, 6.50) controller (5.19, 19.50, 5.19) actual (19.50, 19.50, 19.50) camera (0.80, 21.70, -33.99) flight True
+Cannon True control True
+Variant LeftArmWar equipped LeftArmWar player Iron Giant WAR (Playable) count 19 plasma True right False legs False hidden 0
+Release 1 after 0.9731636 at 0.3841435
+Repeat 1 charge True spawn True hidden 0 ring 4.956558 to 4.956565
+Release 2 after 0.9875784 at 0.3843853
+Repeat 2 charge True spawn True hidden 0 ring 4.956558 to 4.956563
+Release 3 after 0.9786272 at 0.3823633
+Repeat 3 charge True spawn True hidden 0 ring 4.956556 to 4.956564
+Release 4 after 0.9914436 at 0.3863778
+Repeat 4 charge True spawn True hidden 0 ring 4.956558 to 4.956565
+Repeat verification done

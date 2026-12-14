@@ -5,7 +5,7 @@ For complete offline documentation, read `CityFleet_UserGuide.pdf` in the packag
 ## Import and placement
 
 1. Import the URP edition into an existing URP project, or the Built-in edition into a Built-in project. Use one edition per project.
-2. Open `Assets/AuroraVehicles/Scenes/VehicleShowcase.unity` to view all ten vehicles.
+2. Open `Assets/Scenes/ThirdPartyDemos/AuroraVehicles/VehicleShowcase.unity` to view all ten vehicles.
 3. Drag any vehicle from `Assets/AuroraVehicles/Prefabs` into your scene. Each model has default, Pearl and Graphite colour prefabs.
 
 Verified with Unity 6000.5.6f1 and URP 17.5.0. HDRP and other editor versions have not been verified.

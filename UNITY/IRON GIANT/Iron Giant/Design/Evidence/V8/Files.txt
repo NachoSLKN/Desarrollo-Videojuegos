@@ -1,0 +1,52 @@
+Scripts comparados y recursos nuevos
+V6 Assets/Scripts/Characters/Hogarth/HogarthMovement.cs
+V6 Assets/Scripts/Characters/Outfits/CharacterOutfits.cs
+V6 Assets/Scripts/Characters/Outfits/FlightCape.cs
+V6 Assets/Scripts/Effects/ComicThought.cs
+V6 Assets/Scripts/Rockwell/Agents/CivilianRoutine.cs
+V6 Assets/Scripts/Rockwell/Agents/MilitaryPatrol.cs
+V6 Assets/Scripts/Rockwell/Agents/StreetPopulation.cs
+V6 Assets/Scripts/Rockwell/Agents/StreetSense.cs
+V6 Assets/_IronGiant/Scripts/Environment/RockwellLandmarkGuide.cs
+V8 Assets/Scripts/Managers/CurrencyManager.cs
+V8 Assets/Scripts/Managers/UpgradeManager.cs
+V8 Assets/Scripts/Rockwell/RockwellCoastalScenery.cs
+V8 Assets/Scripts/Rockwell/RockwellDayNight.cs
+V8 Assets/Scripts/Rockwell/RockwellPlayerRig.cs
+V8 Assets/Scripts/Rockwell/RockwellReassembly.cs
+V8 Assets/Scripts/Rockwell/RockwellRoadside.cs
+V8 Assets/Scripts/UI/ChapterPresentation.cs
+V8 Assets/Scripts/UI/ComicMenuPrototype.cs
+V8 Assets/Scripts/UI/ComicTimeCard.cs
+V8 Assets/Scripts/UI/DeanPrototypeCarousel.cs
+V8 Assets/Scripts/UI/DeanShopUI.cs
+V8 Assets/Scripts/UI/GameControls.cs
+V8 Assets/Scripts/UI/StoryArchive.cs
+V8 Assets/_IronGiant/Scripts/Gameplay/ForestChapter.cs
+Assets/EncounterEyes.cs
+Assets/SeaPrologue.cs
+Assets/Scenes/Chapter01_Forest_2D.unity
+Assets/Resources/CoastalEncounter.prefab
+Assets/Resources/RockwellSnow.mat
+Assets/Resources/RockwellMoss.mat
+Assets/CourseV8/Linear Wave.shadersubgraph
+Assets/CourseV8/Moss.shadergraph
+Assets/CourseV8/Scroll UV.shadersubgraph
+Assets/CourseV8/Scrolling Voronoi Noise.shadersubgraph
+Assets/CourseV8/Simple Triplanar UV.shadersubgraph
+Assets/CourseV8/Snow Deformation Render Texture.renderTexture
+Assets/CourseV8/Snow.shadergraph
+Assets/CourseV8/Water.shadergraph
+GUID duplicados []
+Assets/Scenes/Chapter01_Forest_2D.unity GUID sin meta local []
+Assets/Resources/CoastalEncounter.prefab GUID sin meta local ['650dd9526735d5b46b79224bc6e94025', '933532a4fcc9baf4fa0491de14d08ed7']
+Assets/Resources/RockwellSnow.mat GUID sin meta local ['d0353a89b1f911e48b9e16bdc9f2e058']
+Assets/Resources/RockwellMoss.mat GUID sin meta local ['d0353a89b1f911e48b9e16bdc9f2e058']
+Escena modificada Assets\Scenes\Chapter01_Forest_2D.unity
+
+Los tres GUID externos se resolvieron en el paquete URP 17.3.0
+650dd9526735d5b46b79224bc6e94025 Shaders/Unlit.shader
+933532a4fcc9baf4fa0491de14d08ed7 Shaders/Lit.shader
+d0353a89b1f911e48b9e16bdc9f2e058 Editor/AssetVersion.cs
+Hay dos Demo.unity. La copia plana no distingue sus nombres. El SHA-256 de FractureTool coincide con la copia inicial por ruta completa.
+Lista de compilación original conservada tras normalizar codificación y saltos de línea True

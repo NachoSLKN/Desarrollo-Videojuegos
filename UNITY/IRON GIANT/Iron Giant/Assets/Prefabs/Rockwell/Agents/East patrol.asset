@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0525219d6fdaea346aeedd6d6cf557f9, type: 3}
+  m_Name: East patrol
+  m_EditorClassIdentifier: Assembly-CSharp::StreetProfile
+  speed: 2.1
+  interval: 0.19
+  sight: 22
+  hearing: 26
+  field: 125
+  layers:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  fear: 0.1
+  curiosity: 0
+  delay: 0.59999996
+  stops:
+  - -23
+  - 16
+  shelters:
+  - -25
+  - 18
+  range: 13
+  memory: 7
+  cooldown: 2.6
+  impact: 4
+  durability: 100
+  retreatAt: 0.25
+  preferredRange: 0.65

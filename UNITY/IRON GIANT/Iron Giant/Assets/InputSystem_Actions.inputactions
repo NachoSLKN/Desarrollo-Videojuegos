@@ -124,6 +124,24 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Outfit",
+                    "type": "Button",
+                    "id": "b00f68fe-045b-4dbf-9710-5f4c6918e771",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Flashlight",
+                    "type": "Button",
+                    "id": "13f6ed3b-45ce-44e7-80ec-69875912e5fe",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "SwitchCharacter",
                     "type": "Button",
                     "id": "71c501bb-5b94-484b-8729-c6b7f5921519",
@@ -604,6 +622,28 @@
                     "processors": "",
                     "groups": "",
                     "action": "SwitchCharacter",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "28c71d12-1c1a-4982-8353-d8f224ddf949",
+                    "path": "<Keyboard>/k",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Outfit",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b90a7f40-3deb-42c4-8af6-6e095274f7a6",
+                    "path": "<Keyboard>/l",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Flashlight",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

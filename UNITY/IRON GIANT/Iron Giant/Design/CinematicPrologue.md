@@ -1,0 +1,5 @@
+# Rockwell · El falso faro
+
+La partida comienza en Chapter02_Rockwell_3D en modo prólogo. SeaPrologue.Begin solicita la escena mediante SceneTransition. RockwellRoadside crea CoastalEncounter al construir la costa únicamente si se solicitó ese modo. El regreso desde el bosque usa la misma escena con los controles normales. La primera maqueta de mar aislada se conserva fuera de Assets, en Backups/V8. Los ocho índices de compilación se conservan.
+
+El barco parte a 58 unidades mar adentro respecto de la linterna. El objeto que cae es la misma instancia del Gigante que se sumerge, reaparece en Idle, mira al barco y lo ilumina. La cámara vuelve al jugador para localizar la luz. A menos de 12 unidades se dirige el acercamiento final. El choque se representa con una sacudida y un fundido. La cartela de puntos y rayos anuncia «VARIOS DÍAS DESPUÉS...» antes de cargar el bosque. El fundido, la retirada del HUD y las luces son locales a esta visita. La interacción naval es cinemática y los límites son geométricos. Falta trabajo de espuma, sonido, casco y expresiones con párpados reales.

@@ -299,7 +299,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 254cae3fe9d552a44b1c9613d2558652, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TitleScreenController
-  mainMenuScene: MainMenu
+  mainMenuScene: ComicMenuPrototype
   pressAnyButtonText: {fileID: 1805460165}
   pulseSpeed: 0.2
   pulseAmount: 0.1

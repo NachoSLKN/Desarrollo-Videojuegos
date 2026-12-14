@@ -169,14 +169,16 @@ MonoBehaviour:
   giantArt: {fileID: 2800000, guid: 68c5796055794e32aa021da1ed8faf3f, type: 3}
   editorialArt: {fileID: 2800000, guid: 593be4d7f44d4e5e9fbb787b770a889e, type: 3}
   archivePrints:
-  - {fileID: 2800000, guid: a479d4574a4a6ea45bd14eaf9c323a25, type: 3}
-  - {fileID: 2800000, guid: 33b27defa91f6be4b9319b3b2f43dd9a, type: 3}
-  - {fileID: 2800000, guid: b3d309d1b73746f41bf14c696cfea0ac, type: 3}
+  - {fileID: 2800000, guid: 68c5796055794e32aa021da1ed8faf3f, type: 3}
+  - {fileID: 2800000, guid: ab814c214c1f40bd804ce47bd4df3708, type: 3}
+  - {fileID: 2800000, guid: 63da74d0d27d8eb4388b8a91368725e8, type: 3}
+  controlsArt: {fileID: 0}
+  gameplayBindings: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   coverFont: {fileID: 11400000, guid: 610eb68a7edf62543a7c3d67b01cc933, type: 2}
   pageFlip: {fileID: 0}
   captionClick: {fileID: 0}
   menuMusic: {fileID: 8300000, guid: eaebc0b8e6032594fa12703f4e93af8f, type: 3}
-  encounterScene: Chapter01_Forest_2D
+  encounterScene: Chapter02_Rockwell_3D
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

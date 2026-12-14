@@ -1,0 +1,46 @@
+size (500.00, 96.00, 530.00) collider True town -0.001098633 lake -0.001098633 yard 7.001282
+Grass 444D3400
+Sand BDA37A00
+Rock 4B494700
+Seabed 40545700
+road normals 0.993764 road vertices 777
+Trail_SUV (-27.20, -0.22, -2.52) colliders 2
+Cottage building (-66.50, 2.60, 12.50) colliders 2
+Rockwell Destructible Building 4 (-24.00, -0.03, 30.00) colliders 21
+Cottage building (-36.00, 1.58, -29.00) colliders 2
+Cottage building (-57.00, 1.62, -29.00) colliders 2
+RECORD SHOP building (-8.46, 2.80, 10.30) colliders 27
+Parcel_Van (-31.70, -0.35, -2.52) colliders 2
+Cottage building (-50.00, 1.60, -35.00) colliders 2
+HARBOR PHARMACY building (-8.46, 2.80, -20.00) colliders 27
+Coastal lighthouse (89.33, 0.15, 36.00) colliders 11
+Cottage building (45.00, 13.83, 32.60) colliders 2
+Cottage building (-29.00, 1.60, 30.00) colliders 2
+Dean workshop building (-273.00, 12.28, -164.00) colliders 1
+Cottage building (-73.00, 15.15, 25.00) colliders 2
+Apex_Muscle (-36.20, -0.29, -2.52) colliders 2
+Cottage building (39.00, 5.61, 39.00) colliders 2
+Cottage building (-66.50, 2.80, -12.50) colliders 2
+Cottage building (-57.00, 1.60, 33.00) colliders 2
+LARK DINER building (-8.46, 2.80, -9.90) colliders 27
+Rockwell Destructible Building 3 (-25.00, -0.03, -31.00) colliders 22
+Cottage building (51.00, 27.73, 42.20) colliders 2
+Rockwell Destructible Building 2 (8.00, -0.03, 17.35) colliders 21
+COASTAL HARDWARE building (-8.46, 2.80, 0.20) colliders 27
+Cottage building (51.00, 19.50, 34.20) colliders 2
+Rockwell Destructible Building 1 (-8.00, -0.03, -30.00) colliders 22
+BAKERY building (8.46, 2.80, -9.90) colliders 27
+GENERAL STORE building (8.46, 2.80, 10.30) colliders 27
+Cottage building (39.00, 3.69, 31.00) colliders 2
+Cottage building (-50.00, 1.60, 36.00) colliders 2
+POST OFFICE building (8.46, 2.80, -20.00) colliders 27
+Central station (28.00, 4.70, 27.00) colliders 11
+Cottage building (-73.00, 13.18, -25.00) colliders 2
+Cottage building (45.00, 21.11, 40.60) colliders 2
+Cottage building (-73.00, 6.75, 0.00) colliders 2
+Cottage building (-43.00, 1.60, -32.00) colliders 2
+BARBER building (8.46, 2.80, 0.20) colliders 27
+lamp (7.00, 309.84, 0.00) station Central station (UnityEngine.GameObject)
+ray True length 43 intensity 150
+station lights 3 ink False rocks False
+station panels Station glow 1 (UnityEngine.MeshRenderer) yard (-273.00, 8.50, -156.00)

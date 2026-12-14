@@ -36,22 +36,31 @@ public class IronGiantEyeBeam : MonoBehaviour
 
 
     private bool isFiring;
+    private IronGiantMovement movement;
+    private InputAction fire;
+    private IronGiantCannon cannon;
 
     private void Awake()
     {
+        movement = GetComponentInParent<IronGiantMovement>();
+        cannon = GetComponentInParent<IronGiantCannon>();
+        fire = new InputAction("Fire eye laser", InputActionType.Button, "<Mouse>/rightButton");
+        fire.wantsInitialStateCheck = true;
         SetBeamEnabled(false);
     }
 
     private void Update()
     {
-        bool shouldFire =
-            Mouse.current != null &&
-            Mouse.current.rightButton.isPressed;
+        bool shouldFire = Time.timeScale > 0f && UpgradeManager.CanFireEyeLaser && movement && movement.HasControl &&
+            (Keyboard.current?.vKey.isPressed == true || (fire.IsPressed() && !(cannon && cannon.HasRangedArm)));
 
         if (shouldFire != isFiring)
         {
             isFiring = shouldFire;
+            if (isFiring) StreetSignals.Emit(this, StreetSignals.Kind.Shot, transform.position);
             SetBeamEnabled(isFiring);
+            if (isFiring && leftEyeOrigin)
+                RockwellComicEffects.EyeBeam(leftEyeOrigin.position + leftEyeOrigin.forward * 1.5f + Vector3.up * .65f);
 
             if (showDebug)
             {
@@ -238,8 +247,18 @@ public class IronGiantEyeBeam : MonoBehaviour
             rightEyeGlow.enabled = enabled;
     }
 
+    private void OnEnable()
+    {
+        fire ??= new InputAction("Fire eye laser", InputActionType.Button, "<Mouse>/rightButton");
+        fire.wantsInitialStateCheck=true;
+        fire.Enable();
+    }
+
+    private void OnDestroy() => fire?.Dispose();
+
     private void OnDisable()
     {
+        fire?.Disable();
         isFiring = false;
         SetBeamEnabled(false);
     }

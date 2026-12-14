@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f83e01f363bcd2419be7747bf90b272, type: 3}
+  m_Name: Explorer
+  m_EditorClassIdentifier: Assembly-CSharp::OutfitDefinition
+  bodyMaterial: {fileID: 2100000, guid: 979fb74b48ce9324b8295745e589ee6d, type: 2}
+  attachments:
+  - bone: mixamorig:Head
+    visual: {fileID: 2235644249120658866, guid: 68e89c8106ab7ce46bf380b96416e32a, type: 3}
+  - bone: mixamorig:RightHand
+    visual: {fileID: 8219037466152634452, guid: 80a0bd65c8fd2034a9c1825712e0b994, type: 3}

@@ -1034,11 +1034,15 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 014f810476bf50f40951f3d0baa3f67f, type: 3}
   - {fileID: 21300000, guid: bcffd12c98c15d641b6aed21fa187a8b, type: 3}
   - {fileID: 21300000, guid: 14dc4672f9a81624481bebcc5b031fb6, type: 3}
+  - {fileID: 21300000, guid: ec201b004a0c1fc40a910925d90ac6de, type: 3}
+  - {fileID: 21300000, guid: 9faf53c0a94544d9936cc7262ffb6d20, type: 3}
+  - {fileID: 21300000, guid: 8573ce64dc94438c9aaa78b8660fe754, type: 3}
+  - {fileID: 21300000, guid: ad276c065d9945a2bcadd0f788cb7df2, type: 3}
   progressBar: {fileID: 1419228388}
   loadingText: {fileID: 1947338393}
   minimumDisplayTime: 2
   progressPerSecond: 2
-  directEntryFallback: MainMenu
+  directEntryFallback: ComicMenuPrototype
   coverCrops:
   - cover: {fileID: 21300000, guid: 5bafeb99c8677b845b11050f5f1f5250, type: 3}
     bottomFraction: 0.162

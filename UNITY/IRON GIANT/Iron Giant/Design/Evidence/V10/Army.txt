@@ -1,0 +1,2 @@
+before 2 troops
+after 2 troops and 2 tanks cinematic=False

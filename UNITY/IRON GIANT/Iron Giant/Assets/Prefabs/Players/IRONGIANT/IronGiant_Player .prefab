@@ -21683,6 +21683,8 @@ GameObject:
   - component: {fileID: 3298353658320542162}
   - component: {fileID: 133016377308702127}
   - component: {fileID: 4941869473026330045}
+  - component: {fileID: 81920260121001}
+  - component: {fileID: 7526651087732967433}
   m_Layer: 0
   m_Name: 'IronGiant_Player '
   m_TagString: Player
@@ -21952,6 +21954,37 @@ MonoBehaviour:
   edgeIntensity: 1.8
   noiseScale: 18
   noiseStrength: 0.07
+--- !u!114 &81920260121001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5106445104174150852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f31e37eccda179a449721cec4b8fd1f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IronGiantCannon
+  animator: {fileID: 8140313207857338996}
+  armorModel: {fileID: 0}
+  fireKey: 17
+  warArmKey: 31
+--- !u!114 &7526651087732967433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5106445104174150852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e626dcfc3c7560b41be32256955eb4e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterOutfits
+  alternatives:
+  - {fileID: 11400000, guid: c91bb23bdebe01b4c9a021949ecf9c28, type: 2}
+  body: {fileID: 8700581630353800070}
 --- !u!1 &5191414455861699044
 GameObject:
   m_ObjectHideFlags: 0
@@ -24028,7 +24061,7 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2775251612357187253, guid: 032287ee79cae644290e887212161730, type: 3}
+  - {fileID: 2100000, guid: d5c698669afa4773bf9e11a2a4d05a7a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

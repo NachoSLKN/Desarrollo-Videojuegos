@@ -72,3 +72,18 @@ Todas las animaciones se descargaron inicialmente con `Skin`, por lo que cada FB
 - Usar los demás FBX solo como fuente de clips.
 - Extraer o reutilizar los clips mediante avatar humanoide.
 - Descargar futuras animaciones `Without Skin` cuando sea posible.
+
+## Iteración V4
+
+- Abrir la escena de nuevo para cargar modificaciones de escena guardadas mientras la instancia anterior seguía en Play Mode.
+- La validación interactiva observó cuatro coches, la plataforma, la subestación, retrato y transición de iluminación en Rockwell. Falta repetir con las nubes nuevas, el cambio de rostro dañado, y los efectos individuales.
+- La ejecución automatizada aislada expiró tras errores de licencia 404. Quedan pendientes el recorrido completo en Play Mode, capturas del Game View, comprobación audible de FMOD, build Windows, apertura de OpenRaster en Krita y evaluación en varias relaciones de aspecto.
+- La ilustración específica de Controls se puede asignar mediante controlsArt cuando esté disponible.
+
+- Las pruebas interactivas confirmaron Options → Controls → Options, la carga de Forest y Rockwell, la restauración de cámara en ambas cinemáticas y el paralaje hacia ambos lados. La inyección de T en Rockwell no llegó al consumidor durante la prueba automatizada. Se comprobó el controlador mediante su llamada directa.
+- Las advertencias de Animator al desactivar personaje se localizaron en ResetInputState. Los dos controladores comprueban que el Animator siga activo e inicializado antes de restablecer los parámetros.
+
+
+## V8 · Límites verificados
+
+Faltan una escala mundial común, calibración mano/coche, párpados físicos, sonido de impacto y revisión de patinaje. El encuadre actual del bosque excluye la cara. La captura PNG es síncrona y el álbum aún carece de filtros, recuperación de negativos corruptos y miniaturas independientes. No se verificaron reinicio en ejecutable, partidas completas ni todas las combinaciones de repetición y mejoras. El carrusel del taller sigue usando el arte EQUIP y la previsualización corporal previa. El saldo HUD de la ilustración es provisional. Consultar el [registro](Evidence/V8/Test.log) para distinguir ensayos iniciales y correcciones.

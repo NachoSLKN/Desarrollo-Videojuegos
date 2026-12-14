@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0525219d6fdaea346aeedd6d6cf557f9, type: 3}
+  m_Name: Cautious reader
+  m_EditorClassIdentifier: Assembly-CSharp::StreetProfile
+  speed: 1.45
+  interval: 0.25
+  sight: 22
+  hearing: 26
+  field: 155
+  layers:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  fear: 0.9
+  curiosity: 0.21
+  delay: 0.19999999
+  stops:
+  - 0.2
+  - -20
+  - 10.3
+  shelters:
+  - -25
+  - 18
+  range: 13
+  memory: 7
+  cooldown: 2.6
+  impact: 4
+  durability: 100
+  retreatAt: 0.25
+  preferredRange: 0.65

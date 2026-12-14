@@ -2,6 +2,7 @@ using UnityEngine;
 
 /// <summary>Billboards, scales and fades the existing comic impact artwork and its accent rays.</summary>
 [DisallowMultipleComponent]
+[DefaultExecutionOrder(1000)]
 public sealed class ComicImpactBurst : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer caption;
@@ -16,13 +17,18 @@ public sealed class ComicImpactBurst : MonoBehaviour
 
     public void SetScaleMultiplier(float multiplier) => worldScale *= Mathf.Max(.1f, multiplier);
 
+    public void SetCaption(Sprite sprite)
+    {
+        if (!caption || !caption.sprite || !sprite) return;
+        float width = caption.sprite.bounds.size.x;
+        caption.transform.localScale *= width / sprite.bounds.size.x;
+        caption.sprite = sprite;
+    }
+
     private float elapsed;
-    private Transform cameraTransform;
 
     private void Start()
     {
-        var camera = Camera.main;
-        cameraTransform = camera ? camera.transform : null;
         Pose(0f);
         if (!sparks) return;
         var main = sparks.main;
@@ -42,7 +48,8 @@ public sealed class ComicImpactBurst : MonoBehaviour
 
     private void Pose(float progress)
     {
-        if (cameraTransform) transform.rotation = cameraTransform.rotation;
+        var camera = Camera.main;
+        if (camera) transform.rotation = camera.transform.rotation;
         float rise = Mathf.SmoothStep(.72f, 1.08f, Mathf.Clamp01(progress * 4f));
         transform.localScale = Vector3.one * (worldScale * rise);
         float alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.34f, 1f, progress));

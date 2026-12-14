@@ -1,0 +1,75 @@
+path	objects	prefab instances	guids	scripts
+Assets\AuroraVehicles\Prefabs\Apex_Muscle.prefab	52	0	6	VehicleVisuals
+Assets\AuroraVehicles\Prefabs\Apex_Muscle_Graphite.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Apex_Muscle_Pearl.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Aurora_Sport.prefab	52	0	6	VehicleVisuals
+Assets\AuroraVehicles\Prefabs\Aurora_Sport_Graphite.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Aurora_Sport_Pearl.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Executive_Sedan.prefab	52	0	6	VehicleVisuals
+Assets\AuroraVehicles\Prefabs\Executive_Sedan_Graphite.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Executive_Sedan_Pearl.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Heritage_Wagon.prefab	52	0	6	VehicleVisuals
+Assets\AuroraVehicles\Prefabs\Heritage_Wagon_Graphite.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Heritage_Wagon_Pearl.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Metro_Hatch.prefab	52	0	6	VehicleVisuals
+Assets\AuroraVehicles\Prefabs\Metro_Hatch_Graphite.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Metro_Hatch_Pearl.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Nano_EV.prefab	52	0	6	VehicleVisuals
+Assets\AuroraVehicles\Prefabs\Nano_EV_Graphite.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Nano_EV_Pearl.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Parcel_Van.prefab	52	0	6	VehicleVisuals
+Assets\AuroraVehicles\Prefabs\Parcel_Van_Graphite.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Parcel_Van_Pearl.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Ranger_Pickup.prefab	52	0	6	VehicleVisuals
+Assets\AuroraVehicles\Prefabs\Ranger_Pickup_Graphite.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Ranger_Pickup_Pearl.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Trail_SUV.prefab	52	0	6	VehicleVisuals
+Assets\AuroraVehicles\Prefabs\Trail_SUV_Graphite.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Trail_SUV_Pearl.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Vela_Fastback.prefab	52	0	6	VehicleVisuals
+Assets\AuroraVehicles\Prefabs\Vela_Fastback_Graphite.prefab	0	1	2	
+Assets\AuroraVehicles\Prefabs\Vela_Fastback_Pearl.prefab	0	1	2	
+Assets\FractureTool\Prefabs\Fracturable_Boulder.prefab	1	0	5	FractureController,VoronoiGenerator
+Assets\FractureTool\Prefabs\Fracturable_Column.prefab	1	0	5	FractureController,VoronoiGenerator
+Assets\FractureTool\Prefabs\Fracturable_Crate.prefab	1	0	5	FractureController,VoronoiGenerator
+Assets\FractureTool\Prefabs\Fracturable_Rock.prefab	1	0	5	FractureController,VoronoiGenerator
+Assets\Materials\ToonShader\Demo\Prefab\Monkey.prefab	1	0	3	AutoRotate
+Assets\Prefabs\CrashPopup.prefab	1	0	3	CrashPopup
+Assets\Prefabs\EffectsPrototype\Apex_Muscle_Fractured.prefab	21	0	6	
+Assets\Prefabs\EffectsPrototype\ComicImpact.prefab	11	0	6	ComicImpactBurst
+Assets\Prefabs\EffectsPrototype\Parcel_Van_Fractured.prefab	21	0	6	
+Assets\Prefabs\EffectsPrototype\SlateBuilding_Fractured.prefab	18	0	3	
+Assets\Prefabs\EffectsPrototype\Trail_SUV_Fractured.prefab	21	0	6	
+Assets\Prefabs\Players\Hogarth\Hogarth_Player.prefab	48	0	9	CharacterLockOn,CharacterOutfits,HogarthMovement
+Assets\Prefabs\Players\IRONGIANT\IronGiant_Player .prefab	118	0	21	CharacterHeadAim,CharacterLockOn,CharacterOutfits,GiantSpawnDissolve,IronGiantCannon,IronGiantEyeBeam,IronGiantHeadAim,IronGiantMovement
+Assets\Prefabs\Players\IRONGIANT\IronGiant_Player_LeftArmWar .prefab	69	0	18	CharacterLockOn,GiantSpawnDissolve,IronGiantCannon,IronGiantEyeBeam,IronGiantMovement
+Assets\Prefabs\Players\Outfits\Explorer Helmet Prototype.prefab	11	0	5	
+Assets\Prefabs\Players\Outfits\Explorer Rifle Prop Prototype.prefab	4	0	4	
+Assets\Prefabs\Players\Outfits\Hero Mantle.prefab	1	0	2	FlightCape
+Assets\Prefabs\Players\Outfits\Solar S.prefab	5	0	5	
+Assets\Prefabs\Rockwell\Agents\Clerk prototype.prefab	20	0	9	CivilianRoutine,StreetMotor,StreetSense
+Assets\Prefabs\Rockwell\Agents\Patrol prototype.prefab	21	0	12	LockOnTarget,MilitaryPatrol,StreetMotor,StreetSense
+Assets\Prefabs\Rockwell\Agents\Reader prototype.prefab	20	0	9	CivilianRoutine,StreetMotor,StreetSense
+Assets\Prefabs\Rockwell\Agents\Shopper prototype.prefab	20	0	9	CivilianRoutine,StreetMotor,StreetSense
+Assets\Prefabs\Rockwell\RockwellGiantRecoveryParts.prefab	86	0	61	RockwellPart
+Assets\Prefabs\Screw\Screw.prefab	1	0	2	
+Assets\Resources\Rockwell Street Population.prefab	1	0	10	StreetPopulation
+Assets\Scenes\Archive\CharacterTest_EffectsPrototype.unity	216	7	58	CharacterHeadAim,CharacterLockOn,CharacterSwitchInput,CharacterSwitcher,CurrencyHUD,CurrencyManager,DestructibleBlock,DestructionManager,FracturableTarget,IronGiantEyeBeam,JunkyardEntrance,LockOnIndicatorUI,LockOnTarget,PlayerVariantLoader,ScrapPickup,ThirdPersonCamera
+Assets\Scenes\Archive\DeanJunkyard_PreConsolidation.unity	28	0	22	DeanShopUI,UpgradeManager
+Assets\Scenes\Archive\MainMenu_CLIPrototype.unity	41	0	25	MainMenuPrototypeEntrance,MenuEyePulse,MenuLogoFloat,MenuManager
+Assets\Scenes\Archive\Recovery\0 (1).unity	1	0	13	ComicMenuPrototype
+Assets\Scenes\Archive\Recovery\0.unity	125	4	44	CharacterHeadAim,CharacterLockOn,CharacterSwitchInput,CharacterSwitcher,CurrencyHUD,CurrencyManager,DestructibleBlock,IronGiantEyeBeam,JunkyardEntrance,LockOnIndicatorUI,LockOnTarget,PlayerVariantLoader,ScrapPickup,ThirdPersonCamera
+Assets\Scenes\Archive\RockWell_01.unity	5	4	13	
+Assets\Scenes\Archive\RockWell_01_ReassemblyPrototype.unity	253	5	39	DestructionManager,FracturableTarget,RockwellDayNight,RockwellPlayerRig,RockwellReassembly,RockwellWorldReset,ThirdPersonCamera
+Assets\Scenes\Chapter01_Forest_2D.unity	3	0	22	ChapterPresentation,ForestChapter,ForestSky
+Assets\Scenes\Chapter02_Rockwell_3D.unity	644	5	135	ChapterPresentation,CurrencyManager,DestructionManager,FracturableTarget,GiantDamagePresentation,JunkyardEntrance,LockOnTarget,RockwellClouds,RockwellComicEffects,RockwellDayNight,RockwellPlayerRig,RockwellReassembly,RockwellRoadside,RockwellWorldReset,ScrapPickup,ThirdPersonCamera,VehicleVisuals
+Assets\Scenes\ComicMenuPrototype.unity	1	0	12	ComicMenuPrototype
+Assets\Scenes\DeanJunkyard.unity	221	0	30	DeanComicHitArea,DeanPrototypeCarousel,DeanShopUI,DeanUpgradePreview,UpgradeManager
+Assets\Scenes\LoadingScreen.unity	18	0	24	ComicLoadingScreen
+Assets\Scenes\MainMenu.unity	22	0	17	MenuManager
+Assets\Scenes\Testing\CharacterTest.unity	125	4	44	CharacterHeadAim,CharacterLockOn,CharacterSwitchInput,CharacterSwitcher,CurrencyHUD,CurrencyManager,DestructibleBlock,IronGiantEyeBeam,JunkyardEntrance,LockOnIndicatorUI,LockOnTarget,PlayerVariantLoader,ScrapPickup,ThirdPersonCamera
+Assets\Scenes\ThirdPartyDemos\AuroraVehicles\VehicleShowcase.unity	4	10	13	
+Assets\Scenes\ThirdPartyDemos\DissolveFX\Free Dissolve Shader Pack - URP.unity	6	3	12	EricDissolveBounds
+Assets\Scenes\ThirdPartyDemos\FractureTool\Demo.unity	114	8	31	DemoManager,FractureController,ShooterGame,ShooterTarget,ShooterWeapon,SimplePlayerController,VoronoiGenerator
+Assets\Scenes\ThirdPartyDemos\ToonShader\Demo.unity	16	1	27	ShaderShowcaseController
+Assets\Scenes\TitleScreen.unity	12	0	17	MenuManager,TitleScreenController

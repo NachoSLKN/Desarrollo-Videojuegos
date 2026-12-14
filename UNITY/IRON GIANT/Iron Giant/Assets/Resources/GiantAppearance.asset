@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af7035609b52489c90589cbce1e3bfd9, type: 3}
+  m_Name: GiantAppearance
+  m_EditorClassIdentifier: Assembly-CSharp::GiantAppearance
+  height: 19.5
+  metal: {fileID: 2100000, guid: d5c698669afa4773bf9e11a2a4d05a7a, type: 2}

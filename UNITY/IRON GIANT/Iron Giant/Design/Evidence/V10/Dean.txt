@@ -1,0 +1,12 @@
+Base Chapter02_Rockwell_3D cost=0 arms/legs=0 eye=False outfits=0
+EyeLaser Chapter02_Rockwell_3D cost=0 arms/legs=0 eye=True outfits=0
+LeftArm Chapter02_Rockwell_3D cost=0 arms/legs=1 eye=True outfits=0
+RightArm Chapter02_Rockwell_3D cost=0 arms/legs=2 eye=True outfits=0
+Legs Chapter02_Rockwell_3D cost=0 arms/legs=4 eye=True outfits=0
+BothArms Chapter02_Rockwell_3D cost=0 arms/legs=3 eye=True outfits=0
+PlasmaLegs Chapter02_Rockwell_3D cost=0 arms/legs=5 eye=True outfits=0
+MissileLegs Chapter02_Rockwell_3D cost=0 arms/legs=6 eye=True outfits=0
+FullArmor Chapter02_Rockwell_3D cost=0 arms/legs=7 eye=True outfits=0
+Cape Chapter02_Rockwell_3D cost=0 arms/legs=7 eye=True outfits=1
+Explorer Chapter02_Rockwell_3D cost=0 arms/legs=7 eye=True outfits=3
+Repair Chapter02_Rockwell_3D cost=0 arms/legs=7 eye=True outfits=3

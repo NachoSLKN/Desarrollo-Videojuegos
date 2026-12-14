@@ -45,3 +45,8 @@ Game views: [trailhead](VerticalSliceScreenshots/01-Forest-Trailhead.png), [purs
 Implementation files are `ForestChapter.cs`, the two production scenes and their new metas, `HogarthMovement.cs`, `IronGiantMovement.cs`, `CharacterSwitcher.cs`, `RockwellPlayerRig.cs`, `ComicMenuPrototype.unity` and `EditorBuildSettings.asset`. No new player prefab was needed.
 
 The next integration pass is to test ledge grabbing, the eye beam, War Mode, destruction, reassembly and collectibles in the production Rockwell scene, then profile the packaged player. Final forest art needs continuous ground and cleaned tree masks. Controller hardware, standalone builds and performance were outside the Play Mode run.
+
+
+## Integración V6 y V8
+
+StreetSignals y StreetSense implementan el patrón observador. CivilianRoutine y MilitaryPatrol encapsulan sus máquinas de estados. RockwellPlayerRig controla el acceso a la cámara durante las cinemáticas. SceneTransition sigue gestionando las cargas. La galería usa StoryArchive para separar los datos de las páginas de ComicMenuPrototype.

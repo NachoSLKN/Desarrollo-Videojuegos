@@ -1,43 +1,40 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 [DefaultExecutionOrder(10)]
 public sealed class DeanPrototypeCarousel : MonoBehaviour
 {
-    [SerializeField] private TMP_Text selection;
     [SerializeField] private TMP_Text counter;
-    [SerializeField] private TMP_Text status;
-    [SerializeField] private Button equip;
-    [SerializeField] private Button select;
     [SerializeField] private DeanUpgradePreview preview;
+    // Keep the old serialized Flight enum value but omit the duplicate purchase.
+    static readonly DeanShopUI.Offer[] Offers={
+        DeanShopUI.Offer.Base,DeanShopUI.Offer.EyeLaser,DeanShopUI.Offer.LeftArm,
+        DeanShopUI.Offer.RightArm,DeanShopUI.Offer.Legs,DeanShopUI.Offer.BothArms,
+        DeanShopUI.Offer.PlasmaLegs,DeanShopUI.Offer.MissileLegs,DeanShopUI.Offer.FullArmor,
+        DeanShopUI.Offer.Cape,DeanShopUI.Offer.Explorer,DeanShopUI.Offer.Repair
+    };
+    private static int OptionCount => Offers.Length;
 
     public int Index { get; private set; }
+    private DeanShopUI shop;
 
-    private void Start() => Show(UpgradeManager.Instance != null &&
-        UpgradeManager.Instance.CurrentVariant == UpgradeManager.GiantVariant.LeftArmWar ? 1 : 0);
+    private void Start()
+    {
+        shop = FindFirstObjectByType<DeanShopUI>();
+        Show(0);
+    }
 
-    public void Previous() => Show(1 - Index);
-    public void Next() => Show(1 - Index);
+    public void Previous() => Show((Index + OptionCount - 1) % OptionCount);
+    public void Next() => Show((Index + 1) % OptionCount);
 
     private void Show(int index)
     {
         Index = index;
-        bool war = index == 1;
-        counter.text = war ? "2 / 2" : "1 / 2";
-        status.text = string.Empty;
-        if (war)
-        {
-            select.onClick.Invoke();
-            if (UpgradeManager.Instance != null && UpgradeManager.Instance.LeftArmPurchased)
-                selection.text = "BRAZO IZQUIERDO WAR";
-        }
-        else
-        {
-            selection.text = "GIGANTE · CONFIGURACIÓN NORMAL";
-            equip.interactable = false;
-        }
-
-        preview.Show(war);
+        var offer = Offers[index];
+        var parts = DeanShopUI.PartsFor(offer);
+        if (offer != DeanShopUI.Offer.Base && parts == UpgradeManager.GiantVariant.Normal) parts = UpgradeManager.Equipped;
+        counter.text = index<9 ? $"MEJORAS {index+1}/9" : index<11 ? $"TRAJES {index-8}/2" : "REPARAR";
+        shop.Select(offer);
+        preview.ShowVariant(parts);
     }
 }

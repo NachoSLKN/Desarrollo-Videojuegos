@@ -83,3 +83,12 @@
 - [ ] Build jugable.
 - [ ] Página de itch.io.
 - [ ] Tráiler o gameplay.
+
+## Diseño Visual y Arte Final V4
+
+Referencias y fuentes de Rockwell en [ArtSource/Rockwell](ArtSource/Rockwell/README.md). El prototipo presenta costa, fachadas de época, faro, subestación, tráfico con ruedas animadas y ferrocarril ornamental. La siguiente pasada artística puede afinar la silueta de las calles, el mobiliario y la vegetación de primer plano.
+
+
+## Después de V8
+
+Validar la apertura completa con mando y teclado, medir la mano y el coche en una escena de escala, unificar las proporciones sin alterar colisiones y revisar el banco de sonido. Probar perfiles de usuario en un ejecutable con reinicio, repetición y saldo. Revisar la composición del álbum tras sustituir el plano general del bosque por los pasos.

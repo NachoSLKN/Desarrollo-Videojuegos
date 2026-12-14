@@ -1,0 +1,10 @@
+IRONGIANTBrazoNuclearPiernas Body,Cube,Cube.002,Cylinder,Cylinder.001,Cylinder.002,Cylinder.003,Cylinder.004,Cylinder.005,Cylinder.006,Head,LeftArm.002,LeftElbow,LeftFoot,LeftFoot.001,LeftFoot.002,LeftFoot.003,LeftForearm,LeftHand,LeftLeftCalf,LeftRightCalf,LeftShin,RightArm.001,RightFoot,RightFoot.001,RightFoot.002,RightFoot.003,RightFoot.004,RightLeftCalf,RightRightCalf,RightShin,UpperLeftArm
+IronGiantBrazosPiernas Body,Cube,Cube.002,Cylinder,Cylinder.001,Cylinder.002,Cylinder.003,Cylinder.004,Cylinder.005,Cylinder.006,Head,LeftArm.002,LeftElbow,LeftFoot,LeftFoot.001,LeftFoot.002,LeftFoot.003,LeftForearm,LeftHand,LeftLeftCalf,LeftRightCalf,LeftShin,RightArm,RightArm.002,RightCanon,RightCanon.001,RightFoot,RightFoot.001,RightFoot.002,RightFoot.003,RightFoot.004,RightForeArm,RightForeArm.001,RightHand,RightLeftCalf,RightRightCalf,RightShin,UpperLeftArm
+IronGiantPlasmaCanon Body,Cube,Cube.002,Cylinder,Cylinder.001,Cylinder.002,Cylinder.003,Cylinder.004,Cylinder.005,Cylinder.006,Head,LeftArm.001,LeftArm.002,LeftElbow,LeftForearm,LeftHand,LeftLeg,RightArm.001,RightLeg,UpperLeftArm
+Snow 30.93091 Beach 0.7984257
+Snow (-141.00, 84.00) to (-141.00, 151.00)
+Coast (-20.00, 20.00) to (67.00, 20.00)
+South (-18.00, -50.00) to (18.00, -50.00)
+County-18 (-18.00, -58.00) to (-18.00, 58.00)
+County0 (0.00, -58.00) to (0.00, 58.00)
+County18 (18.00, -58.00) to (18.00, 58.00)

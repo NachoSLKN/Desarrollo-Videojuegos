@@ -1,0 +1,120 @@
+{
+  "counts": {
+    ".meta": 1333,
+    ".renderTexture": 1,
+    ".inputactions": 1,
+    ".asset": 163,
+    ".fbx": 85,
+    ".anim": 1,
+    ".md": 20,
+    ".cs": 190,
+    ".asmdef": 8,
+    ".txt": 13,
+    ".mat": 112,
+    ".prefab": 55,
+    ".shader": 24,
+    ".unity": 19,
+    ".terrainlayer": 1,
+    ".zip": 7,
+    ".mp4": 1,
+    ".png": 128,
+    ".tss": 1,
+    ".ttf": 2,
+    ".hlsl": 1,
+    ".cginc": 4,
+    ".shadergraph": 4,
+    ".json": 4,
+    ".unitypackage": 3,
+    ".pdf": 3,
+    ".bak": 1,
+    ".wlt": 1,
+    ".mm": 1,
+    ".po": 2,
+    ".dll": 21,
+    ".a": 22,
+    ".plist": 4,
+    "": 9,
+    ".so": 25,
+    ".jar": 1,
+    ".obj": 1,
+    ".m4a": 1,
+    ".mp3": 1,
+    ".jpeg": 111,
+    ".jpg": 6,
+    ".JPG": 2,
+    ".svg": 1,
+    ".kra": 1,
+    ".controller": 2
+  },
+  "missing": [
+    "Assets\\Plugins\\FMOD\\platforms\\mac\\lib\\resonanceaudio.bundle\\Contents\\Info.plist",
+    "Assets\\Plugins\\FMOD\\platforms\\mac\\lib\\resonanceaudio.bundle\\Contents\\MacOS\\resonanceaudio",
+    "Assets\\Plugins\\FMOD\\platforms\\mac\\lib\\resonanceaudio.bundle\\Contents\\_CodeSignature\\CodeResources",
+    "Assets\\Plugins\\FMOD\\platforms\\mac\\lib\\fmod_haptics.bundle\\Contents\\Info.plist",
+    "Assets\\Plugins\\FMOD\\platforms\\mac\\lib\\fmod_haptics.bundle\\Contents\\MacOS\\fmod_haptics",
+    "Assets\\Plugins\\FMOD\\platforms\\mac\\lib\\fmod_haptics.bundle\\Contents\\_CodeSignature\\CodeResources",
+    "Assets\\Plugins\\FMOD\\platforms\\mac\\lib\\fmodstudioL.bundle\\Contents\\Info.plist",
+    "Assets\\Plugins\\FMOD\\platforms\\mac\\lib\\fmodstudioL.bundle\\Contents\\MacOS\\fmodstudioL",
+    "Assets\\Plugins\\FMOD\\platforms\\mac\\lib\\fmodstudioL.bundle\\Contents\\_CodeSignature\\CodeResources",
+    "Assets\\Plugins\\FMOD\\platforms\\mac\\lib\\fmodstudio.bundle\\Contents\\Info.plist",
+    "Assets\\Plugins\\FMOD\\platforms\\mac\\lib\\fmodstudio.bundle\\Contents\\MacOS\\fmodstudio",
+    "Assets\\Plugins\\FMOD\\platforms\\mac\\lib\\fmodstudio.bundle\\Contents\\_CodeSignature\\CodeResources"
+  ],
+  "orphans": [],
+  "duplicates": {},
+  "unknown": {
+    "60f3b30c03e6ba64d9a27dc9dba8f28d": [
+      "Assets\\Settings\\DefaultVolumeProfile.asset"
+    ],
+    "74955a4b0b4243bc87231e8b59ed9140": [
+      "Assets\\Settings\\DefaultVolumeProfile.asset"
+    ],
+    "5a00a63fdd6bd2a45ab1f2d869305ffd": [
+      "Assets\\Settings\\DefaultVolumeProfile.asset"
+    ],
+    "0fd9ee276a1023e439cf7a9c393195fa": [
+      "Assets\\Settings\\DefaultVolumeProfile.asset"
+    ],
+    "24ec0e140fb444a44ab96ee80844e18e": [
+      "Assets\\Settings\\PC_Renderer.asset"
+    ],
+    "e5c6678ed2aaa91408dd3df699057aae": [
+      "Assets\\Settings\\PC_Renderer.asset"
+    ],
+    "53a11f4ebaebf4049b3638ef78dc9664": [
+      "Assets\\Settings\\PC_Renderer.asset"
+    ],
+    "03cfc4915c15d504a9ed85ecc404e607": [
+      "Assets\\Settings\\PC_Renderer.asset"
+    ],
+    "8f96cd657dc40064aa21efcc7e50a2e7": [
+      "Assets\\Settings\\PC_Renderer.asset"
+    ],
+    "57d7c4c16e2765b47a4d2069b311bffe": [
+      "Assets\\Settings\\PC_Renderer.asset"
+    ],
+    "b9a23f869c4fd45f19c5ada54dd82176": [
+      "Assets\\Settings\\PC_Renderer.asset"
+    ],
+    "3834faa1335fb3941a824e384077d049": [
+      "Assets\\Eric VFX Studio\\Resource\\Materials\\HologramDissolve_URP.mat",
+      "Assets\\Eric VFX Studio\\Resource\\Materials\\SliceDissolve_URP.mat",
+      "Assets\\Eric VFX Studio\\Resource\\Materials\\TopDownDissolve_URP.mat"
+    ],
+    "f15657c4945f8e1498b1883d64206931": [
+      "Assets\\Eric VFX Studio\\Resource\\Materials\\HologramDissolve_URP.mat",
+      "Assets\\Eric VFX Studio\\Resource\\Materials\\SliceDissolve_URP.mat",
+      "Assets\\Eric VFX Studio\\Resource\\Materials\\TopDownDissolve_URP.mat"
+    ],
+    "686b884582e9504479690928d3064273": [
+      "Assets\\Eric VFX Studio\\Resource\\Materials\\HologramDissolve_URP.mat",
+      "Assets\\Eric VFX Studio\\Resource\\Materials\\SliceDissolve_URP.mat",
+      "Assets\\Eric VFX Studio\\Resource\\Materials\\TopDownDissolve_URP.mat"
+    ],
+    "dc940f995c1fad546be3b3a777c06a1d": [
+      "Assets\\Eric VFX Studio\\Resource\\Materials\\HologramDissolve_URP.mat",
+      "Assets\\Eric VFX Studio\\Resource\\Materials\\SliceDissolve_URP.mat",
+      "Assets\\Eric VFX Studio\\Resource\\Materials\\TopDownDissolve_URP.mat"
+    ]
+  }
+}

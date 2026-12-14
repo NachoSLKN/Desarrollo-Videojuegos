@@ -1126,6 +1126,7 @@ GameObject:
   - component: {fileID: 4356514036910849961}
   - component: {fileID: 702633857618060502}
   - component: {fileID: 832661762801478860}
+  - component: {fileID: 3237737340932095913}
   m_Layer: 0
   m_Name: Hogarth_Player
   m_TagString: Untagged
@@ -1244,6 +1245,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HogarthMovement
   walkSpeed: 2.5
   rotationSpeed: 10
+  movementCamera: {fileID: 0}
+  runSpeed: 5
+  acceleration: 22
+  deceleration: 26
+  airControl: 0.55
+  jumpHeight: 1.45
+  coyoteTime: 0.1
+  jumpBuffer: 0.12
   gravity: -20
   groundedForce: -2
   ledgeWallCheck: {fileID: 2858584837738053277}
@@ -1279,6 +1288,21 @@ MonoBehaviour:
   minimumScreenAlignment: 0.35
   rotateCharacterTowardsTarget: 0
   characterRotationSpeed: 8
+--- !u!114 &3237737340932095913
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6421551847533562031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e626dcfc3c7560b41be32256955eb4e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterOutfits
+  alternatives:
+  - {fileID: 11400000, guid: 25243643b47f7634ca07c00cc910d8c8, type: 2}
+  body: {fileID: 2932646947813549369}
 --- !u!1 &6465785136677205841
 GameObject:
   m_ObjectHideFlags: 0

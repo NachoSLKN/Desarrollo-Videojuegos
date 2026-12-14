@@ -1,0 +1,3 @@
+# Cinemáticas V8
+
+Options → Cinematics utiliza el paso de página existente. StoryArchive.Entries declara atlantic para el barco en Chapter02_Rockwell_3D, pines para el encuentro en Chapter01_Forest_2D y twilight para RockwellDayNight. Al finalizar se guarda IG.archive.v1.film.<id>. La reproducción carga la escena desde el menú, omite capturas y vuelve a la colección. El bosque sitúa al jugador en el disparador. La costa automatiza el avance únicamente en la repetición. El ciclo reutiliza SetNight y evita la restauración del mundo en este modo. La prueba de pines llegó a [Cinemáticas](Evidence/V8/ReplayReturn.png). Falta validar las otras dos repeticiones, el reinicio del proceso y el audio en un ejecutable.

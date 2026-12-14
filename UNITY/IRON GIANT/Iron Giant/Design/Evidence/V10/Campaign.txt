@@ -1,0 +1,10 @@
+TitleScreen > Enter > ComicMenuPrototype
+34.88179 NEW GAME
+36.48277 REPLACE
+38.09128 SET SAIL
+43.40143 Atlantic Search IG.test.slots.1.
+47.75644 Forest Exploring
+48.1902 Rescue
+111.544 QTE Recovering
+132.1771 Chase
+135.7358 Chapter02_Rockwell_3D Rockwell rig=Iron Giant Normal (Playable)

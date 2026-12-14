@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 public class CurrencyManager : MonoBehaviour
@@ -23,7 +23,21 @@ public class CurrencyManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        Scrap = startingScrap;
+        Reload();
+    }
+
+    public void Reload()
+    {
+        Scrap=Mathf.Max(0,PlayerPrefs.GetInt(GameSlots.Wallet+"scrap",startingScrap));
+        OnScrapChanged?.Invoke(Scrap);
+    }
+
+    void RecordBalance()
+    {
+        if(StoryArchive.Replay==null && !StoryArchive.Testing){
+            PlayerPrefs.SetInt(GameSlots.Wallet+"scrap",Scrap);
+        }
+        OnScrapChanged?.Invoke(Scrap);
     }
 
     public void AddScrap(int amount)
@@ -32,7 +46,8 @@ public class CurrencyManager : MonoBehaviour
             return;
 
         Scrap += amount;
-        OnScrapChanged?.Invoke(Scrap);
+        RecordBalance();
+        GameSlots.Collected(amount);
     }
 
     public bool TrySpendScrap(int amount)
@@ -41,7 +56,7 @@ public class CurrencyManager : MonoBehaviour
             return false;
 
         Scrap -= amount;
-        OnScrapChanged?.Invoke(Scrap);
+        RecordBalance();
         return true;
     }
 

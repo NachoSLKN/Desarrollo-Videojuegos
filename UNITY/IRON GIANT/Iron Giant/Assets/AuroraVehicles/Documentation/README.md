@@ -7,7 +7,7 @@ Ten stylized vehicles: sports coupe, hatchback, sedan, SUV, pickup, micro EV, st
 ## Quick start
 
 1. Import `AuroraVehicles_URP.unitypackage` into a Unity 6 project that already uses Universal Render Pipeline. Use the separate Built-in package for a Built-in project; import one pipeline edition, not both.
-2. Open `Assets/AuroraVehicles/Scenes/VehicleShowcase.unity` to view all ten models.
+2. Open `Assets/Scenes/ThirdPartyDemos/AuroraVehicles/VehicleShowcase.unity` to view all ten models.
 3. Drag any prefab from `Assets/AuroraVehicles/Prefabs` into your scene. Each vehicle has its default paint, a Pearl variant and a Graphite variant: 30 prefabs, representing 10 unique vehicle models.
 
 Development and verification editor: Unity 6000.5.6f1, URP 17.5.0. Other editor versions, HDRP and target-platform performance have not been verified.
