@@ -42,10 +42,6 @@ https://mrxragnar.itch.io/the-iron-giant
 
 ## 📸 Screenshots
 
-### Menú principal
-
-![Nueva partida](Screenshots/Nueva_partida.png)
-
 ### Prólogo marítimo
 
 ![Barco](Screenshots/Barco.png)
