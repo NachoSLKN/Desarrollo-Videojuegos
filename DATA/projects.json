@@ -1,6 +1,23 @@
 ﻿{
     "games":  [
                   {
+                      "id": "nascor-vr-metro",
+                      "title": "Metro VR",
+                      "engine": "Unity",
+                      "folder": "UNITY/NASCOR_VR_METRO",
+                      "imageUrl": "./games/nascor-vr-metro/portada.png",
+                      "status": "Demo jugable",
+                      "description": "Entra en la cabina, atiende la llamada e introduce la clave. Conduce el metro con el simulador XR desde el navegador, sin visor.",
+                      "tags": [
+                          "Unity",
+                          "C#",
+                          "XR",
+                          "WebGL"
+                      ],
+                      "embedUrl": "./games/nascor-vr-metro/index.html",
+                      "playUrl": "./games/nascor-vr-metro/index.html"
+                  },
+                  {
                       "id":  "hitman",
                       "title":  "Hitman: The Temple Sun",
                       "engine":  "Unity",
