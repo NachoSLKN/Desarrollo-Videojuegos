@@ -1,0 +1,28 @@
+NASCOR VR - Reparacion QuickOutline para Unity 6.3 + URP
+=====================================================
+
+1) Cierra Play y haz copia de seguridad del archivo Assets/Scripts/Outline.cs.
+2) COPIA las carpetas del ZIP dentro de la RAIZ del proyecto de Unity.
+   Es decir, los archivos del ZIP que empiezan por Assets/ van dentro de Assets/ del proyecto.
+   Sustituye el archivo Assets/Scripts/Outline.cs original.
+3) No dejes otra copia de Outline.cs que defina la clase Outline.
+4) Espera a que Unity termine de importar y compilar.
+5) El helper crea automaticamente los materiales:
+   Assets/Resources/Materials/OutlineMask.mat
+   Assets/Resources/Materials/OutlineFill.mat
+   Si no aparecen: Herramientas > NASCOR VR > Reparar materiales Outline.
+6) Prueba en Play el objeto con Outline activado. Verifica que no aparezcan excepciones.
+
+IMPORTANTE:
+- La herramienta no sobreescribe materiales antiguos. Si ya existen OutlineMask.mat
+  y OutlineFill.mat con otros shaders, asigna a mano NASCOR/Outline/MaskURP y
+  NASCOR/Outline/FillURP respectivamente (o respaldalos antes de borrarlos).
+- El efecto se ha adaptado a URP, pero NO se ha probado dentro del proyecto NASCOR VR.
+  La presentacion del contorno puede variar segun modelo, renderer y modo XR.
+- Si no se ven las esquinas suaves en una malla importada, activa Read/Write en su FBX.
+- El script conserva la clase Outline, el enum Mode y los campos serializados para
+  mantener las referencias de los GameObjects existentes.
+- El error de MenuInicialVR.panelJugar es independiente y requiere asignar esa referencia.
+
+QuickOutline original: Chris Nolet (2018), MIT.
+Esta adaptacion incluye dos shaders URP nuevos y un helper de Editor.

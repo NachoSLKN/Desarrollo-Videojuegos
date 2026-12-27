@@ -1,0 +1,39 @@
+2b691d4065e572d4cb939d2d5987947b Assets/Tren/Instrucciones.wav -> Assets/Resources/Audio/Voces/Instrucciones.wav
+562cd31819a634b49be60128bffd4224 Assets/Scripts/MenuInicialVR.cs -> Assets/Scripts/UI/MenuInicialVR.cs
+ce5144db5c413074f850cbcb49cc7bbc Assets/Scripts/BloqueoMovimientoMenuVR.cs -> Assets/Scripts/UI/BloqueoMovimientoMenuVR.cs
+2c4a60a545fa8fc48a06eee827a80cc9 Assets/Scripts/NASCOR_AsignadorTexturas.cs -> Assets/Editor/Materials/NASCOR_AsignadorTexturas.cs
+71bd4a0fc9754c94ba1e87e1de99b5ee Assets/Scripts/NASCOR_ExternalizarMaterialesEstacion.cs -> Assets/Editor/Materials/NASCOR_ExternalizarMaterialesEstacion.cs
+df72ffe3bc44c8a4296f07d6e684a8a6 Assets/Tren/TareaSO.cs -> Assets/Scripts/ScriptableObjects/TareaSO.cs
+6e4947b77cd8ad548ab568cfc1a995b7 Assets/Scripts/MetroBoarding.cs -> Assets/Scripts/Station/MetroBoarding.cs
+5486db0aa33cf544b8b79480170b8fdc Assets/Scripts/PuertaTransicionVR.cs -> Assets/Scripts/Station/PuertaTransicionVR.cs
+40ddaa54456614449b35c0f87443304b Assets/Scripts/velocidatren.cs -> Assets/Scripts/Scripts_clase/velocidatren.cs
+e1df135bc63179f41ad44dcd2a6c788c Assets/Estacion/Materials/Suit_Beige.mat -> Assets/Personaje/Materials/Suit_Beige.mat
+c924f9a2bd7d5754780307f8cc5209e2 Assets/Estacion/Materials/Suit_Blue.mat -> Assets/Personaje/Materials/Suit_Blue.mat
+727a81675bc49aa41956ada5be68eb18 Assets/Estacion/Materials/Suit_DarkBlue.mat -> Assets/Personaje/Materials/Suit_DarkBlue.mat
+a23c852d0c46a8d4b9ad74e86414c819 Assets/Estacion/Materials/Suit_Striped.mat -> Assets/Personaje/Materials/Suit_Striped.mat
+d3bc3aea60dca22478e7c30c36f69d38 Assets/Animated Hands.unitypackage -> Assets/Archives/Animated Hands.unitypackage
+2083bc2ae57a766478e861b848df1f7b Assets/Character_AlejandroSandoval.unitypackage -> Assets/Archives/Character_AlejandroSandoval.unitypackage
+d772877ad64ca874681141dbb19649af Assets/Gestor_XR_Proyecto_Nuevo_Unity6.zip -> Assets/Archives/Gestor_XR_Proyecto_Nuevo_Unity6.zip
+1f57fea35e6a5194e9303f11b36a5d7b Assets/Modelos_Proyecto_Tren.zip -> Assets/Archives/Modelos_Proyecto_Tren.zip
+e441d9833c885054ca02804066212419 Assets/Tren/81-720-yauza.zip -> Assets/Archives/Models/81-720-yauza.zip
+cf6cfe239a0b4124494909a6fed3f1d1 Assets/Estacion/free-subway-station-r46-subway.zip -> Assets/Archives/Models/free-subway-station-r46-subway.zip
+5d2d703d6d0e8bc4ebb35574d201ba03 Assets/Scripts/NASCOR_Outline_Unity63_Corregido.zip -> Assets/Archives/Tools/NASCOR_Outline_Unity63_Corregido.zip
+94a6cf5f53b2dd54a8971d6ded0cd62b Assets/Scripts/INSTALACION.txt -> Assets/Archives/Tools/INSTALACION.txt
+3a8daacc19629404c926f93407599229 Assets/Tren -> Assets/Art/Train
+4614010e09b6710448e9a0513517d8c3 Assets/Estacion -> Assets/Art/Station
+565d8d98497a2c4449bd5e7f4513e512 Assets/Personaje -> Assets/Art/Characters/Passengers
+38dbb4abc8a56414ba9675e0257dbe2f Assets/genSuit -> Assets/Art/Characters/Passengers/genSuit
+806ad1b3563577a46805843fe632ee0e Assets/Animations/Animated Hands -> Assets/Art/Characters/Hands
+8314c32f739a3b743a682f3ad3da8ed8 Assets/Animations -> Assets/Art/Train/Animations
+c662d199fae0e7847a6bfdb559c6065a Assets/VR TRAIN -> Assets/Prefabs/XR
+132fd71599cb31e44bcecbb10f88d735 Assets/Scripts/Assets/Scripts/Outline.cs -> Assets/Scripts/Rendering/Outline.cs
+766edcf1b1be31741aec390eb643a530 Assets/Scripts/Assets/NASCOR_Outline -> Assets/Art/Rendering/Outline
+c65188e685898f84fae21926a89874e3 Assets/Scripts/Scripts_clase -> Assets/Scripts/Legacy/Exercises
+4d92888c06581ac4786bd0a70f68dfa1 Assets/Scripts/Scripts Movimiento -> Assets/Scripts/Legacy/TrainMovement
+96498e5be37cb53498b26208f78f90a6 Assets/Scripts/interaccion.cs -> Assets/Scripts/Legacy/Exercises/interaccion.cs
+7ab61111eca85c94a8907f11f0575c6f Assets/Scripts/InteraccionNew.cs -> Assets/Scripts/Legacy/Exercises/InteraccionNew.cs
+31cf8674692b6424ea4a8016b14867cd Assets/Scripts/miprimerscript.cs -> Assets/Scripts/Legacy/Exercises/miprimerscript.cs
+8ce0395c1cd2f55419abfcef3db034ae Assets/Scripts/VR/interaciones/Borrar -> Assets/Scripts/Legacy/XR
+3e09c0e6c8fc3f342af63bf93bf8f6f0 Assets/Scripts/VR/interaciones -> Assets/Scripts/VR/Interactions
+052faaac586de48259a63d0c4782560b Assets/InputSystem_Actions.inputactions -> Assets/Settings/Input/InputSystem_Actions.inputactions
+a3f8539583a71b645b1aa0ad7e8dd51c Assets/Editor/GestorXRModosEditor.cs -> Assets/Scripts/VR/GestorXRModosEditor.cs
