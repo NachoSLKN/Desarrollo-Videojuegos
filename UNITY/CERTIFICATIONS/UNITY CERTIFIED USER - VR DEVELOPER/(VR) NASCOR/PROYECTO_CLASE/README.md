@@ -6,7 +6,15 @@
 
 **Estado: prototipo VR funcional en simulador; conexión y renderizado en Meta Quest verificados.** Quedan pendientes ciertos ajustes de punto de aparición y la validación final de los modelos de manos con los mandos físicos.
 
-## Capturas del proyecto
+## Galería de prácticas
+
+### Del mando a la mano virtual
+
+Estas dos capturas del manual muestran la misma escena de prueba con dos representaciones del jugador. La primera permite comprobar la orientación de los mandos. La segunda muestra las manos antes de practicar el agarre.
+
+| Mandos del simulador | Manos virtuales |
+| --- | --- |
+| ![Mandos XR sobre el plano de pruebas](img/mandos.jpg) | ![Manos azules en la escena de clase](img/manos.jpg) |
 
 ### Agarre directo con manos XR — pistola M1911
 
