@@ -3,11 +3,10 @@ using UnityEngine.InputSystem;
 using System.Collections;
 using System.Collections.Generic;
 
-public sealed class TownResponse : MonoBehaviour
+public sealed partial class TownResponse : MonoBehaviour
 {
     readonly List<GameObject> patrols=new();
     readonly List<ThrowableVehicle> convoy=new();
-    readonly List<Material> paint=new();
     RockwellPlayerRig rig;
     RockwellReassembly recovery;
     RockwellCoastalScenery coast;
@@ -15,6 +14,23 @@ public sealed class TownResponse : MonoBehaviour
     int chaos;
     float lastEvent=-10;
     bool deployed;
+    OffshorePatrol fleet;
+    Transform general,radio;
+    Transform Officer(string role){
+        var model=Resources.Load<GameObject>("MeshyCast/"+role);
+        if(!model)return null;
+        return Instantiate(model,transform,false).transform;
+    }
+    void MoveStaff(float stop,float progress){
+        void Move(Transform person,float lane,float offset){
+            if(!person)return;
+            person.position=Road(lane,stop+offset+3.6f*(1-progress));
+            person.rotation=Quaternion.Euler(0,180+12*progress,0);
+            person.GetComponent<Animator>().SetFloat("Speed",.5f*(1-Mathf.SmoothStep(0,1,(progress-.8f)*5)));
+        }
+        Move(general,3.8f,-2);
+        Move(radio,4.85f,-1.62f);
+    }
     public bool Arriving {get;private set;}
 
     public void Bind(RockwellPlayerRig player,RockwellReassembly health,RockwellCoastalScenery terrain,Vector3 city)
@@ -31,7 +47,6 @@ public sealed class TownResponse : MonoBehaviour
     void OnDestroy()
     {
         StreetSignals.Raised-=Incident;
-        foreach(var material in paint)Destroy(material);
     }
 
     void Incident(Component source,StreetSignals.Kind kind,Vector3 point)
@@ -55,9 +70,14 @@ public sealed class TownResponse : MonoBehaviour
             foreach(var actor in patrols)actor.SetActive(false);
             foreach(var tank in convoy)if(tank && tank.Available)Destroy(tank.gameObject);
             convoy.Clear();
+            if(fleet)Destroy(fleet.gameObject);
+            if(general)Destroy(general.gameObject);
+            if(radio)Destroy(radio.gameObject);
             deployed=false;
             chaos=0;
         }
+        if(!deployed && StartRailStory())return;
+        if(GameSlots.HasStorySlot && railStage<3)return;
         if(deployed || chaos<4 || rig.IsCinematic || recovery.BlocksWorldReset || !rig.Giant ||
             rig.Giant.TryGetComponent<GiantVehicleThrow>(out var grab) && grab.Busy)return;
         var cam=Camera.main;
@@ -69,6 +89,9 @@ public sealed class TownResponse : MonoBehaviour
     IEnumerator Arrival(Camera cam)
     {
         deployed=Arriving=true;
+        fleet=new GameObject("Rockwell naval patrol").AddComponent<OffshorePatrol>();
+        fleet.transform.SetParent(transform,false);
+        fleet.Deploy(origin);
         var previous=cam.transform.position;
         var rotation=cam.transform.rotation;
         var fov=cam.fieldOfView;
@@ -79,6 +102,8 @@ public sealed class TownResponse : MonoBehaviour
         foreach(var actor in patrols)actor.SetActive(true);
         var playerPosition=rig.Giant.transform.position-origin;
         float stop=Mathf.Clamp(playerPosition.z+8,-17,27);
+        general=Officer("Rogard");
+        radio=Officer("RadioOperator");
         for(float t=0;t<5.6f;t+=Time.deltaTime)
         {
             float u=Mathf.SmoothStep(0,1,t/5.6f);
@@ -87,7 +112,13 @@ public sealed class TownResponse : MonoBehaviour
             convoy[1].transform.position=Road(1.5f,z+7);
             var focus=convoy[0].transform.position+Vector3.up*1.35f;
             Vector3 eye;
-            if(t<2.6f)
+            MoveStaff(stop,Mathf.Clamp01(t/2.6f));
+            if(t<1.95f && general && radio){
+                focus=(general.position+radio.position)*.5f+Vector3.up*1.29f;
+                eye=focus+new Vector3(-.92f,.08f,-3.3f+t*.25f);
+                cam.fieldOfView=39;
+            }
+            else if(t<2.6f)
             {
                 eye=focus+new Vector3(4.5f,1.1f+t*.67f,-9+t*.72f);
                 cam.fieldOfView=50;
@@ -104,6 +135,7 @@ public sealed class TownResponse : MonoBehaviour
             if(t>.4f && (GameControls.PausePressed || Keyboard.current?.spaceKey.wasPressedThisFrame==true))break;
             yield return null;
         }
+        MoveStaff(stop,1);
         for(int i=0;i<convoy.Count;i++)
         {
             var tank=convoy[i];
@@ -119,48 +151,22 @@ public sealed class TownResponse : MonoBehaviour
         StreetSignals.Emit(this,StreetSignals.Kind.Hit,rig.Giant.transform.position);
     }
 
-    Material Paint(int index)
-    {
-        if(paint.Count==0)
-            foreach(var color in new[]{new Color(.23f,.31f,.26f),new Color(.075f,.09f,.1f),new Color(.93f,.71f,.39f)})
-            {
-                var m=new Material(GiantAppearance.Shared.metal.shader){color=color};
-                RockwellRoadside.Style(m);paint.Add(m);
-            }
-        return paint[index];
-    }
     ThrowableVehicle Tank(int index)
     {
         var root=new GameObject("Rockwell tank "+(index+1));
         root.transform.SetParent(transform,false);
         root.transform.rotation=Quaternion.Euler(0,180,0);
-        void Shape(string title,Vector3 position,Vector3 size,int color,bool wheel=false)
-        {
-            var part=GameObject.CreatePrimitive(wheel?PrimitiveType.Cylinder:PrimitiveType.Cube);
-            part.name=title;
-            part.transform.SetParent(root.transform,false);
-            part.transform.localPosition=position;
-            part.transform.localScale=size;
-            if(wheel)part.transform.localRotation=Quaternion.Euler(0,0,90);
-            var c=part.GetComponent<Collider>();c.enabled=false;Destroy(c);
-            part.GetComponent<Renderer>().sharedMaterial=Paint(color);
-        }
-        Shape("Hull",new Vector3(0,.94f,0),new Vector3(2.6f,.87f,4.35f),0);
-        Shape("Upper hull",new Vector3(0,1.38f,-.2f),new Vector3(2.3f,.32f,3.55f),0);
-        Shape("Turret",new Vector3(0,1.84f,0),new Vector3(1.68f,.78f,1.84f),0);
-        Shape("Silhouette",new Vector3(0,1.87f,1.6f),new Vector3(.26f,.26f,2),1);
-        for(int side=-1;side<=1;side+=2)
-        {
-            Shape("Track",new Vector3(side*1.14f,.5f,0),new Vector3(.64f,.96f,4.55f),1);
-            Shape("Stripe",new Vector3(side*.85f,1.85f,0),new Vector3(.03f,.14f,1.75f),2);
-            for(int j=-2;j<=2;j++)Shape("Roller",new Vector3(side*1.46f,.49f,j*.87f),new Vector3(.73f,.055f,.73f),0,true);
-        }
+        // Centre the hull between the tracks. Leave the projecting muzzle outside the pickup box.
+        const float scale=.76f;
+        var model=Instantiate(Resources.Load<GameObject>("RockwellLeopard2"),root.transform,false);
+        model.transform.localScale*=scale;
+        model.transform.localPosition=new Vector3(0,-.05f,.99f)*scale;
         var body=root.AddComponent<Rigidbody>();
         body.isKinematic=true;body.mass=5500;
         var box=root.AddComponent<BoxCollider>();
-        box.size=new Vector3(2.94f,2.24f,4.58f);box.center=Vector3.up*1.12f;box.enabled=false;
+        box.size=new Vector3(3.76f,3.39f,7.74f)*scale;box.center=Vector3.up*(box.size.y*.5f);box.enabled=false;
         var item=root.AddComponent<ThrowableVehicle>();
-        item.Bind(body,box);
+        item.Bind(body,box,true);
         root.AddComponent<FractureBurn>().vehicle=true;
         return item;
     }

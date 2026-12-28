@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using System.Collections.Generic;
 
 [DefaultExecutionOrder(150)]
-public sealed class SeaPrologue : MonoBehaviour
+public sealed partial class SeaPrologue : MonoBehaviour
 {
     public const string Scene = "Chapter02_Rockwell_3D";
     public AnimationClip idle;
@@ -103,12 +103,8 @@ public sealed class SeaPrologue : MonoBehaviour
         FindFirstObjectByType<RockwellDayNight>().BeginPreview(true);
         SetPaused(false);
         cam.fieldOfView=49;
-        origin=coast.LighthouseLandmark.position+new Vector3(58,-4.95f,-4);
+        origin=coast.OpenWater;
         site=World(0,0,36);
-        var white=Paint(ink,new Color(1,.88f,.58f)*2);
-        var dark=Paint(lit,new Color(.13f,.16f,.24f));
-        var cream=Paint(lit,new Color(.82f,.75f,.63f));
-        var red=Paint(lit,orange);
         storm=gameObject.AddComponent<AtlanticStorm>();
         storm.Build(cam,origin);
         ShowControls();
@@ -116,12 +112,11 @@ public sealed class SeaPrologue : MonoBehaviour
         boat.SetPositionAndRotation(origin,toBeach);
         hull=new GameObject("Waterline").transform;
         hull.SetParent(boat,false);
-        Shape("Keel",PrimitiveType.Sphere,Vector3.zero,new Vector3(2.6f,1.45f,5.6f),red,hull);
-        Shape("Deck",PrimitiveType.Cube,Vector3.up*.51f,new Vector3(2,.25f,3.9f),dark,hull);
-        Shape("Cabin",PrimitiveType.Cube,new Vector3(0,1,.4f),new Vector3(1.48f,1,1.6f),cream,hull);
-        Shape("Window",PrimitiveType.Cube,new Vector3(0,1.17f,-.42f),new Vector3(1.2f,.37f,.04f),white,hull);
-        Shape("Roof",PrimitiveType.Cube,new Vector3(0,1.54f,.4f),new Vector3(1.85f,.15f,1.95f),red,hull);
-        Shape("Stack",PrimitiveType.Cylinder,new Vector3(.43f,1.94f,.7f),new Vector3(.36f,.44f,.36f),dark,hull);
+        var vessel=Instantiate(Resources.Load<GameObject>("PeriodCast/Fisher_Boat"),hull,false);
+        // The imported bow points down local X. Center the keel over the wave sampler.
+        vessel.transform.SetLocalPositionAndRotation(new Vector3(0,-.08f,-.29f),Quaternion.Euler(0,90,0));
+        foreach(var c in vessel.GetComponentsInChildren<Collider>(true))c.enabled=false;
+        SeatCaptain();
         flare=new GameObject("Atlantic spray").transform;
         var foam=Paint(ink,new Color(.72f,.81f,.94f));
         var shadow=Paint(ink,new Color(.31f,.42f,.60f));
@@ -144,7 +139,7 @@ public sealed class SeaPrologue : MonoBehaviour
         float scale=GiantAppearance.Shared.height/Mathf.Max(.1f,bounds.size.y);
         model.transform.localPosition=-new Vector3(bounds.center.x,bounds.max.y,bounds.center.z)*scale;
         model.transform.localScale*=scale;
-        eyes=visitor.gameObject.AddComponent<EncounterEyes>();eyes.Bind(model.transform);
+        eyes=visitor.gameObject.AddComponent<EncounterEyes>();eyes.Bind(model.transform,true);
         eyes.Submerged=true;
         // Hide every renderer, including rigid panels. Keep the rig sampling underwater.
         hiddenHull=model.GetComponentsInChildren<Renderer>(true);
@@ -166,6 +161,11 @@ public sealed class SeaPrologue : MonoBehaviour
         pose.Play();
         pose.Evaluate(0);
         eyes.Express(EncounterEyes.Mood.Neutral,0);
+        if(StoryArchive.Replay=="window")
+        {
+            Enter(Beat.Black);
+            StartCoroutine(WindowEncounter());
+        }
     }
     AtlanticStorm storm;
     Transform incoming;
@@ -196,6 +196,7 @@ public sealed class SeaPrologue : MonoBehaviour
         ControlTile.Make(root,ControlTile.Key.Move,new Vector2(-115,0),84);
         ControlTile.Make(root,ControlTile.Key.Arrows,new Vector2(30,0),84);
         ControlTile.Make(root,ControlTile.Key.Escape,new Vector2(146,-14),53);
+        Portrait();
         prompts.SetActive(StoryArchive.Replay==null);
     }
 
@@ -227,7 +228,7 @@ public sealed class SeaPrologue : MonoBehaviour
         }
         Vector3 focus=boat.position+Vector3.up*1.65f;
         Quaternion view=boat.rotation*Quaternion.Euler(orbitPitch,orbitYaw,0);
-        cam.transform.SetPositionAndRotation(focus-view*Vector3.forward*9,view);
+        cam.transform.SetPositionAndRotation(focus-view*Vector3.forward*6.6f,view);
     }
 
     void Enter(Beat next){age=0;State=next;}
@@ -235,6 +236,7 @@ public sealed class SeaPrologue : MonoBehaviour
     void Update()
     {
         var k=Keyboard.current;
+        if(bedroomShot)return;
         if(State!=Beat.Black && GameControls.PausePressed){
             if(StoryArchive.Replay!=null){StoryArchive.ExitReplay();return;}
             if(!paused || !panel.Back())SetPaused(!paused);
@@ -258,6 +260,7 @@ public sealed class SeaPrologue : MonoBehaviour
             var local=Quaternion.Inverse(toBeach)*(target-origin);
             if(Mathf.Abs(local.x)>26||local.z < -12||local.z>46)velocity=0;
             else boat.position=target;
+            Pilot(turn);
             OrbitBoat();
             if(State==Beat.Sailing) Enter(Beat.Arrival);
             // Test the waterline against the hull capsule, including side and stern impacts.
@@ -285,7 +288,7 @@ public sealed class SeaPrologue : MonoBehaviour
             }
             else
             {
-                coast.FollowSplash(visitor,site);
+
                 if(hit<.38f)incoming.position=site+Vector3.up*(3-10*hit/.38f);
                 else if(incoming) {Destroy(incoming.gameObject);incoming=null;}
                 float rise=Mathf.SmoothStep(0,1,(hit-.65f)/2f);
@@ -318,15 +321,12 @@ public sealed class SeaPrologue : MonoBehaviour
             hull.localRotation=Quaternion.Euler(-14*(1-impact),0,11*Mathf.Sin(impact*Mathf.PI));
             eyes.Express(EncounterEyes.Mood.Surprised,1);
             var side=Vector3.Cross(Vector3.up,approach);
-            Shot(site-approach*15+side*7+Vector3.up*(3+Mathf.Sin(age*48)*.35f*(1-impact)),site+Vector3.up*3);
+            if(skipper)CaptainShot(side);
+            else Shot(site-approach*15+side*7+Vector3.up*(3+Mathf.Sin(age*48)*.35f*(1-impact)),site+Vector3.up*3);
             if(!photographed && age>.18f){photographed=true;StoryArchive.Photograph(cam,"atlantic");}
-            if(age>1.3f){
+            if(age>RecognitionDuration){
                 Enter(Beat.Black);
-                if(StoryArchive.Replay==null)
-                {
-                    GameSlots.Checkpoint(GameSlots.Chapter.Forest);
-                    timeCard=ComicTimeCard.Show("ROCKWELL FOREST","SEVERAL DAYS LATER...");
-                }
+                if(StoryArchive.Replay==null)StartCoroutine(WindowEncounter());
             }
         }
         else if(age>Mathf.Max(hold,2.65f)){
@@ -344,6 +344,211 @@ public sealed class SeaPrologue : MonoBehaviour
             Destroy(gameObject);
         }
     }
+    // The kitchen and staircase live in the same additive interior as the window shot.
+    System.Collections.IEnumerator Supper(Transform set, Animator boy)
+    {
+        var source=Resources.Load<GameObject>("MeshyCast/Annie");
+        if(!source || !boy.isHuman)yield break;
+        var mother=Instantiate(source,set,false).GetComponent<Animator>();
+        if(mother.TryGetComponent<Rigidbody>(out var displayBody))displayBody.detectCollisions=false;
+        if(mother.TryGetComponent<CapsuleCollider>(out var displayShape))displayShape.enabled=false;
+        if(!mother || !mother.isHuman)yield break;
+        var window=boy.transform.position;
+        var floorOffset=Vector3.up*(window.y-set.position.y-3.24f);
+        var oldCull=boy.cullingMode;
+        boy.cullingMode=mother.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+        var place=set.position;
+        var food=Paint(Shader.Find("Universal Render Pipeline/Lit"),new Color(.83f,.32f,.09f));
+        var silver=Paint(Shader.Find("Universal Render Pipeline/Lit"),new Color(.8f,.84f,.9f));
+        Transform Bone(Animator a,HumanBodyBones b)=>a.GetBoneTransform(b);
+        void Aim(Animator a,HumanBodyBones from,HumanBodyBones to,Vector3 dir){
+            var joint=Bone(a,from);
+            joint.rotation=Quaternion.FromToRotation(Bone(a,to).position-joint.position,dir)*joint.rotation;
+        }
+        void Seat(Animator a,float x){
+            a.transform.SetPositionAndRotation(place+new Vector3(x,0,1.88f),Quaternion.identity);
+            a.Update(0);
+            a.enabled=false;
+            a.transform.position+=place+new Vector3(x,.64f,1.89f)-Bone(a,HumanBodyBones.Hips).position;
+            foreach(bool l in new[]{true,false}){
+                var hip=l?HumanBodyBones.LeftUpperLeg:HumanBodyBones.RightUpperLeg;
+                var knee=l?HumanBodyBones.LeftLowerLeg:HumanBodyBones.RightLowerLeg;
+                var foot=l?HumanBodyBones.LeftFoot:HumanBodyBones.RightFoot;
+                var rest=Bone(a,foot).rotation;
+                Aim(a,hip,knee,new Vector3(l?-.1f:.1f,-.1f,1));
+                Aim(a,knee,foot,Vector3.down);
+                Bone(a,foot).rotation=rest;
+            }
+            Aim(a,HumanBodyBones.LeftUpperArm,HumanBodyBones.LeftLowerArm,new Vector3(-.25f,-.8f,.8f));
+            Aim(a,HumanBodyBones.LeftLowerArm,HumanBodyBones.LeftHand,new Vector3(.3f,.21f,1));
+            Shape("Supper",PrimitiveType.Sphere,new Vector3(x,.925f,2.77f),new Vector3(.32f,.09f,.29f),food,set);
+        }
+        Seat(mother,-2.9f);
+        Seat(boy,-1.42f);
+        var spoons=new Transform[2];
+        for(int i=0;i<2;i++){
+            spoons[i]=Shape("Spoon",PrimitiveType.Capsule,Vector3.zero,new Vector3(.014f,.085f,.014f),silver,set);
+            Shape("Bowl",PrimitiveType.Sphere,Vector3.up*1.03f,new Vector3(3,.45f,1.2f),silver,spoons[i]);
+        }
+        var looks=new[]{Bone(mother,HumanBodyBones.Head).rotation,Bone(boy,HumanBodyBones.Head).rotation};
+        bool Skip()=>Keyboard.current?.spaceKey.wasPressedThisFrame==true || (StoryArchive.Replay=="window" && GameControls.PausePressed);
+        cam.fieldOfView=43;
+        for(float t=0;t<4.4f;t+=Time.deltaTime){
+            if(Skip())break;
+            for(int i=0;i<2;i++){
+                var a=i==0?mother:boy;
+                float bite=Mathf.Pow(Mathf.Max(0,Mathf.Sin((t-i*1.45f)*1.8f)),2);
+                float glance=Mathf.SmoothStep(0,1,(t-2.85f)*1.7f);
+                Bone(a,HumanBodyBones.Head).rotation=Quaternion.Euler(12-11*glance+4*bite,(i==0?38:-38)*glance,0)*looks[i];
+                Aim(a,HumanBodyBones.RightUpperArm,HumanBodyBones.RightLowerArm,new Vector3(.18f,-.67f,.8f));
+                Aim(a,HumanBodyBones.RightLowerArm,HumanBodyBones.RightHand,Vector3.Lerp(new Vector3(-.36f,.15f,1),new Vector3(-.47f,1,-.25f),bite));
+                var dir=Vector3.Lerp(new Vector3(-.35f,-.32f,1),new Vector3(-.45f,.37f,-.55f),bite).normalized;
+                spoons[i].SetPositionAndRotation(Bone(a,HumanBodyBones.RightHand).position+dir*.083f,Quaternion.FromToRotation(Vector3.up,dir));
+            }
+            Shot(place+new Vector3(-2.44f+.1f*t,1.64f,4.46f-.06f*t),place+new Vector3(-2.16f,1.115f,1.97f));
+            yield return null;
+        }
+        foreach(var spoon in spoons)spoon.gameObject.SetActive(false);
+        var stand=place+floorOffset+new Vector3(-.86f,0,1.84f);
+        var seated=boy.transform.position;
+        for(float t=0;t<.52f;t+=Time.deltaTime){
+            float u=Mathf.SmoothStep(0,1,t/.52f);
+            boy.transform.position=Vector3.Lerp(seated,stand,u);
+            boy.transform.rotation=Quaternion.Euler(0,90*u,0);
+            Aim(boy,HumanBodyBones.LeftUpperLeg,HumanBodyBones.LeftLowerLeg,Vector3.Slerp(boy.transform.forward,Vector3.down,u));
+            Aim(boy,HumanBodyBones.RightUpperLeg,HumanBodyBones.RightLowerLeg,Vector3.Slerp(boy.transform.forward,Vector3.down,u));
+            yield return null;
+        }
+        boy.enabled=true;
+        boy.Rebind();
+        boy.SetBool("IsGrounded",true);
+        boy.SetFloat("Speed",.52f);
+        var points=new[]{new Vector3(-.86f,0,1.84f),new Vector3(.61f,0,1.6f),
+            new Vector3(3.51f,0,-3.04f),new Vector3(3.51f,3.24f,2.72f),
+            new Vector3(3.44f,3.24f,3.44f),new Vector3(-.72f,3.24f,3.63f),new Vector3(-.72f,3.24f,4.92f)};
+        for(int i=0;i<points.Length-1;i++){
+            var delta=points[i+1]-points[i];
+            var facing=Quaternion.LookRotation(Vector3.ProjectOnPlane(delta,Vector3.up));
+            float duration=delta.magnitude/(i==2?2.1f:2.55f);
+            for(float t=0;t<duration;t+=Time.deltaTime){
+                if(Skip()){i=points.Length;break;}
+                var p=place+points[i]+delta*(t/duration);
+                boy.transform.SetPositionAndRotation(p+floorOffset,Quaternion.RotateTowards(boy.transform.rotation,facing,520*Time.deltaTime));
+                cam.fieldOfView=53;
+                if(i==0)Shot(place+new Vector3(.95f,1.36f,3.32f),p+Vector3.up*.83f);
+                else if(i==2)Shot(p+new Vector3(.51f,1.54f,-Mathf.Min(1.82f,1.7f+t)),p+Vector3.up*.79f);
+                else Shot(place+new Vector3(.62f,4.89f,1.15f),p+Vector3.up*.81f);
+                yield return null;
+            }
+            // Cut across the intervening hall to the foot of the stairs.
+            if(i==0)i++;
+        }
+        boy.SetFloat("Speed",0);
+        boy.transform.SetPositionAndRotation(window,Quaternion.identity);
+        boy.cullingMode=oldCull;
+    }
+
+    bool bedroomShot;
+
+    System.Collections.IEnumerator WindowEncounter()
+    {
+        bedroomShot=true;
+        cam.fieldOfView=49;
+        bool replayWindow=StoryArchive.Replay=="window";
+        while(SceneTransition.IsLoading) yield return null;
+        storm.enabled=false;
+        var rig=FindFirstObjectByType<RockwellPlayerRig>();
+        if(rig && Application.CanStreamedLevelBeLoaded(AnnieDiner.House))
+        {
+            yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(AnnieDiner.House,UnityEngine.SceneManagement.LoadSceneMode.Additive);
+            var room=UnityEngine.SceneManagement.SceneManager.GetSceneByName(AnnieDiner.House);
+            if(room.isLoaded)
+            {
+                var set=room.GetRootGameObjects()[0].transform;
+                set.position=new Vector3(-258,350,85);
+                var boy=rig.Hogarth;
+                var body=boy.GetComponent<CharacterController>();
+                var oldPosition=boy.transform.position;
+                var oldRotation=boy.transform.rotation;
+                bool collision=body.enabled;
+                body.enabled=false;
+                boy.transform.SetPositionAndRotation(set.position+new Vector3(-.72f,4.09f,4.92f),Quaternion.identity);
+                boy.SetActive(true);
+                boy.GetComponent<HogarthMovement>().enabled=false;
+                var actor=boy.GetComponent<Animator>();
+                actor.SetFloat("Speed",0);
+                actor.SetBool("IsGrounded",true);
+                var head=actor.isHuman?actor.GetBoneTransform(HumanBodyBones.Head):null;
+                var oldNear=cam.nearClipPlane;
+                var oldFov=cam.fieldOfView;
+                cam.nearClipPlane=.045f;
+                yield return Supper(set,actor);
+                var shader=Shader.Find("Universal Render Pipeline/Unlit");
+                var core=Paint(shader,new Color(3,1.8f,.55f));
+                var rock=Shape("Falling star",PrimitiveType.Sphere,Vector3.zero,Vector3.one*.18f,core,set);
+                var streak=rock.gameObject.AddComponent<LineRenderer>();
+                streak.sharedMaterial=Paint(shader,new Color(1,.32f,.074f));
+                streak.positionCount=2;
+                streak.startWidth=.152f;
+                streak.endWidth=.003f;
+                var glow=rock.gameObject.AddComponent<Light>();
+                glow.type=LightType.Point;
+                glow.range=7;
+                glow.color=orange;
+                var flashPoint=new GameObject("Passing glow").AddComponent<Light>();
+                flashPoint.transform.SetParent(set,false);
+                flashPoint.type=LightType.Point;
+                flashPoint.range=4.5f;
+                flashPoint.color=new Color(1,.49f,.12f);
+                yield return null;
+                bool captured=false;
+                for(float t=0;t<6.45f;t+=Time.deltaTime)
+                {
+                    if(!captured && t>2.6f){ captured=true; StoryArchive.Photograph(cam,"window"); }
+                    if(replayWindow && GameControls.PausePressed)break;
+                    if(t>1 && Keyboard.current?.spaceKey.wasPressedThisFrame==true)break;
+                    float fall=Mathf.SmoothStep(0,1,(t-.86f)/3.7f);
+                    var path=new Vector3(5.8f,7.23f,8.85f);
+                    var end=new Vector3(-1.63f,4.28f,8.85f);
+                    rock.localPosition=Vector3.Lerp(path,end,fall);
+                    streak.SetPosition(0,rock.position);
+                    streak.SetPosition(1,rock.position+(path-end).normalized*Mathf.Min(2.6f,fall*9));
+                    rock.gameObject.SetActive(fall>0 && fall<1);
+                    float pulse=Mathf.Sin(fall*Mathf.PI);
+                    glow.intensity=pulse*7;
+                    flashPoint.transform.localPosition=new Vector3(1.7f-fall*3,5.25f,5.61f);
+                    flashPoint.intensity=2.1f*pulse+Mathf.Max(0,1-Mathf.Abs(t-4.45f)*4)*4;
+                    float turn=Mathf.SmoothStep(0,1,(t-5.3f)/1.07f);
+                    boy.transform.rotation=Quaternion.Euler(0,Mathf.Lerp(14,-18,fall)+turn*173,0);
+                    var face=head?head.position:boy.transform.position+Vector3.up*.57f;
+                    if(t<4.52f)
+                    {
+                        cam.fieldOfView=51;
+                        var eye=set.position+new Vector3(-.46f+.12f*t,4.93f,2.25f+.2f*t);
+                        Shot(eye,set.position+new Vector3(.33f-fall*.55f,5.17f,6));
+                    }
+                    else
+                    {
+                        cam.fieldOfView=45;
+                        Shot(face+new Vector3(.72f,.09f,.77f),face+Vector3.up*.055f);
+                    }
+                    yield return null;
+                }
+                boy.SetActive(false);
+                boy.transform.SetPositionAndRotation(oldPosition,oldRotation);
+                body.enabled=collision;
+                cam.nearClipPlane=oldNear;
+                cam.fieldOfView=oldFov;
+                yield return UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(room);
+            }
+        }
+        if(replayWindow){StoryArchive.ExitReplay();yield break;}
+        GameSlots.Checkpoint(GameSlots.Chapter.Forest);
+        timeCard=ComicTimeCard.Show("ROCKWELL FOREST","LATER THAT NIGHT...");
+        Enter(Beat.Black);
+        bedroomShot=false;
+    }
+
     GameObject timeCard;
     bool photographed;
     Vector3 approach;
@@ -360,8 +565,8 @@ public sealed class SeaPrologue : MonoBehaviour
             GUI.Box(new Rect(22,Screen.height-30,340,26),"STEER    /    MOUSE TO LOOK    /    PAUSE");
             return;
         }
-        if(State!=Beat.Recognition || age<.8f)return;
-        GUI.color=new Color(0,0,0,State==Beat.Black?1:Mathf.Clamp01((age-.8f)/.5f));
+        if(State!=Beat.Recognition || age<RecognitionDuration-.65f)return;
+        GUI.color=new Color(0,0,0,State==Beat.Black?1:Mathf.Clamp01((age-RecognitionDuration+.65f)/.65f));
         GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);
         GUI.color=Color.white;
     }

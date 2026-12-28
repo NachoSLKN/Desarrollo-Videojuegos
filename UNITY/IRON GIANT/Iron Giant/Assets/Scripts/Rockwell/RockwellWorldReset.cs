@@ -6,12 +6,21 @@ public sealed class RockwellWorldReset : MonoBehaviour
     [SerializeField] private Transform liveWorld;
     [SerializeField] private RockwellReassembly reassembly;
     [SerializeField] private DestructionManager destructionManager;
+    [SerializeField] private Transform townBuildings;
+    [SerializeField] private RockwellRoadside roadside;
     private Transform template;
     public int Generation { get; private set; }
 
     private void Awake()
     {
         if (!liveWorld) { enabled = false; return; }
+        if (townBuildings)
+        {
+            var buildings = Instantiate(townBuildings, liveWorld, false);
+            foreach (var target in buildings.GetComponentsInChildren<FracturableTarget>(true))
+                target.BindDestructionManager(destructionManager);
+            if (roadside) roadside.SetBuildingProfile(buildings.GetComponentInChildren<FracturableTarget>());
+        }
         var dormant = new GameObject("Inactive world template");
         dormant.transform.SetParent(transform, false);
         dormant.SetActive(false);

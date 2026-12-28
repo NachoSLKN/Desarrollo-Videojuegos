@@ -23,6 +23,7 @@ public sealed class GameSlots : MonoBehaviour
         elapsed=PlayerPrefs.GetFloat(Wallet+"time");
     }
     static string Prefix(int id) => (StoryArchive.Testing ? "IG.test.slots." : "IG.slots.v1.") + id + ".";
+    public static bool HasStorySlot => slot!=0;
     public static string Wallet => slot==0 ? "IG.workshop.v1." : Prefix(slot);
     public static bool ForestExplorer => !PlayerPrefs.HasKey(Wallet+"styled") ||
         (PlayerPrefs.GetInt(Wallet+"worn") & (int)UpgradeManager.Outfit.Explorer)!=0;
@@ -73,7 +74,7 @@ public sealed class GameSlots : MonoBehaviour
         if(!launched)return false;
         slot=id;
         if(fresh)
-            foreach(string field in new[]{"owned","worn","styled","armor","equipped","flight","eyes","scrap","collected","time"})
+            foreach(string field in new[]{"owned","worn","styled","armor","equipped","flight","eyes","scrap","collected","time","railScrews"})
                 PlayerPrefs.DeleteKey(Wallet+field);
         elapsed=PlayerPrefs.GetFloat(Wallet+"time");
         if(!clock)

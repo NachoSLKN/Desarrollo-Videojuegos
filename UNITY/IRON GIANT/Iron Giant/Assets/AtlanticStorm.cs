@@ -9,17 +9,17 @@ public sealed class AtlanticStorm : MonoBehaviour
     Camera view;
     Vector3 center;
     float time;
-    readonly Vector3[] drops=new Vector3[780];
-    readonly Vector3[] seed=new Vector3[260];
+    readonly Vector3[] drops=new Vector3[2700];
+    readonly Vector3[] seed=new Vector3[900];
     readonly Color midnight=new Color(.074f,.112f,.165f);
-    public float Wave(Vector3 p)=>.33f*Mathf.Sin(p.x*.62f+p.z*.34f-time*2.52f)
-        +.17f*Mathf.Sin(p.z*1.27f-p.x*.47f-time*3.48f)+.09f*Mathf.Cos(p.x*2.6f+time*4.1f);
+    public float Wave(Vector3 p)=>.49f*Mathf.Sin(p.x*.62f+p.z*.34f-time*2.52f)
+        +.23f*Mathf.Sin(p.z*1.27f-p.x*.47f-time*3.48f)+.09f*Mathf.Cos(p.x*2.6f+time*4.1f);
 
     public void Build(Camera cam,Vector3 start)
     {
         view=cam;
         view.clearFlags=CameraClearFlags.SolidColor;
-        view.farClipPlane=85;
+        view.farClipPlane=125;
         RenderSettings.fog=true;
         RenderSettings.fogMode=FogMode.ExponentialSquared;
         RenderSettings.fogDensity=.029f;
@@ -53,6 +53,7 @@ public sealed class AtlanticStorm : MonoBehaviour
         for(int i=0;i<seed.Length;i++)seed[i]=new Vector3((float)rng.NextDouble()*28-14,(float)rng.NextDouble()*20,(float)rng.NextDouble()*20+2);
         rain.vertices=drops;rain.triangles=order;
         streak=new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        streak.SetFloat("_Cull",0);
         streak.color=new Color(.35f,.45f,.55f);
         Surface("Wind-driven rain",rain,streak,Vector3.zero);
         Surface("Storm waves",ocean,water,center);
@@ -72,7 +73,9 @@ public sealed class AtlanticStorm : MonoBehaviour
     void LateUpdate()
     {
         if(!SeaPrologue.Paused)time+=Time.deltaTime;
+        float gust=.38f+.13f*Mathf.Sin(time*1.7f)+.05f*Mathf.Sin(time*3.1f);
         float lightning=Mathf.Pow(Mathf.Max(0,Mathf.Cos((time-1.6f)*.82f)),140);
+        lightning=Mathf.Max(lightning,.52f*Mathf.Pow(Mathf.Max(0,Mathf.Cos((time-1.87f)*.82f)),550));
         view.backgroundColor=RenderSettings.fogColor=Color.Lerp(midnight,new Color(.36f,.42f,.52f),lightning);
         for(int i=0;i<points.Length;i++)points[i].y=Wave(center+points[i]);
         ocean.vertices=points;
@@ -80,12 +83,12 @@ public sealed class AtlanticStorm : MonoBehaviour
         for(int i=0;i<seed.Length;i++)
         {
             var p=seed[i];
-            p.y=Mathf.Repeat(p.y-time*(14+i%5),20)-10;
-            p.x+=p.y*.24f;
+            p.y=Mathf.Repeat(p.y-time*(19+i%7),20)-10;
+            p.x+=p.y*gust;
             Vector3 a=view.transform.TransformPoint(p);
             drops[i*3]=a;
-            drops[i*3+1]=a+new Vector3(.075f,.35f,.02f);
-            drops[i*3+2]=a+view.transform.right*.013f;
+            drops[i*3+1]=a+(view.transform.right*gust+view.transform.up)*(.38f+.06f*(i%4));
+            drops[i*3+2]=a+view.transform.right*.019f;
         }
         rain.vertices=drops;
         rain.bounds=new Bounds(view.transform.position,Vector3.one*80);

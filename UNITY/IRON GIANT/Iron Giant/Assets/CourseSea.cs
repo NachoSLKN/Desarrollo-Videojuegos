@@ -17,6 +17,20 @@ public sealed class CourseSea : MonoBehaviour
         m.SetColor("_DeepColor",storm?new Color(.035f,.07f,.13f,.98f):new Color(.09f,.19f,.25f,.96f));
         m.SetColor("_ShallowColor",storm?new Color(.19f,.29f,.37f,.94f):lake?new Color(.42f,.63f,.56f,.76f):new Color(.57f,.78f,.79f,.84f));
         m.SetColor("_FoamColor",storm?new Color(.53f,.62f,.69f):Color.white);
+        if (lake)
+        {
+            m.SetColor("_DeepColor",new Color(.018f,.105f,.205f,.98f));
+            m.SetColor("_ShallowColor",new Color(.075f,.69f,.72f,.91f));
+            m.SetColor("_FoamColor",new Color(.92f,1f,.91f,1));
+            m.SetFloat("_FoamDepth",.84f);
+            m.SetFloat("_FoamCutoff",1.14f);
+            m.SetFloat("_DepthFade",1.8f);
+            m.SetFloat("_NormalStrength",.065f);
+            m.SetFloat("_WaveAmplitude",.048f);
+            m.SetFloat("_WaveSpeed",.16f);
+            m.SetFloat("_RefractionStrength",.006f);
+            m.SetFloat("_Smoothnes",.055f);
+        }
         return m;
     }
 
@@ -58,7 +72,7 @@ public sealed class CourseSea : MonoBehaviour
             line.transform.SetParent(transform,false);
             line.transform.rotation=Quaternion.LookRotation(Vector3.up);
             line.alignment=LineAlignment.TransformZ;
-            line.positionCount=161;
+            line.positionCount=321;
             line.textureMode=LineTextureMode.Tile;
             line.sharedMaterial=i%2==0?ink:foam;
             line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -73,9 +87,9 @@ public sealed class CourseSea : MonoBehaviour
             if(!sea.enabled)continue;
             float t=Mathf.Repeat(Time.time*.21f+i/2*.5f,1);
             line.widthMultiplier=(i%2==0?.52f:.39f)*Mathf.Sin(t*Mathf.PI);
-            for(int j=0;j<161;j++)
+            for(int j=0;j<321;j++)
             {
-                float z=(j-80)*.65f;
+                float z=(j-160)*.65f;
                 float x=RockwellCoastalScenery.Shore(z)+Mathf.Lerp(6,1.63f,t)+.25f*Mathf.Sin(z*.94f+Time.time*2);
                 line.SetPosition(j,origin+new Vector3(x,.107f+i%2*.01f,z));
             }

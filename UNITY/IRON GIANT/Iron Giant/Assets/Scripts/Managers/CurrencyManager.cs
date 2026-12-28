@@ -12,6 +12,12 @@ public class CurrencyManager : MonoBehaviour
 
     public event Action<int> OnScrapChanged;
 
+    void OnEnable()
+    {
+        // Reconnect the live wallet after an Editor assembly reload.
+        if (!Instance) Instance=this;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)

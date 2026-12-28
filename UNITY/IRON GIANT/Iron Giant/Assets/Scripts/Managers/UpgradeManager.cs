@@ -13,9 +13,24 @@ public class UpgradeManager : MonoBehaviour
     public bool EyeLaserUnlocked { get; private set; }
     public bool FlightUnlocked => (Purchased & GiantVariant.Legs) != 0;
 
+    // Only the active editor sandbox can override equipment. Shop ownership and Save stay unchanged.
+#if UNITY_EDITOR
+    static RockwellPlayerRig sandbox;
+    static GiantVariant? trial;
+    internal static void BeginTrial(RockwellPlayerRig player){
+        if(sandbox!=player)trial=null;
+        sandbox=player;
+    }
+    internal static bool TestingGear => sandbox && sandbox.isActiveAndEnabled && Application.isPlaying;
+    internal static void Preview(GiantVariant parts){if(TestingGear)trial=parts & GiantVariant.FullArmor;}
+    public static GiantVariant Equipped => TestingGear && trial.HasValue ? trial.Value :
+        Instance ? Instance.CurrentVariant : GiantVariant.Normal;
+#else
+    internal static bool TestingGear=>false;
     public static GiantVariant Equipped => Instance ? Instance.CurrentVariant : GiantVariant.Normal;
-    public static bool CanFireEyeLaser => Instance && Instance.EyeLaserUnlocked;
-    public static bool CanFly => Instance && Instance.FlightUnlocked;
+#endif
+    public static bool CanFireEyeLaser => TestingGear || (Instance && Instance.EyeLaserUnlocked);
+    public static bool CanFly => TestingGear || (Instance && Instance.FlightUnlocked);
     public static bool HasArmor(GiantVariant part) => (Equipped & part) == part;
 
     public enum Outfit { Cape=1, Explorer=2 }

@@ -55,7 +55,7 @@ public sealed class PlasmaCharge : MonoBehaviour
             coils[i].position=start+axis*u;
             coils[i].localScale=Vector3.one*(length*1.52f*on*pulse);
         }
-        ball.position=start+axis*1.27f;
+        ball.position=start+axis;
         float fill=Mathf.SmoothStep(0,1,(charge-.22f)/.78f);
         ball.localScale=Vector3.one*(length*3.1f*fill*pulse);
         illumination.range=length*2;

@@ -21800,7 +21800,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   walkSpeed: 2.5
-  runSpeed: 6
+  runSpeed: 16
   rotationSpeed: 8
   groundAcceleration: 14
   groundDeceleration: 20

@@ -58,6 +58,8 @@ public sealed class ComicMenuPrototype : MonoBehaviour
     int selectedSlot;
     TextMeshProUGUI slotNotice;
     private RectTransform viewport, book, forestPanel;
+    [SerializeField] private Texture2D newGameArt;
+    private Texture2D EntryArt => newGameArt ? newGameArt : forestArt;
     private RawImage zoomArt;
     private RectTransform zoomMessage, zoomCaption;
     private TextMeshProUGUI exitNotice;
@@ -266,13 +268,13 @@ public sealed class ComicMenuPrototype : MonoBehaviour
         Page page = CreatePage(PageId.NewGame);
         Heading(page, "PROLOGUE  /  ROCKWELL COAST", "THE ENCOUNTER");
         Panel(page.Root, 58, 274, 908, 514, Ink);
-        forestPanel = Art(page.Root, forestArt, 64, 280, 896, 502);
+        forestPanel = Art(page.Root, EntryArt, 64, 280, 896, 502);
         InkFill(Box("ForestCaptionShadow", page.Root, 87, 320, 425, 67), Ink);
         Panel(page.Root, 80, 313, 425, 67, Ink);
         Label(page.Root, "ROCKWELL, MAINE • 1957", 88, 317, 409, 57, 28, Paper);
         slotNotice=Label(page.Root,"",58,1250,908,76,32,Ink,TextAlignmentOptions.Left);
         var enter = Caption(page, "SET SAIL", 433, 682, 504, 79,
-            forestArt != null ? EnterForest : null, Orange, coverCaption: true,
+            EntryArt != null ? EnterForest : null, Orange, coverCaption: true,
             panelHitArea: new Rect(64, 280, 896, 502));
         Panel(page.Root, 58, 831, 414, 415, Blue);
         Panel(page.Root, 487, 831, 479, 415, NightInk);
@@ -284,7 +286,7 @@ public sealed class ComicMenuPrototype : MonoBehaviour
             TextAlignmentOptions.Left);
         var back = Back(page);
         MapCaption(enter, down: back);
-        MapCaption(back, up: forestArt != null ? enter : null);
+        MapCaption(back, up: EntryArt != null ? enter : null);
     }
 
     void CreateSaves(bool fresh)
@@ -351,28 +353,28 @@ public sealed class ComicMenuPrototype : MonoBehaviour
         int row=0;
         foreach(var entry in StoryArchive.Entries)
         {
-            float y=284+row++*260;
+            float y=256+row++*154;
             int stage=StoryArchive.Stage(entry.id);
             var image=StoryArchive.Read(entry.id);
             if(image)prints.Add(image);
             foreach(var sheet in new[]{album,cinema})
             {
-                Panel(sheet.Root,58,y,900,244,NightInk);
-                Label(sheet.Root,entry.title,487,y+6,440,54,39,Paper);
-                Label(sheet.Root,entry.description,487,y+60,440,80,27,Paper);
-                if(image)Art(sheet.Root,image,80,y+12,390,220,true);
-                else Label(sheet.Root,"#0"+row,80,y+12,390,220,100,Orange);
+                Panel(sheet.Root,58,y,900,150,NightInk);
+                Label(sheet.Root,entry.title,487,y+1,440,43,33,Paper);
+                Label(sheet.Root,entry.description,487,y+40,440,54,23,Paper);
+                if(image)Art(sheet.Root,image,124,y+4,252,142,true);
+                else Label(sheet.Root,"#0"+row,124,y+4,252,142,100,Orange);
             }
-            if(stage==0 || (stage>=2&&!image))Label(album.Root,stage==0?"LOCKED":"UNREADABLE",487,y+146,440,80,40,Orange);
+            if(stage==0 || (stage>=2&&!image))Label(album.Root,stage==0?"LOCKED":"UNREADABLE",487,y+94,440,52,32,Orange);
             else{
-                var action=Caption(album,stage==1?"DEVELOP":"VIEW",490,y+146,420,82,()=>{
+                var action=Caption(album,stage==1?"DEVELOP":"VIEW",490,y+94,420,52,()=>{
                     if(StoryArchive.Stage(entry.id)==1){
                         StoryArchive.Mark(entry.id,2);
                         image=StoryArchive.Read(entry.id);
                         if(!image)return;
                         prints.Add(image);
-                        Art(album.Root,image,80,y+12,390,220,true);
-                        Art(cinema.Root,image,80,y+12,390,220,true);
+                        Art(album.Root,image,124,y+4,252,142,true);
+                        Art(cinema.Root,image,124,y+4,252,142,true);
                     }
                     selectedPrint=entry.id;
                     enlargement.texture=image;
@@ -382,8 +384,8 @@ public sealed class ComicMenuPrototype : MonoBehaviour
                 },Orange);
                 action.onClick.AddListener(()=>action.GetComponentInChildren<TextMeshProUGUI>().text="VIEW");
             }
-            if(StoryArchive.Open(entry))Caption(cinema,"REPLAY",490,y+146,420,82,()=>StoryArchive.Play(entry),Orange);
-            else Label(cinema.Root,"LOCKED",487,y+146,440,80,40,Orange);
+            if(StoryArchive.Open(entry))Caption(cinema,"REPLAY",490,y+94,420,52,()=>StoryArchive.Play(entry),Orange);
+            else Label(cinema.Root,"LOCKED",487,y+94,440,52,32,Orange);
         }
         foreach(var sheet in new[]{album,cinema})
             Arrow(sheet,58,1350,()=>Navigate(PageId.Options));
@@ -685,7 +687,7 @@ public sealed class ComicMenuPrototype : MonoBehaviour
 
     private void EnterForest()
     {
-        if (state == MenuState.Reading && current == PageId.NewGame && forestArt != null)
+        if (state == MenuState.Reading && current == PageId.NewGame && EntryArt != null)
             StartCoroutine(ZoomIntoForest());
     }
 
@@ -696,7 +698,7 @@ public sealed class ComicMenuPrototype : MonoBehaviour
         SetInteraction(page, false);
         events.SetSelectedGameObject(null);
         Canvas.ForceUpdateCanvases();
-        zoomArt = Art(viewport, forestArt, 0, 0, 0, 0).GetComponent<RawImage>();
+        zoomArt = Art(viewport, EntryArt, 0, 0, 0, 0).GetComponent<RawImage>();
         var image = zoomArt.rectTransform;
         image.anchorMin = image.anchorMax = image.pivot = new Vector2(.5f, .5f);
         ComicMenuMotion.LayoutZoom(viewport, forestPanel, zoomArt, page.Group, 0);

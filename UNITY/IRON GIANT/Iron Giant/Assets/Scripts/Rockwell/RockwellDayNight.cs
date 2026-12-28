@@ -1,8 +1,8 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public sealed class RockwellDayNight : MonoBehaviour
+public sealed partial class RockwellDayNight : MonoBehaviour
 {
     [SerializeField] private RockwellDayNightPreset preset;
     [SerializeField] private Light sun;
@@ -89,7 +89,7 @@ public sealed class RockwellDayNight : MonoBehaviour
 
     private void Update()
     {
-        if (ForestChapter.Active || SeaPrologue.Active || !preset || active || Time.timeScale <= 0f) return;
+        if (AnnieDiner.Busy || ForestChapter.Active || SeaPrologue.Active || !preset || active || Time.timeScale <= 0f) return;
         if (Keyboard.current is { } keyboard &&
             (keyboard[GameControls.Timelapse].wasPressedThisFrame || keyboard.nKey.wasPressedThisFrame))
         {
@@ -149,6 +149,8 @@ public sealed class RockwellDayNight : MonoBehaviour
         }
         Apply(night ? 1f : 0f);
         if (StoryArchive.Replay==null && !night && preset.resetAtDawn && world) world.TryRestore();
+        if (night && cinematic && !skipped && FindFirstObjectByType<MemorialGlance>() is MemorialGlance memorial)
+            yield return memorial.Finale(shotCamera);
         bool cinematicPlayed=cinematic;
         RestoreCinematic();
         IsNight = night;
@@ -156,6 +158,18 @@ public sealed class RockwellDayNight : MonoBehaviour
         active = false;
         if(skipped || !cinematicPlayed)StoryArchive.ExitReplay();
         else if(cinematicPlayed)StoryArchive.Complete("twilight");
+    }
+
+    public void BeginForestNight()
+    {
+        BeginPreview(true);
+        if (!sky || !moon) return;
+        sky.SetColor("_Top",new Color(.045f,.095f,.24f));
+        sky.SetColor("_Horizon",new Color(.23f,.38f,.62f));
+        RenderSettings.ambientLight=new Color(.41f,.49f,.65f);
+        moon.color=new Color(.64f,.8f,1f);
+        moon.intensity=Mathf.Max(1.05f,moon.intensity);
+        moon.shadowStrength=.48f;
     }
 
     public void BeginPreview(bool night)
@@ -215,6 +229,7 @@ public sealed class RockwellDayNight : MonoBehaviour
         if (active) StopAllCoroutines();
         RestoreCinematic();
         active = false;
+        ReleaseWeather();
         EndPreview();
     }
 
@@ -225,10 +240,7 @@ public sealed class RockwellDayNight : MonoBehaviour
         var night = preset.night;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight = Color.Lerp(day.ambient,night.ambient,t);
-        RenderSettings.fog = preset.atmosphere;
-        RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogColor = Color.Lerp(day.fog,night.fog,t);
-        RenderSettings.fogDensity = Mathf.Lerp(day.fogDensity,night.fogDensity,t);
+        ApplyFog(t);
         sun.transform.rotation = Quaternion.Euler(day.lightRotation + new Vector3(49f*t,0,0));
         moon.transform.rotation = Quaternion.Euler(night.lightRotation + new Vector3(55f*(1f-t),0,0));
         sun.color = day.light; moon.color = night.light;
@@ -246,7 +258,14 @@ public sealed class RockwellDayNight : MonoBehaviour
         }
         Tint(water, Color.Lerp(day.water,night.water,t));
         if (paletteSurfaces != null)
-            foreach (var surface in paletteSurfaces) Tint(surface, Color.Lerp(day.shadow,night.shadow,t));
+            foreach (var surface in paletteSurfaces)
+            {
+                if (!surface) continue;
+                Color tint = surface.name.StartsWith("Maple crown ") ?
+                    Color.Lerp(surface.sharedMaterial.color, surface.sharedMaterial.color*.56f, t) :
+                    Color.Lerp(day.shadow,night.shadow,t);
+                Tint(surface,tint);
+            }
     }
 
     private void Tint(Renderer target, Color color)

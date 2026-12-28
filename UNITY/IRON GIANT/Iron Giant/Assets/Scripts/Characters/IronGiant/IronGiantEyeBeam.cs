@@ -37,22 +37,22 @@ public class IronGiantEyeBeam : MonoBehaviour
 
     private bool isFiring;
     private IronGiantMovement movement;
-    private InputAction fire;
+
     private IronGiantCannon cannon;
 
     private void Awake()
     {
         movement = GetComponentInParent<IronGiantMovement>();
         cannon = GetComponentInParent<IronGiantCannon>();
-        fire = new InputAction("Fire eye laser", InputActionType.Button, "<Mouse>/rightButton");
-        fire.wantsInitialStateCheck = true;
+
         SetBeamEnabled(false);
     }
 
     private void Update()
     {
         bool shouldFire = Time.timeScale > 0f && UpgradeManager.CanFireEyeLaser && movement && movement.HasControl &&
-            (Keyboard.current?.vKey.isPressed == true || (fire.IsPressed() && !(cannon && cannon.HasRangedArm)));
+            GameControls.SteadyAim && Mouse.current?.leftButton.isPressed==true &&
+            (!cannon || cannon.EyeSelected || !cannon.HasRangedArm);
 
         if (shouldFire != isFiring)
         {
@@ -113,6 +113,15 @@ public class IronGiantEyeBeam : MonoBehaviour
                 startPosition;
 
             direction.Normalize();
+        }
+        else if(GameControls.SteadyAim && Camera.main is Camera view)
+        {
+            var ray=view.ViewportPointToRay(new Vector3(.5f,.5f));
+            float depth=Mathf.Max(0,Vector3.Dot(startPosition-ray.origin,ray.direction));
+            float range=depth+beamDistance;
+            foreach(var h in Physics.RaycastAll(ray,range,hitLayers,QueryTriggerInteraction.Ignore))
+                if(h.distance>depth && h.distance<range && !h.transform.IsChildOf(movement.transform))range=h.distance;
+            direction=(ray.GetPoint(range)-startPosition).normalized;
         }
         else
         {
@@ -247,18 +256,9 @@ public class IronGiantEyeBeam : MonoBehaviour
             rightEyeGlow.enabled = enabled;
     }
 
-    private void OnEnable()
-    {
-        fire ??= new InputAction("Fire eye laser", InputActionType.Button, "<Mouse>/rightButton");
-        fire.wantsInitialStateCheck=true;
-        fire.Enable();
-    }
-
-    private void OnDestroy() => fire?.Dispose();
-
     private void OnDisable()
     {
-        fire?.Disable();
+
         isFiring = false;
         SetBeamEnabled(false);
     }

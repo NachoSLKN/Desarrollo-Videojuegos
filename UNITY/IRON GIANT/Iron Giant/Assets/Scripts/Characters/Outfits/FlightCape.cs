@@ -14,6 +14,7 @@ public sealed class FlightCape : MonoBehaviour
     Animator animator;
     Mesh cloth;
     float accumulator;
+    float hem, segment;
     Vector3 previous, velocity;
     Quaternion previousRotation;
     static readonly int Flying=Animator.StringToHash("IsFlying");
@@ -21,13 +22,18 @@ public sealed class FlightCape : MonoBehaviour
     Vector3 Pin(int x)
     {
         float u=2f*x/(W-1)-1;
-        return actor.InverseTransformPoint(transform.TransformPoint(new Vector3(.43f*u,.32f,-.41f+.045f*u*u)));
+        var shoulder=actor.InverseTransformPoint(transform.TransformPoint(new Vector3(.52f*u,.32f,-.41f)));
+        // Drape the collar over the shoulder plates and let the cloth fall behind them.
+        return shoulder+new Vector3(0,.27f-.08f*u*u,.15f+.05f*u*u);
     }
 
     void Awake()
     {
-        actor=GetComponentInParent<IronGiantMovement>().transform;
+        var player=GetComponentInParent<IronGiantMovement>();
+        actor=player ? player.transform : GetComponentInParent<CharacterOutfits>().transform;
         animator=actor.GetComponentInChildren<Animator>();
+        hem=GiantAppearance.Geometry(actor).min.y+.15f;
+        segment=Mathf.Clamp((Pin(W/2).y-hem)/(H-1),.13f,.16f);
         cloth=new Mesh {name="Mantle cloth"};
         cloth.MarkDynamic();
         GetComponent<MeshFilter>().sharedMesh=cloth;
@@ -56,7 +62,7 @@ public sealed class FlightCape : MonoBehaviour
         {
             var top=Pin(x);
             for(int y=0;y<H;y++)
-                now[y*W+x]=old[y*W+x]=top+new Vector3((x-5)*.003f,-.117f,-.01f)*y;
+                now[y*W+x]=old[y*W+x]=top+new Vector3((x-5)*.003f,-segment,-.01f)*y;
         }
     }
 
@@ -81,23 +87,23 @@ public sealed class FlightCape : MonoBehaviour
         for(int pass=0;pass<passes;pass++)
         for(int y=1;y<H;y++)
         {
-            float width=.086f+.0028f*y;
+            float width=.104f+.003f*y;
             for(int x=0;x<W;x++)
             {
                 int k=y*W+x;
-                Link(k-W,k,.118f);
+                Link(k-W,k,segment);
                 if(x>0)
                 {
                     Link(k-1,k,width);
-                    float diagonal=Mathf.Sqrt(width*width+.118f*.118f);
+                    float diagonal=Mathf.Sqrt(width*width+segment*segment);
                     Link(k-W-1,k,diagonal,.55f);
                     Link(k-W,k-1,diagonal,.55f);
                 }
-                if(y>1) Link(k-2*W,k,.236f,.18f);
+                if(y>1) Link(k-2*W,k,2*segment,.18f);
                 if(x>1) Link(k-2,k,2*width,.12f);
                 // One-sided body and foot clearance. No forces enter character physics.
                 now[k].z=Mathf.Min(now[k].z,-.47f);
-                now[k].y=Mathf.Clamp(now[k].y,.08f,Mathf.Max(.08f,now[x].y+.04f));
+                now[k].y=Mathf.Clamp(now[k].y,hem,Mathf.Max(hem,now[x].y+.04f));
             }
         }
     }

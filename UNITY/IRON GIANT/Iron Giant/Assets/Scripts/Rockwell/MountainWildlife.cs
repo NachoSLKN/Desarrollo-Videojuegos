@@ -68,6 +68,7 @@ public sealed class MountainWildlife : MonoBehaviour
         h.destination=h.home;
         h.birds=h.root.AddComponent<ForestBirds>();
         h.birds.PlantClearing(h.home,ground);
+        SquirrelRun.Spawn(h.root.transform,h.home+Vector3.up*.025f,ground);
         BuildingToon.Dress(h.root.transform);
         h.root.SetActive(true);
     }
@@ -118,6 +119,7 @@ public sealed class MountainWildlife : MonoBehaviour
                 Vector3 dir=Vector3.ProjectOnPlane(h.destination-animal.position,Vector3.up);
                 if(dir.sqrMagnitude>.0001f)animal.rotation=Quaternion.RotateTowards(animal.rotation,Quaternion.LookRotation(dir),dt*470);
                 animal.position=step;
+                SnowTracks.Walk(animal,.21f);
             }
             h.deer.SetFloat("Vert",Mathf.Clamp01(h.pace),.15f,dt);
             h.deer.SetFloat("State",h.pace>2?1:0,.12f,dt);

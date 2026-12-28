@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 [RequireComponent(typeof(StreetMotor),typeof(StreetSense))]
 public sealed class CivilianRoutine : MonoBehaviour
@@ -10,6 +10,9 @@ public sealed class CivilianRoutine : MonoBehaviour
     StreetMotor motor;
     int index;
     float until, nextLook;
+    StreetProfile owned;
+    public void Own(StreetProfile route)=>owned=route;
+    void OnDestroy(){if(owned)Destroy(owned);}
     void Start()
     {
         senses=GetComponent<StreetSense>();
@@ -41,6 +44,10 @@ public sealed class CivilianRoutine : MonoBehaviour
             state=Phase.Alert;
             motor.Face(senses.Visible?senses.Target.position:senses.Point);
             until=Time.time+profile.delay;
+        }
+        if(!danger && state==Phase.Browse && TownInteraction.SpeakingTo(transform)){
+            until=Time.time+.75f;
+            return;
         }
         switch(state)
         {
@@ -85,7 +92,7 @@ public sealed class CivilianRoutine : MonoBehaviour
                 {
                     state=Phase.Browse;
                     motor.Face(transform.position+transform.right);
-                    until=Time.time+2+profile.curiosity;
+                    until=Time.time+3+profile.curiosity+Mathf.Abs(GetInstanceID()%5)*.49f;
                 }
                 else if(senses.Visible && profile.curiosity>.6f && Time.time>nextLook)
                 {

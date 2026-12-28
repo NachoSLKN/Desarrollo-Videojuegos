@@ -9,7 +9,7 @@ public class HogarthMovement : MonoBehaviour
     [SerializeField] private float rotationSpeed = 10f;
 
     [SerializeField] private Transform movementCamera;
-    [SerializeField, Min(0f)] private float runSpeed = 5f;
+    [SerializeField, Min(0f)] private float runSpeed = 6.25f;
     [SerializeField, Min(0f)] private float acceleration = 22f;
     [SerializeField, Min(0f)] private float deceleration = 26f;
     [SerializeField, Range(0f, 1f)] private float airControl = .55f;
@@ -19,6 +19,26 @@ public class HogarthMovement : MonoBehaviour
     private Vector3 planarVelocity;
     private float coyoteRemaining;
     private float bufferedJump;
+    private float airTime;
+    private bool startedSprint;
+    private static readonly int GroundJump=Animator.StringToHash("Base Layer.Ground Jump");
+
+    private void PlayAction(int state,float blend=.065f) => PlayAction(animator,state,blend);
+
+    internal static void TakeOff(Animator body) => PlayAction(body,GroundJump,.045f);
+    internal static void LandSoftly(Animator body) => PlayAction(body,Animator.StringToHash("Base Layer.Soft Landing"),.065f);
+
+    static void PlayAction(Animator animator,int state,float blend)
+    {
+        if(animator && animator.isActiveAndEnabled && animator.isInitialized && animator.HasState(0,state))
+            animator.CrossFadeInFixedTime(state,blend,0,0);
+    }
+
+    public void PlayPickup()
+    {
+        if(HasControl && !heldGiant && !isHanging && characterController.isGrounded && moveInput.sqrMagnitude<.04f)
+            PlayAction(Animator.StringToHash("Base Layer.Scrap Pickup"));
+    }
     private bool sprinting;
     public bool HasControl { get; private set; } = true;
     public bool IsAttached => heldGiant;
@@ -29,6 +49,15 @@ public class HogarthMovement : MonoBehaviour
     private float climbAngle, climbY;
     private InputAction interactInput, movementInput, jumpInput, sprintInput;
 
+    public void PlaceAtDoor(Vector3 position, Quaternion rotation)
+    {
+        characterController.enabled = false;
+        transform.SetPositionAndRotation(position, rotation);
+        planarVelocity = Vector3.zero;
+        verticalVelocity = bufferedJump = coyoteRemaining = 0;
+        characterController.enabled = true;
+    }
+
     private void Interact()
     {
         if (heldGiant)
@@ -37,10 +66,13 @@ public class HogarthMovement : MonoBehaviour
             return;
         }
 
+        if (!isHanging && TownInteraction.Use(this,interactInput)) return;
+        if (!isHanging && AnnieDiner.Interact(this)) return;
         foreach (var giant in FindObjectsByType<IronGiantMovement>(FindObjectsSortMode.None))
         {
             if (!giant.enabled || !giant.TryGetComponent(out CharacterController body) || !body.enabled) continue;
             if ((body.bounds.ClosestPoint(transform.position) - transform.position).sqrMagnitude > 1.65f * 1.65f) continue;
+            if (RooftopLift.Request(giant,this)) return;
             Attach(giant, body, null);
             break;
         }
@@ -70,6 +102,7 @@ public class HogarthMovement : MonoBehaviour
             }
         }
         if (!hand) return false;
+        if (RooftopLift.TryBegin(giant, this, hand)) return true;
         Attach(giant, body, hand);
         return true;
     }
@@ -102,6 +135,8 @@ public class HogarthMovement : MonoBehaviour
         if (!heldGiant)
         {
             if (!ReferenceEquals(heldGiant, null)) ReleaseGiant(false);
+            else if (!isHanging && characterController && characterController.isGrounded && animator)
+                RunStance.Apply(animator,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.52f,.94f,animator.GetFloat(SpeedHash))));
             return;
         }
         if (!heldGiant.gameObject.activeInHierarchy)
@@ -142,8 +177,16 @@ public class HogarthMovement : MonoBehaviour
         characterController.enabled = true;
         if (animator) animator.SetBool(IsHangingHash, false);
         verticalVelocity = jump ? 3f : -0.5f;
+        PlayAction(jump?GroundJump:Animator.StringToHash("Base Layer.Falling_Loop"));
         planarVelocity = jump ? away * 2.5f : Vector3.zero;
         ledgeRegrabTimer = ledgeRegrabDelay;
+    }
+
+    public void Follow(Vector3 direction,bool run)
+    {
+        if (HasControl) return;
+        moveInput=new Vector2(direction.x,direction.z);
+        sprinting=run;
     }
 
     public void SetControlled(bool active)
@@ -223,6 +266,7 @@ public class HogarthMovement : MonoBehaviour
 
     private void Awake()
     {
+        explorerOutfit=GetComponent<CharacterOutfits>();
         characterController = GetComponent<CharacterController>();
         var input = GetComponent<PlayerInput>().actions;
         interactInput = input.FindAction("Player/Interact", true).Clone();
@@ -304,7 +348,39 @@ public class HogarthMovement : MonoBehaviour
 
         if (HasControl && !characterController.isGrounded && verticalVelocity <= 0f) CheckForLedge();
         MoveCharacter();
+        UpdateActions();
         UpdateAnimator();
+    }
+
+    private void UpdateActions()
+    {
+        if(!animator || !animator.isInitialized || isHanging || heldGiant || (TryGetComponent<SwimMotion>(out var swim) && swim.Swimming))
+        {
+            airTime=0;
+            return;
+        }
+        bool running=sprinting && moveInput.sqrMagnitude>.25f;
+        var state=animator.GetCurrentAnimatorStateInfo(0);
+        if(!characterController.isGrounded)
+        {
+            float before=airTime;
+            airTime+=Time.deltaTime;
+            if(before<.12f && airTime>=.12f && verticalVelocity<0 && !isJumpingFromWall && !state.IsName("Ground Jump") && !state.IsName("Jump From Wall"))
+                PlayAction(Animator.StringToHash("Base Layer.Falling_Loop"));
+        }
+        else
+        {
+            if(airTime>.14f && verticalVelocity< -10f)
+                PlayAction(Animator.StringToHash("Base Layer.Hard Landing"));
+            else if(airTime>.12f && verticalVelocity<=0)
+                LandSoftly(animator);
+            else if(running && !startedSprint && state.IsName("Happy Idle") && verticalVelocity<=0)
+                PlayAction(Animator.StringToHash("Base Layer.Sprint Start"));
+            else if(moveInput.sqrMagnitude>.04f && state.IsName("Scrap Pickup") && !animator.IsInTransition(0))
+                PlayAction(Animator.StringToHash("Base Layer.Standar Walk"));
+            airTime=0;
+        }
+        startedSprint=running;
     }
 
     private void UpdateTimers()
@@ -315,6 +391,7 @@ public class HogarthMovement : MonoBehaviour
         }
     }
 
+    CharacterOutfits explorerOutfit;
     private void MoveCharacter()
     {
         Vector3 direction = new Vector3(
@@ -324,7 +401,7 @@ public class HogarthMovement : MonoBehaviour
         );
 
         if (!movementCamera && Camera.main) movementCamera = Camera.main.transform;
-        if (movementCamera) direction = Quaternion.Euler(0f, movementCamera.eulerAngles.y, 0f) * direction;
+        if (HasControl && movementCamera) direction = Quaternion.Euler(0f, movementCamera.eulerAngles.y, 0f) * direction;
         if (RockwellCoastalScenery.ReturnToTown(transform, movementCamera, ref returningToTown, ref direction))
         {
             isJumpingFromWall = false;
@@ -346,13 +423,14 @@ public class HogarthMovement : MonoBehaviour
 
         bool isMoving = inputMagnitude > 0.01f;
 
-        if (isMoving)
+        bool aim=explorerOutfit && explorerOutfit.ExplorerAiming && movementCamera;
+        if (isMoving || aim)
         {
             direction.Normalize();
 
             Quaternion targetRotation =
                 Quaternion.LookRotation(
-                    direction,
+                    aim ? Quaternion.Euler(0,movementCamera.eulerAngles.y,0)*Vector3.forward : direction,
                     Vector3.up
                 );
 
@@ -370,6 +448,8 @@ public class HogarthMovement : MonoBehaviour
         if (bufferedJump > 0f && (coyoteRemaining > 0f || (characterController.isGrounded && verticalVelocity <= 0f)))
         {
             verticalVelocity = Mathf.Sqrt(2f * Mathf.Abs(gravity) * jumpHeight);
+            TakeOff(animator);
+            airTime=0;
             bufferedJump = 0f;
             coyoteRemaining = 0f;
         }
@@ -550,6 +630,12 @@ public class HogarthMovement : MonoBehaviour
             moveInput.sqrMagnitude > 0.01f
                 ? Mathf.Clamp01(moveInput.magnitude) * (sprinting ? 1f : .5f)
                 : 0f;
+
+        // Median planted-foot speed at the authored 1x blend-tree rate.
+        float strideSpeed = 5.89f * animator.humanScale * transform.lossyScale.y;
+        float pace = planarVelocity.magnitude;
+        float runningWeight = Mathf.InverseLerp(.5f,1f,animator.GetFloat(SpeedHash));
+        animator.SetFloat("StrideRate",Mathf.Lerp(.90f,Mathf.Clamp(pace/Mathf.Max(.1f,strideSpeed),.15f,2),runningWeight));
 
         if (targetSpeed <= 0f)
         {

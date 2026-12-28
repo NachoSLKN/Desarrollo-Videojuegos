@@ -173,6 +173,7 @@ public sealed class ForestBirds : MonoBehaviour
             {
                 float rhythm=Time.time*bird.flap*.1f+bird.phase;
                 float peck=Mathf.Pow(Mathf.Max(0,Mathf.Sin(rhythm*.61f)),14);
+                SnowTracks.Walk(bird.body,.115f);
                 bird.body.position=bird.perch+Vector3.up*(.012f*Mathf.Sin(rhythm)-peck*.029f);
                 bird.body.rotation=bird.rest*Quaternion.Euler(29*peck,21*Mathf.Sin(rhythm*.47f),0);
             }

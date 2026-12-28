@@ -16,6 +16,7 @@ public class IronGiantCannon : MonoBehaviour
     private static readonly int ShotState = Animator.StringToHash("Base Layer.CannonShot");
     private static readonly int PunchState = Animator.StringToHash("Base Layer.MeleePunch");
     private IronGiantMovement movement;
+    internal GameObject ArmorSource=>armorModel;
     private bool warDeployed;
     private bool rightNext;
     private float nextAttack;
@@ -25,30 +26,30 @@ public class IronGiantCannon : MonoBehaviour
     private bool ranged;
     private float followThrough;
     private Vector3 releaseDirection;
-    private bool LeftReady => warDeployed && UpgradeManager.HasArmor(Armor.LeftArmWar);
-    private bool RightReady => UpgradeManager.HasArmor(Armor.RightArm);
+    ArmorDeployment deployment;
+    private bool LeftReady => warDeployed && UpgradeManager.HasArmor(Armor.LeftArmWar) && (!deployment || deployment.Ready(Armor.LeftArmWar));
+    private bool RightReady => warDeployed && UpgradeManager.HasArmor(Armor.RightArm) && (!deployment || deployment.Ready(Armor.RightArm));
     public bool HasRangedArm => isActiveAndEnabled && (LeftReady || RightReady);
-    private bool Aiming => HasRangedArm && Mouse.current?.rightButton.isPressed == true;
+    internal bool EyeSelected {get;set;}
+    private bool Aiming => HasRangedArm && !EyeSelected && GameControls.SteadyAim;
 
     private Vector3 outletInHand;
     private bool outletChecked;
 
     // Cylinder.006 is the rigid ring at the end of the left assembly.
-    // Sample its centre once in hand space, including the imported mesh scale.
+    // The outlet is weighted to one bone. Bind space includes the FBX scale once.
+    internal static Vector3 Outlet(SkinnedMeshRenderer ring){
+        if(!ring || !ring.sharedMesh || ring.sharedMesh.bindposeCount!=1)return Vector3.zero;
+        return ring.sharedMesh.bindposes[0].MultiplyPoint3x4(ring.sharedMesh.bounds.center);
+    }
+    internal Armor Deployed=>warDeployed?UpgradeManager.Equipped:Armor.Normal;
     private void CacheOutlet(Transform hand)
     {
         outletChecked = true;
         foreach (var part in animator.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
             if (part.name != "Cylinder.006" || !part.sharedMesh) continue;
-            var mesh = new Mesh();
-            try
-            {
-                part.BakeMesh(mesh, true);
-                mesh.RecalculateBounds();
-                outletInHand = hand.InverseTransformPoint(part.transform.TransformPoint(mesh.bounds.center));
-            }
-            finally { Destroy(mesh); }
+            if(part.bones[0]==hand)outletInHand=Outlet(part);
             break;
         }
     }
@@ -84,7 +85,7 @@ public class IronGiantCannon : MonoBehaviour
         float side=wrist==HumanBodyBones.LeftHand?-1:1;
         var outward=transform.right*side;
         var shoulderPose=(transform.forward*.68f+outward*.82f+forward*.28f-Vector3.up*.29f).normalized;
-        var forearmPose=(forward+outward*.13f+transform.forward*.19f).normalized;
+        var forearmPose=wrist==HumanBodyBones.LeftHand?forward:(forward+outward*.13f+transform.forward*.19f).normalized;
         a.rotation = Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(b.position-a.position,shoulderPose),aimBlend)*a.rotation;
         b.rotation = Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(c.position-b.position,forearmPose),aimBlend)*b.rotation;
         if (wrist != HumanBodyBones.LeftHand) return;
@@ -112,6 +113,30 @@ public class IronGiantCannon : MonoBehaviour
         if (!animator) animator = GetComponentInChildren<Animator>();
         movement = GetComponent<IronGiantMovement>();
         melee = new InputAction("Melee", InputActionType.Button, "<Mouse>/leftButton");
+    }
+
+    internal void StowForBook(){
+        warDeployed=false;
+        RefreshArmor();
+    }
+
+    internal void EquipOwned(Armor parts){
+        GetComponent<BookGiantSkin>()?.Wear(false);
+        EyeSelected=false;
+        var inv=UpgradeManager.Instance;
+        if(attack!=null)return;
+#if UNITY_EDITOR
+        if(UpgradeManager.TestingGear){
+            UpgradeManager.Preview(parts);
+            warDeployed=true;
+            RefreshArmor();
+            return;
+        }
+#endif
+        if(!inv || (inv.Purchased & parts)!=parts)return;
+        inv.UnlockAndEquip(parts);
+        warDeployed=true;
+        RefreshArmor();
     }
 
     public void RefreshArmor() => ShowArmor(transform, armorModel, UpgradeManager.Equipped, warDeployed);
@@ -148,11 +173,19 @@ public class IronGiantCannon : MonoBehaviour
     {
         Keyboard keyboard = Keyboard.current;
         if (!movement || !movement.HasControl || Time.timeScale <= 0f) return;
-        bool click = melee?.WasPressedThisFrame() == true;
+        bool click = !GameControls.PartnerPointer && melee?.WasPressedThisFrame() == true;
+        if (click && GameControls.SteadyAim && !Aiming)return;
         if (click && !Aiming) { BeginAttack(AttackKind.Punch); return; }
         var variant = UpgradeManager.Equipped;
-        if ((variant & Armor.LeftArmWar) != 0 && keyboard != null && keyboard[warArmKey].wasPressedThisFrame)
+#if UNITY_EDITOR
+        if(UpgradeManager.TestingGear && variant==Armor.Normal && keyboard?.qKey.wasPressedThisFrame==true){
+            EquipOwned(Armor.FullArmor);
+            return;
+        }
+#endif
+        if (variant != Armor.Normal && attack == null && keyboard != null && keyboard[warArmKey].wasPressedThisFrame)
         {
+            GetComponent<BookGiantSkin>()?.Wear(false);
             warDeployed = !warDeployed;
             if (warDeployed) StreetSignals.Emit(this, StreetSignals.Kind.War, transform.position);
             ShowArmor(transform, armorModel, variant, warDeployed);
@@ -173,6 +206,19 @@ public class IronGiantCannon : MonoBehaviour
     {
         Transform visual = root.Find("IronGiant_Player_LeftArmWar_Visual");
         if (!visual) return;
+        var change=root.GetComponent<ArmorDeployment>();
+        if(!change && parts!=Armor.Normal)change=root.gameObject.AddComponent<ArmorDeployment>();
+        var gun=root.GetComponent<IronGiantCannon>();
+        if(gun)gun.deployment=change;
+        if(change)change.Configure(visual,armorModel,parts,leftDeployed);
+        else ApplyParts(root,armorModel,parts,leftDeployed);
+        SiegeArmor.Set(root,(parts & Armor.FullArmor)==Armor.FullArmor,leftDeployed);
+    }
+
+    internal static void ApplyParts(Transform root,GameObject armorModel,Armor parts,bool leftDeployed)
+    {
+        Transform visual=root.Find("IronGiant_Player_LeftArmWar_Visual");
+        if(!visual)return;
 
         bool left = leftDeployed && (parts & Armor.LeftArmWar) != 0;
         bool right = (parts & Armor.RightArm) != 0;

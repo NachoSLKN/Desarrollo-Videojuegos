@@ -48,7 +48,7 @@ public class CharacterLockOn : MonoBehaviour
     public void OnLockOn(InputValue value)
     {
 
-        Debug.Log("Q pulsada");
+
         if (!value.isPressed)
             return;
 

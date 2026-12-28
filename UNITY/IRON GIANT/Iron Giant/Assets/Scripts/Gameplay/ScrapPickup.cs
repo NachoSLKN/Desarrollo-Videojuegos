@@ -20,6 +20,7 @@ public class ScrapPickup : MonoBehaviour
             return;
 
         collected = true;
+        other.GetComponentInParent<HogarthMovement>()?.PlayPickup();
         CurrencyManager.Instance.AddScrap(scrapValue);
         if (other.GetComponentInParent<IronGiantMovement>())
             RockwellComicEffects.Scrap(transform.position + Vector3.up * 1.1f);

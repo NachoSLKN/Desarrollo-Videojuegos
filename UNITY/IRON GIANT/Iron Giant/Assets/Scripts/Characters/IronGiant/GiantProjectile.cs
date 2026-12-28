@@ -6,11 +6,11 @@ public sealed class GiantProjectile : MonoBehaviour
 {
     private Transform owner;
     private Vector3 direction;
-    private bool plasma;
+    private bool plasma, reactor;
     private float lifetime = 2f;
     private static Material plasmaMaterial, explosiveMaterial;
 
-    public static void Spawn(Transform owner, Vector3 position, Vector3 direction, bool plasma)
+    public static void Spawn(Transform owner, Vector3 position, Vector3 direction, bool plasma, bool reactor=false)
     {
         var model = GameObject.CreatePrimitive(plasma ? PrimitiveType.Sphere : PrimitiveType.Capsule);
         model.name = plasma ? "Plasma verde" : "Misil de cómic";
@@ -51,6 +51,14 @@ public sealed class GiantProjectile : MonoBehaviour
         projectile.owner = owner;
         projectile.direction = direction;
         projectile.plasma = plasma;
+        if(reactor){
+            model.name="Reactor bomb";
+            model.transform.localScale*=1.38f;
+            projectile.reactor=true;
+            projectile.lifetime=5;
+            trail.time=.4f;
+            model.AddComponent<ReactorArc>().Build(1.7f,true);
+        }
     }
 
     static Material graphite,white;
@@ -87,9 +95,9 @@ public sealed class GiantProjectile : MonoBehaviour
         float step = Time.deltaTime;
         lifetime -= step;
         if (lifetime <= 0f || !owner) { Destroy(gameObject); return; }
-        float length = (plasma ? 22f : 27f) * step;
+        float length = (reactor?45f:plasma ? 22f : 27f) * step;
         RaycastHit closest = default;
-        foreach (var hit in Physics.SphereCastAll(transform.position, plasma ? 0.12f : 0.06f, direction, length, ~0, QueryTriggerInteraction.Ignore))
+        foreach (var hit in Physics.SphereCastAll(transform.position, reactor?.82f:plasma ? 0.12f : 0.06f, direction, length, ~0, QueryTriggerInteraction.Ignore))
         {
             if (hit.transform.IsChildOf(owner)) continue;
             if (!closest.collider || hit.distance < closest.distance) closest = hit;
@@ -104,8 +112,8 @@ public sealed class GiantProjectile : MonoBehaviour
 
     private void ResolveImpact(RaycastHit hit)
     {
-        StreetSignals.Emit(this, plasma ? StreetSignals.Kind.Shot : StreetSignals.Kind.Blast, hit.point);
-        if (plasma)
+        StreetSignals.Emit(this, plasma && !reactor ? StreetSignals.Kind.Shot : StreetSignals.Kind.Blast, hit.point);
+        if (plasma && !reactor)
         {
             hit.collider.GetComponentInParent<IEyeBeamDamageReceiver>()?.TakeBeamDamage(80f, hit.point, direction);
         }
@@ -113,14 +121,14 @@ public sealed class GiantProjectile : MonoBehaviour
         {
             var damaged = new HashSet<IEyeBeamDamageReceiver>();
             var bodies = new HashSet<Rigidbody>();
-            foreach (var target in Physics.OverlapSphere(hit.point, 2.2f, ~0, QueryTriggerInteraction.Ignore))
+            foreach (var target in Physics.OverlapSphere(hit.point, reactor?14f:2.2f, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (target.transform.IsChildOf(owner)) continue;
                 var receiver = target.GetComponentInParent<IEyeBeamDamageReceiver>();
-                if (receiver != null && damaged.Add(receiver)) receiver.TakeBeamDamage(85f, hit.point, direction);
+                if (receiver != null && damaged.Add(receiver)) receiver.TakeBeamDamage(reactor?350f:85f, hit.point, direction);
                 var body = target.attachedRigidbody;
                 if (body && !body.isKinematic && bodies.Add(body))
-                    body.AddExplosionForce(6f, hit.point, 2.2f, 0.35f, ForceMode.Impulse);
+                    body.AddExplosionForce(reactor?55f:6f, hit.point, reactor?14f:2.2f, 0.35f, ForceMode.Impulse);
             }
         }
         gameObject.SetActive(false);
@@ -130,7 +138,12 @@ public sealed class GiantProjectile : MonoBehaviour
         burst.transform.position = hit.point;
         burst.transform.localScale = Vector3.one * (plasma ? 0.55f : 0.8f);
         burst.GetComponent<Renderer>().sharedMaterial = GetMaterial(plasma);
-        Destroy(burst, 0.1f);
+        if(reactor){
+            burst.transform.localScale=Vector3.one*8;
+            burst.AddComponent<ReactorArc>().Build(1.55f,true);
+            PlasmaCharge.Glow(burst.transform).localScale=Vector3.one*3;
+        }
+        Destroy(burst, reactor?.32f:.1f);
         Destroy(gameObject);
     }
 }

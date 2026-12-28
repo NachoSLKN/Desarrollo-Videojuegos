@@ -23,6 +23,8 @@ public sealed class FracturableTarget : MonoBehaviour, IEyeBeamDamageReceiver
     private float remainingHealth;
     public bool IsBroken { get; private set; }
 
+    public void BindDestructionManager(DestructionManager manager) => destructionManager = manager;
+
     private void Awake() => remainingHealth = health;
 
     public void RestoreIfBroken()

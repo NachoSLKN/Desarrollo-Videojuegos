@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 // A reusable world-space bubble per human. The actors remain the owners of their states.
@@ -58,7 +58,7 @@ public sealed class ComicThought : MonoBehaviour
             CivilianRoutine.Phase.Alert => Symbol.Warning,
             CivilianRoutine.Phase.Flee => Symbol.Run,
             CivilianRoutine.Phase.Shelter => Symbol.Safe,
-            CivilianRoutine.Phase.Browse => Symbol.Question,
+            CivilianRoutine.Phase.Browse => Symbol.Quiet,
             CivilianRoutine.Phase.Return => Symbol.Steps,
             _ => Symbol.Quiet
         };

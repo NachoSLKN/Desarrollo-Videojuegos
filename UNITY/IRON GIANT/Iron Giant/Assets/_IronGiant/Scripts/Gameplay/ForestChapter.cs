@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(150)]
-public sealed class ForestChapter : MonoBehaviour
+public sealed partial class ForestChapter : MonoBehaviour
 {
     public enum Phase { Exploring, Encounter, Chasing, Escaped, Failed, Recovering }
 
@@ -62,18 +62,18 @@ public sealed class ForestChapter : MonoBehaviour
     private Vector3[] road;
     private float[] distances;
     private float distance, giantDistance, speed, lift, vertical, deadline, previousTimeScale;
-    private int taps, facing = 1;
+    private int facing = 1;
     private float pressedAt=-1;
     private ForestBirds birds;
     private RoadPines trees;
-    private const int Required = 5;
+
     private float End => distances[^1];
     private bool Replay => StoryArchive.Replay is "pines" or "arrival";
     private static bool requested;
     public static bool Active {get; private set;}
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Clear(){ requested = Active = false; }
+    static void Clear(){ requested = Active = WaitingAtDean = false; }
 
     public static bool Begin()
     {
@@ -117,8 +117,10 @@ public sealed class ForestChapter : MonoBehaviour
         forestCamera = Camera.main;
         forestCamera.orthographic = true;
         forestCamera.useOcclusionCulling=false;
-        forestCamera.clearFlags=CameraClearFlags.SolidColor;
-        forestCamera.backgroundColor=new Color(.13f,.15f,.14f);
+        var cycle=FindFirstObjectByType<RockwellDayNight>();
+        if (cycle) cycle.BeginForestNight();
+        forestCamera.clearFlags=CameraClearFlags.Skybox;
+        forestCamera.backgroundColor=new Color(.065f,.13f,.28f);
         forestCamera.farClipPlane=125;
         RenderSettings.fog=false;
         // Navigation follows terrain height, independent of any visible road geometry.
@@ -150,9 +152,17 @@ public sealed class ForestChapter : MonoBehaviour
         trees.Foreground(road,distances,ground);
         BuildPlayer();
         BuildPursuer();
+        InstallBreaker();
+        BuildCrossings();
+        Grounded=true;
         SpawnDeer();
         birds=gameObject.AddComponent<ForestBirds>();
         birds.Plant(road,ground);
+        for(int i=1;i<=5;i++)
+        {
+            var site=Point(distances[distances.Length-1]*i/6f);
+            SquirrelRun.Spawn(transform,site+Vector3.up*.025f,ground);
+        }
         BuildingToon.Dress(transform);
         BuildHud();
         distance = Replay ? End-9 : 0;
@@ -196,14 +206,32 @@ public sealed class ForestChapter : MonoBehaviour
             if(phase==Phase.Encounter) GameSlots.Checkpoint(GameSlots.Chapter.Rescue);
             if(phase==Phase.Chasing && !Replay) GameSlots.Checkpoint(GameSlots.Chapter.Chase);
         }
+        if(phase==Phase.Recovering || phase==Phase.Chasing)
+            foreach(var crossing in crossings)if(crossing.returning)crossing.art.gameObject.SetActive(true);
+        if(phase==Phase.Failed)
+        {
+            caughtAt=Time.time;
+            grabStart=soleB?soleB.position:player.position;
+            animator.SetFloat(SpeedId,0);
+            Grounded=false;
+            if(pursuitGraph.IsValid())pursuitGraph.GetRootPlayable(0).SetSpeed(0);
+        }
         bool keepMotion=State==Phase.Recovering && phase==Phase.Chasing;
         State=phase;
-        messageBand.SetActive(!Paused && phase is Phase.Encounter or Phase.Failed);
+        messageBand.SetActive(!Paused && phase==Phase.Encounter);
         keyPrompt.SetActive(phase==Phase.Encounter);
-        if(phase==Phase.Encounter) { taps=0; deadline=Time.time+5; }
+        if(phase==Phase.Encounter) { jumpGrace=jumpQueue=0; pressedAt=-1; facing=1; deadline=Time.time+1; animator.SetFloat(SpeedId,0); }
         if(phase==Phase.Chasing)
         {
-            if(!keepMotion){ facing=-1; distance=End-9; }
+            if(!keepMotion)
+            {
+                facing=-1; distance=End-9;
+                Grounded=true;
+                animator.SetBool(GroundedId,true);
+                jumpGrace=jumpQueue=eyeBlend=0;
+                groundedFrames=0;
+                playerVisual.localPosition=Vector3.zero;
+            }
             giantDistance=End;
             arc.enabled=false;
             cables.Release();
@@ -211,7 +239,7 @@ public sealed class ForestChapter : MonoBehaviour
             turnedAt=Time.time;
             BeginWalk();
         }
-        if(!keepMotion) speed=lift=vertical=0;
+        if(!keepMotion && phase!=Phase.Failed) speed=lift=vertical=0;
     }
 
     void Update()
@@ -233,41 +261,37 @@ public sealed class ForestChapter : MonoBehaviour
         }
         if(State==Phase.Failed)
         {
-            objective.text="THE GIANT CAUGHT UP";
+            if(Time.time-caughtAt<2.55f)return;
+            messageBand.SetActive(true);
+            objective.text="CAUGHT!";
             help.text="SPACE OR E   /   RETRY FROM THE STATION";
             if(interact.WasPressedThisFrame() || jump.WasPressedThisFrame()) SetPhase(Phase.Chasing);
             return;
         }
         if(State==Phase.Encounter)
         {
-            if(Time.time>=deadline) SetPhase(Phase.Encounter);
-            if(interact.WasPressedThisFrame() || Replay && Time.time>=deadline-4+taps*.45f)
+            if(pressedAt<0 && (interact.WasPressedThisFrame() || Replay && Time.time>=deadline))
             {
-                taps++;
                 pressedAt=Time.time;
+                keyPrompt.SetActive(false);
             }
-            float pulse=1+.17f*Mathf.Sin(Time.time*9);
-            float press=Mathf.Clamp01((Time.time-pressedAt)/.17f);
-            keyPrompt.transform.localScale=Vector3.one*Mathf.SmoothStep(.61f,pulse,press);
-            objective.text=$"CUT THE POWER     {taps} / {Required}     {deadline-Time.time:0.0}s";
-            help.text="TAP REPEATEDLY TO SAVE THE GIANT";
-            if(taps>=Required)
-            {
-                BeginRecovery();
-            }
+            keyPrompt.transform.localScale=Vector3.one*(1+.12f*Mathf.Sin(Time.time*8));
+            objective.text="CUT THE POWER";
+            help.text=pressedAt<0?"PRESS E TO PULL THE SWITCH":"DISCONNECTING...";
+            if(pressedAt>=0 && Time.time-pressedAt>=1.4f)BeginRecovery();
             return;
         }
-        float axis=move.ReadValue<Vector2>().x;
+        var input=move.ReadValue<Vector2>();
+        float axis=input.x;
+        // The escape runs toward decreasing distance. Preserve a held left input.
+        if(State==Phase.Chasing && (eyeBlend>0 || distance<=(End-9)*.5f) && Mathf.Abs(input.y)>Mathf.Abs(input.x))
+            axis=-input.y;
         if(Mathf.Abs(axis)>.1f) facing=axis>0?1:-1;
         speed=Mathf.MoveTowards(speed,axis*(sprint.IsPressed()?8.5f:5),45*dt);
-        distance=Mathf.Clamp(distance+speed*dt,0,End-9);
-        if(jump.WasPressedThisFrame() && lift<=0) vertical=7.7f;
-        vertical-=23*dt;
-        lift=Mathf.Max(0,lift+vertical*dt);
-        if(lift==0) vertical=0;
-        Grounded=lift==0;
+        AdvanceTrail(dt,jump.WasPressedThisFrame());
         animator.SetFloat(SpeedId,Mathf.Abs(speed)/8.5f,.1f,dt);
         animator.SetBool(GroundedId,Grounded);
+
         if(State==Phase.Recovering)return;
         if(State==Phase.Exploring)
         {
@@ -279,8 +303,12 @@ public sealed class ForestChapter : MonoBehaviour
         }
         else
         {
-            if(Time.time-turnedAt>.68f) giantDistance-=dt*Mathf.Max(PursuitSpeed,Mathf.Min(8.5f,(giantDistance-distance)*.55f));
-            if(giantDistance-distance<1.65f) SetPhase(Phase.Failed);
+            if(Time.time-turnedAt>.68f) giantDistance-=dt*Mathf.Max(PursuitSpeed,Mathf.Min(13f,(giantDistance-distance)*.55f));
+            if(giantDistance-distance<2.4f)
+            {
+                speed=0;
+                SetPhase(Phase.Failed);
+            }
             else if(distance<=0){ SetPhase(Phase.Escaped); StartCoroutine(LeaveForest()); }
         }
     }
@@ -306,8 +334,10 @@ public sealed class ForestChapter : MonoBehaviour
         animator.SetBool(GroundedId,true);
         animator.SetFloat(SpeedId,PursuitSpeed/8.5f);
         forestCamera.farClipPlane=600;
+        yard=FindFirstObjectByType<JunkyardEntrance>()?.transform;
+        farewell=Resources.Load<Texture2D>("HUD/Comics/PartnerSpeech");
         bool exposed=false;
-        for(arrivalTime=0;arrivalTime<9;arrivalTime+=Time.deltaTime)
+        for(arrivalTime=0;arrivalTime<17.7f;arrivalTime+=Time.deltaTime)
         {
             if(!exposed && arrivalTime>6)
             {
@@ -320,8 +350,10 @@ public sealed class ForestChapter : MonoBehaviour
         if(gallery){StoryArchive.ExitReplay();yield break;}
         if(!exposed)StoryArchive.Photograph(forestCamera,"arrival");
         StoryArchive.Complete("arrival");
+        WaitingAtDean=true;
         if(!SceneTransition.TryLoad(SeaPrologue.Scene))
         {
+            WaitingAtDean=false;
             arriving=false;
             if(ui)ui.Overlay.enabled=true;
             forestCamera.orthographic=true;
@@ -336,8 +368,81 @@ public sealed class ForestChapter : MonoBehaviour
         return p;
     }
 
+    Transform yard;
+    Texture2D farewell;
+    public static bool WaitingAtDean {get;private set;}
+    public static void TakeArrival(RockwellPlayerRig rig)
+    {
+        if(!WaitingAtDean || Active || SeaPrologue.Active || StoryArchive.Replay!=null)return;
+        WaitingAtDean=false;
+        var gate=FindFirstObjectByType<JunkyardEntrance>();
+        if(!gate)return;
+        var cc=rig.Giant.GetComponent<CharacterController>();
+        cc.enabled=false;
+        rig.Giant.transform.position=gate.transform.position+Vector3.right*8;
+        rig.Giant.transform.rotation=Quaternion.LookRotation(Vector3.left);
+        cc.enabled=true;
+    }
+
+    void PartWays()
+    {
+        float t=arrivalTime-9;
+        var end=town+new Vector3(-18,0,55-6*PursuitSpeed);
+        player.position=OnGround(end+new Vector3(4,0,-1))+Vector3.up*(PlayerHeight*.5f);
+        playerVisual.rotation=Quaternion.Slerp(Quaternion.LookRotation(Vector3.back),
+            Quaternion.LookRotation(Vector3.left),Mathf.SmoothStep(0,1,t/.55f));
+        animator.SetFloat(SpeedId,0);
+        Vector3 eye,focus;
+        forestCamera.orthographic=false;
+        forestCamera.nearClipPlane=.1f;
+        if(t<5.4f || !yard)
+        {
+            float stride=Mathf.Max(0,t-3.1f)*PursuitSpeed;
+            var depart=new Vector3(-.25f,0,-1).normalized;
+            pursuer.SetPositionAndRotation(OnGround(end-Vector3.right*2+depart*stride),
+                Quaternion.Slerp(Quaternion.LookRotation(Vector3.right),Quaternion.LookRotation(depart),Mathf.SmoothStep(0,1,(t-2.2f)/.92f)));
+            if(pursuitGraph.IsValid() && pursuitGraph.GetRootPlayableCount()>0)
+                pursuitGraph.GetRootPlayable(0).SetSpeed(t<2.85f?0:.78f);
+            if(t<3.12f)
+            {
+                eye=player.position+new Vector3(-1.83f,.15f,2.52f);
+                focus=player.position+Vector3.up*.27f;
+                forestCamera.fieldOfView=39;
+            }
+            else
+            {
+                focus=pursuer.position+Vector3.up*7;
+                eye=OnGround(end)+new Vector3(4,9,20);
+                forestCamera.fieldOfView=61;
+            }
+        }
+        else
+        {
+            var stop=yard.position+Vector3.right*8;
+            var p=OnGround(stop+Vector3.right*Mathf.Max(0,8.7f-t)*PursuitSpeed);
+            pursuer.SetPositionAndRotation(p,Quaternion.LookRotation(Vector3.left));
+            focus=Vector3.Lerp(p,OnGround(yard.position),.38f)+Vector3.up*6;
+            eye=focus+new Vector3(9,8,24);
+            forestCamera.fieldOfView=56;
+        }
+        forestCamera.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(focus-eye));
+    }
+
+    void FarewellLine()
+    {
+        if(!arriving || arrivalTime<9.3f || arrivalTime>12.08f)return;
+        float w=Mathf.Min(Screen.width*.38f,Screen.height*.68f);
+        var rect=new Rect(Screen.width*.56f,Screen.height*.12f,w,w*.485f);
+        if(farewell)GUI.DrawTextureWithTexCoords(rect,farewell,new Rect(8/1536f,452/1024f,516/1536f,251/1024f));
+        var style=new GUIStyle(GUI.skin.label){font=ComicType.Shared.letters,fontSize=(int)(w*.083f),alignment=TextAnchor.MiddleCenter};
+        style.normal.textColor=farewell?Color.black:Color.white;
+        rect.height*=.8f;
+        GUI.Label(rect,"DON'T FOLLOW ME!\nGO TO DEAN'S.",style);
+    }
+
     void PlaceArrival()
     {
+        if(arrivalTime>=9){PartWays();return;}
         // Track the pair out of the pines, then cut to the north entrance.
         float t=arrivalTime-3;
         if(t<0)
@@ -365,7 +470,7 @@ public sealed class ForestChapter : MonoBehaviour
     }
 
     readonly ComicPause panel=new();
-    void OnGUI(){if(Paused)panel.Draw(SetPaused,this);}
+    void OnGUI(){if(Paused)panel.Draw(SetPaused,this);else FarewellLine();}
     public bool WearsExplorer => explorer && explorer.Selection==1;
     public void Dress(UpgradeManager.Outfit item,bool wear)
     {
@@ -383,7 +488,7 @@ public sealed class ForestChapter : MonoBehaviour
         Paused=pause;
         if(pause) previousTimeScale=Time.timeScale;
         Time.timeScale=pause?0:previousTimeScale;
-        messageBand.SetActive(!pause && State is Phase.Failed or Phase.Encounter);
+        messageBand.SetActive(!pause && (State==Phase.Encounter || (State==Phase.Failed && Time.time-caughtAt>=2.55f)));
     }
 
     [SerializeField] GameObject deerPrefab;
@@ -507,17 +612,33 @@ public sealed class ForestChapter : MonoBehaviour
         pursuer.SetPositionAndRotation(Point(giantDistance),Quaternion.Slerp(stationFacing,Quaternion.LookRotation(-Along(giantDistance)),turn));
         float reveal=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(12,40,giantDistance-distance));
         float half=Mathf.Lerp(4.2f,giantHeight*.70f,reveal);
+        float close=pressedAt<0?0:State==Phase.Encounter?Mathf.SmoothStep(0,1,(Time.time-pressedAt)/.32f):
+            State==Phase.Recovering?1-Mathf.SmoothStep(0,1,recoveryTime/.52f):0;
+        if(State==Phase.Chasing)half=Mathf.Lerp(half,5.25f,Mathf.SmoothStep(0,1,(Time.time-turnedAt)/1.2f));
+        // End the push-in just before the lever starts moving. Keep the cabinet in frame on narrow displays.
+        half=Mathf.Lerp(half,Mathf.Max(.69f,.57f/forestCamera.aspect),close);
+        forestCamera.orthographic=true;
         forestCamera.orthographicSize=half;
         Vector3 look=Quaternion.AngleAxis(-90,Vector3.up)*along;
         var focus=p+along*Mathf.Lerp(1.5f,5,reveal)+Vector3.up*(half*.69f);
-        var rotation=Quaternion.LookRotation(look)*Quaternion.Euler(12,0,0);
-        forestCamera.transform.SetPositionAndRotation(focus-rotation*Vector3.forward*18,rotation);
-        forestCamera.nearClipPlane=18-Mathf.Lerp(3.2f,6,reveal);
+        if(State==Phase.Chasing)focus=Vector3.Lerp(focus,p-along*1.65f+Vector3.up*3.1f,Mathf.SmoothStep(0,1,(Time.time-turnedAt)/1.2f));
+        var rotation=Quaternion.LookRotation(look)*Quaternion.Euler(19,0,0);
+        if(lever && close>0){
+            var box=lever.parent;
+            focus=Vector3.Lerp(focus,box.TransformPoint(.065f,1.13f,.61f),close);
+            // Look past Hogarth's shoulder at the front of the disconnect.
+            var closeView=box.rotation*Quaternion.Euler(5,-16,0);
+            rotation=Quaternion.Slerp(rotation,closeView,close);
+        }
+        forestCamera.transform.SetPositionAndRotation(focus-rotation*Vector3.forward*36,rotation);
+        forestCamera.nearClipPlane=Mathf.Max(.3f,36-half*1.35f);
     }
 
     void LateUpdate()
     {
-        if(!actions || Paused) return;
+        if(!actions)return;
+        TrailCue();
+        if(Paused)return;
         Place();
         if(!arriving)trees.Pass(distance,giantDistance,State is Phase.Chasing or Phase.Failed);
         UpdateDeer();
@@ -529,6 +650,7 @@ public sealed class ForestChapter : MonoBehaviour
         }
         GroundPursuerFeet();
         if(explorer)explorer.PoseProps();
+        PullBreaker();
         if(State==Phase.Recovering) Vent();
         bool live=State==Phase.Exploring || State==Phase.Encounter;
         arc.enabled=live;
@@ -552,7 +674,47 @@ public sealed class ForestChapter : MonoBehaviour
         }
         else revealEyes.Express(EncounterEyes.Mood.Curious,State==Phase.Recovering ? Mathf.Clamp01((recoveryTime-Wake)*3f) : 1);
         if(Grounded) GroundTracks.Walk(playerVisual,soleA,soleB,false);
+        if(Grounded && !arriving)RunStance.Apply(animator,Mathf.SmoothStep(0,1,Mathf.InverseLerp(5,8.5f,Mathf.Abs(speed))));
         if(State==Phase.Chasing || arriving) FootstepFeedback();
+        ChaseView();
+        if(State==Phase.Failed)CatchPose();
+    }
+
+    Transform pursuitLeft, pursuitRight, pursuitHead;
+    float eyeBlend;
+    Vector3 stableEyes;
+
+    void ChaseView()
+    {
+        if (arriving || State != Phase.Chasing)
+        {
+            eyeBlend=0;
+            return;
+        }
+        // The chase runs backwards from the station to metre zero.
+        if (eyeBlend==0 && distance>(End-9)*.5f) return;
+        Vector3 eyes=pursuitLeft && pursuitRight ? (pursuitLeft.position+pursuitRight.position)*.5f :
+            pursuitHead ? pursuitHead.position : pursuer.position+Vector3.up*(giantHeight*.93f);
+        if(eyeBlend==0)stableEyes=eyes;
+        stableEyes=Vector3.Lerp(stableEyes,eyes,1-Mathf.Exp(-14*Time.deltaTime));
+        eyeBlend=Mathf.MoveTowards(eyeBlend,1,Time.deltaTime/1.65f);
+        float blend=Mathf.SmoothStep(0,1,eyeBlend);
+        var view=forestCamera.transform;
+        var target=Point(distance)-Along(distance)*2.1f+Vector3.up*(1+lift*.35f);
+        var eye=stableEyes+pursuer.forward*(giantHeight*.077f);
+        var delta=eye-target;
+        // Match the side shot's framing first, then swing up and behind Hogarth.
+        var sideFocus=view.position+view.forward*36;
+        var focus=Vector3.Lerp(sideFocus,target,blend);
+        float radius=Mathf.Lerp(85,delta.magnitude,blend);
+        var ray=Vector3.Slerp(-view.forward,delta.normalized,blend);
+        var position=focus+ray*radius;
+        var rotation=Quaternion.LookRotation(-ray,pursuer.forward);
+        view.SetPositionAndRotation(position,Quaternion.Slerp(view.rotation,rotation,blend));
+        forestCamera.orthographic=false;
+        float half=Mathf.Lerp(forestCamera.orthographicSize,Mathf.Clamp(delta.magnitude*.29f,5,12),blend);
+        forestCamera.fieldOfView=2*Mathf.Atan2(half,radius)*Mathf.Rad2Deg;
+        forestCamera.nearClipPlane=Mathf.Lerp(Mathf.Max(.3f,radius-forestCamera.orthographicSize*1.35f),.32f,blend);
     }
 
     private void BuildPursuer()
@@ -597,9 +759,98 @@ public sealed class ForestChapter : MonoBehaviour
         pursuer.localRotation = Quaternion.Euler(0, -90, 0);
         restModelY = model.transform.localPosition.y;
         revealEyes = pursuer.gameObject.AddComponent<EncounterEyes>();
-        revealEyes.Bind(model.transform);
+        revealEyes.Bind(model.transform,true);
+        revealEyes.Illuminate(player);
+        foreach(var joint in model.GetComponentsInChildren<Transform>(true))
+        {
+            if(joint.name=="CC_Base_L_Eye")pursuitLeft=joint;
+            if(joint.name=="CC_Base_R_Eye")pursuitRight=joint;
+        }
+        if(pursuerAnimator && pursuerAnimator.isHuman)
+            pursuitHead=pursuerAnimator.GetBoneTransform(HumanBodyBones.Head);
         if(!Replay && UpgradeManager.Instance && UpgradeManager.Instance.Wearing(UpgradeManager.Outfit.Cape))
             model.GetComponent<CharacterOutfits>()?.Select(1);
+    }
+
+    Transform lever,bar;
+    Material breakerPaint;
+    void InstallBreaker()
+    {
+        var box=new GameObject("Substation disconnect").transform;
+        box.SetParent(transform,false);
+        box.SetPositionAndRotation(Point(End-9),Quaternion.LookRotation(Along(End-9)));
+        breakerPaint=new Material(GiantAppearance.Shared.metal);
+        RockwellRoadside.Style(breakerPaint);
+        Transform Part(string label,Transform parent,Vector3 position,Vector3 size,Color colour)
+        {
+            var g=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            g.name=label;
+            g.GetComponent<Collider>().enabled=false;
+            g.transform.SetParent(parent,false);
+            g.transform.localPosition=position;
+            g.transform.localScale=size;
+            var r=g.GetComponent<Renderer>();
+            r.sharedMaterial=breakerPaint;
+            var block=new MaterialPropertyBlock();
+            block.SetColor("_BaseColor",colour);
+            r.SetPropertyBlock(block);
+            return g.transform;
+        }
+        Color iron=new(.105f,.145f,.22f), enamel=new(.43f,.58f,.92f), rim=new(.24f,.36f,.59f);
+        Part("Pedestal",box,new Vector3(0,.52f,.87f),new Vector3(.27f,1.15f,.23f),iron);
+        Part("Breaker cabinet",box,new Vector3(0,1.13f,.87f),new Vector3(.68f,1.13f,.28f),rim);
+        Part("Blue enamel",box,new Vector3(0,1.13f,.71f),new Vector3(.62f,1.08f,.045f),enamel);
+        void Mark(string title,float y,Color ink){
+            var label=new GameObject(title).AddComponent<TextMesh>();
+            label.transform.SetParent(box,false);
+            label.transform.localPosition=new Vector3(0,y,.68f);
+            label.anchor=TextAnchor.MiddleCenter;
+            label.alignment=TextAlignment.Center;
+            label.fontSize=96;label.characterSize=.016f;
+            label.fontStyle=FontStyle.Bold;
+            label.color=ink;label.text=title;
+        }
+        Mark("ON",1.568f,new Color(.025f,.15f,.12f));
+        Mark("OFF",.695f,new Color(.47f,.025f,.044f));
+        foreach(int sign in new[]{-1,1}){
+            Part("Rolled lip",box,new Vector3(0,1.13f+sign*.565f,.70f),new Vector3(.74f,.067f,.115f),rim);
+            Part("Hinge",box,new Vector3(sign*.20f,1.13f,.652f),new Vector3(.09f,.12f,.09f),iron);
+            for(int j=0;j<11;j++){
+                var bolt=Part("Rivet",box,new Vector3(sign*.279f,.68f+j*.09f,.681f),Vector3.one*.026f,iron);
+                bolt.localRotation=Quaternion.Euler(0,0,45);
+            }
+            foreach(int end in new[]{-1,1})
+                Part("Contact",box,new Vector3(sign*.20f,1.13f+end*.31f,.646f),new Vector3(.092f,.06f,.085f),rim);
+        }
+        lever=new GameObject("Knife switch").transform;
+        lever.SetParent(box,false);
+        lever.localPosition=new Vector3(0,1.13f,.60f);
+        for(int i=-1;i<=1;i+=2)
+            Part("Steel arm",lever,new Vector3(i*.20f,0,-.165f),new Vector3(.043f,.044f,.33f),iron);
+        bar=Part("Bakelite grip",lever,new Vector3(0,0,-.33f),new Vector3(.54f,.06f,.06f),new Color(.048f,.061f,.09f));
+        lever.localRotation=Quaternion.Euler(71,0,0);
+    }
+
+    void PullBreaker()
+    {
+        if(pressedAt<0 || !lever)return;
+        float age=Time.time-pressedAt;
+        float pull=Mathf.SmoothStep(0,1,(age-.38f)/.72f);
+        lever.localRotation=Quaternion.Euler(71-142*pull,0,0);
+        if(State!=Phase.Encounter || !animator.isHuman)return;
+        var upper=animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+        var elbow=animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+        var hand=animator.GetBoneTransform(HumanBodyBones.RightHand);
+        float reach=Mathf.SmoothStep(0,1,age/.35f)*(1-Mathf.SmoothStep(0,1,(age-1.11f)/.28f));
+        var target=bar.position+bar.right*.13f;
+        GiantVehicleThrow.SolveLimb(upper,elbow,hand,Vector3.Lerp(hand.position,target,reach),bar.right-Vector3.up);
+        hand.rotation=Quaternion.Slerp(hand.rotation,Quaternion.LookRotation(lever.forward,Vector3.up),reach);
+        foreach(Transform finger in hand)
+        {
+            if(finger.name.Contains("Thumb"))continue;
+            for(var joint=finger;joint;joint=joint.childCount>0?joint.GetChild(0):null)
+                joint.localRotation*=Quaternion.Euler(0,0,reach*52);
+        }
     }
 
     void BeginRecovery()
@@ -814,6 +1065,15 @@ public sealed class ForestChapter : MonoBehaviour
         scaler.matchWidthOrHeight = .5f;
         var band = new GameObject("Ink Banner", typeof(RectTransform), typeof(Image));
         messageBand = band;
+        foreach(var key in new[]{ControlTile.Key.Right,ControlTile.Key.Shift,ControlTile.Key.Space,ControlTile.Key.Left})
+        {
+            var tile=ControlTile.Make((RectTransform)hud.transform,key,Vector2.zero,key==ControlTile.Key.Space?38:52);
+            var prompt=(RectTransform)tile.transform;
+            prompt.anchorMin=prompt.anchorMax=new Vector2(.5f,1);
+            prompt.anchoredPosition=new Vector2(0,-62);
+            tile.SetActive(false);
+            cues.Add(tile);
+        }
         band.transform.SetParent(hud.transform, false);
         var rect = band.GetComponent<RectTransform>();
         rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,0);
@@ -849,6 +1109,9 @@ public sealed class ForestChapter : MonoBehaviour
     private void OnDestroy()
     {
         Active=false;
+        if(treadMesh)Destroy(treadMesh);
+        if(forestInk)Destroy(forestInk);
+        if(breakerPaint)Destroy(breakerPaint);
         if(vapor)Destroy(vapor);
         if(pursuitGraph.IsValid()) pursuitGraph.Destroy();
         if(Paused) Time.timeScale=previousTimeScale;

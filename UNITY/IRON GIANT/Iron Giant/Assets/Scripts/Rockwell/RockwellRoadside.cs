@@ -16,7 +16,7 @@ public sealed class RockwellRoadside : MonoBehaviour
     private readonly Queue<Car> reserves = new();
     [SerializeField] private VehicleCatalog vehicleCatalog;
     [SerializeField] private Shader sceneryToon;
-    [SerializeField] private Texture2D trafficPrint, lighthousePrint;
+    [SerializeField] private Texture2D trafficPrint, lighthousePrint, chimneySmoke;
     [SerializeField] private Transform centralStation;
     [SerializeField] private Renderer stationPanels;
     private Light[] stationLights;
@@ -57,6 +57,8 @@ public sealed class RockwellRoadside : MonoBehaviour
         public float Travel, Speed, WheelRadius, WheelAngle;
     }
 
+    public void SetBuildingProfile(FracturableTarget profile) => buildingProfile = profile;
+
     private void Start()
     {
         if (!terrain) return;
@@ -86,7 +88,7 @@ public sealed class RockwellRoadside : MonoBehaviour
         if (dayNight) dayNight.BindLandmarks(centralStation,coast.LighthouseLandmark);
         var rail = new GameObject("Rockwell scenic railway").AddComponent<RockwellRailLoop>();
         rail.transform.SetParent(transform,false);
-        rail.Build(origin,coast,surface);
+        rail.Build(origin,coast,surface,chimneySmoke,trafficPrint);
         if (lighthouseWaypoint || railBreakWaypoint || scrapyardWaypoint)
         {
             var presentation=GetComponent<ChapterPresentation>();
@@ -98,6 +100,8 @@ public sealed class RockwellRoadside : MonoBehaviour
         }
         if (!GameObject.Find("Rockwell road network")) BuildRoads();
         BuildSubstation();
+        coast.IndustrialLandmarks(scrapyardEntrance?scrapyardEntrance.transform:null,centralStation);
+        RockwellLayout.Apply(transform);
         ForestChapter.Attach(arc,terminalA,terrain);
         if(ForestChapter.Active || SeaPrologue.Active) return;
         if(StoryArchive.Replay==null)
@@ -106,6 +110,7 @@ public sealed class RockwellRoadside : MonoBehaviour
         var population = Resources.Load<StreetPopulation>("Rockwell Street Population");
         if (population && TryGetComponent<RockwellPlayerRig>(out var player))
             Instantiate(population, transform).Build(origin, coast, player, FindFirstObjectByType<RockwellReassembly>());
+        RockwellLayout.Residents(transform);
         nextArc = Time.time;
         nextHorn = Time.time + 3f;
     }
@@ -120,6 +125,69 @@ public sealed class RockwellRoadside : MonoBehaviour
         material.SetFloat("_ScenePointLighting", 1f);
         material.SetColor("_EdgeColor", new Color(.022f, .018f, .028f));
         material.SetColor("_GlossTint", new Color(.09f, .084f, .079f));
+    }
+
+    internal Transform DisplayCar(Transform parent,bool bitten)
+    {
+        if(vehiclePrefabs==null)return null;
+        var model=System.Array.Find(vehiclePrefabs,p=>p && p.name=="Heritage_Wagon");
+        if(!model)model=System.Array.Find(vehiclePrefabs,p=>p);
+        if(!model)return null;
+        var copy=Instantiate(model,parent,false);
+        copy.name=bitten?"Half-eaten car":"Dean's spare car";
+        copy.transform.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
+        foreach(var c in copy.GetComponentsInChildren<Collider>(true))c.enabled=false;
+        foreach(var b in copy.GetComponentsInChildren<Rigidbody>(true)){b.isKinematic=true;b.detectCollisions=false;}
+        foreach(var lamp in copy.GetComponentsInChildren<Light>(true))lamp.enabled=false;
+        var visual=copy.GetComponent<VehicleVisuals>();
+        if(visual)DressTraffic(visual,bitten?1:0);
+        BuildingToon.Dress(copy.transform);
+        if(bitten)ThrowableVehicle.Crumple(copy.transform,Vector3.zero,new Vector3(2,1.6f,4.8f),.61f,copy.transform.localScale);
+        return copy.transform;
+    }
+
+    private void DressTraffic(VehicleVisuals car,int index)
+    {
+        Color[] enamel = {new(.29f,.49f,.45f),new(.74f,.25f,.17f),new(.9f,.69f,.35f),
+            new(.38f,.54f,.67f),new(.54f,.26f,.19f),new(.21f,.32f,.4f)};
+        car.SetPaint(enamel[index%enamel.Length]);
+        var lamp=car.GetSocket("Headlight_L");
+        var tail=car.GetSocket("Taillight_L");
+        if(!lamp || !tail)return;
+        Vector3 front=car.transform.InverseTransformPoint(lamp.position);
+        Vector3 rear=car.transform.InverseTransformPoint(tail.position);
+        Color chrome=new(.84f,.82f,.7f);
+        void Trim(string label, Vector3 position, Vector3 size, Color tint)
+        {
+            var part=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            part.name=label;
+            part.GetComponent<Collider>().enabled=false;
+            part.transform.SetParent(car.transform,false);
+            part.transform.localPosition=position;
+            part.transform.localScale=size;
+            var renderer=part.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial=surface;
+            renderer.shadowCastingMode=ShadowCastingMode.Off;
+            var properties=new MaterialPropertyBlock();
+            properties.SetColor("_BaseColor",tint);
+            renderer.SetPropertyBlock(properties);
+        }
+        float width=Mathf.Abs(rear.x)*2.46f;
+        Trim("Chrome bumper",new Vector3(0,front.y-.32f,front.z+.085f),new Vector3(width,.145f,.2f),chrome);
+        Trim("Rear bumper",new Vector3(0,rear.y-.3f,rear.z-.04f),new Vector3(width,.14f,.15f),chrome);
+        for(int j=-1;j<=1;j++)
+            Trim("Grille rib",new Vector3(0,front.y-.075f+j*.087f,front.z+.11f),
+                new Vector3(Mathf.Abs(front.x)*1.47f,.037f,.085f),chrome);
+        for(int side=-1;side<=1;side+=2)
+        {
+            Trim("Chrome tail spear",new Vector3(side*width*.43f,rear.y+.18f,rear.z+.43f),
+                new Vector3(.075f,.15f,.93f),chrome);
+            Trim("Cherry tail lens",new Vector3(side*width*.43f,rear.y+.16f,rear.z-.056f),
+                new Vector3(.13f,.19f,.085f),new Color(.82f,.052f,.025f));
+            Trim("Overrider",new Vector3(side*.43f,front.y-.26f,front.z+.19f),new Vector3(.088f,.32f,.08f),chrome);
+            Trim("Ivory beltline",new Vector3(side*width*.49f,front.y+.16f,(front.z+rear.z)*.5f),
+                new Vector3(.08f,.078f,(front.z-rear.z)*.84f),new Color(.98f,.85f,.61f));
+        }
     }
 
     private void StyleExistingRoadside(Shader lit)
@@ -187,7 +255,6 @@ public sealed class RockwellRoadside : MonoBehaviour
 
     public void BeginForestHere()
     {
-        if(dayNight)dayNight.BeginPreview(false);
         ForestChapter.Create(arc,terminalA,terrain);
     }
 
@@ -206,7 +273,63 @@ public sealed class RockwellRoadside : MonoBehaviour
         arc.positionCount = 8;
         arc.shadowCastingMode = ShadowCastingMode.Off;
         arc.enabled = false;
-        centralStation.gameObject.AddComponent<StationCurrent>().Bind(arcMaterial);
+        var current=centralStation.gameObject.AddComponent<StationCurrent>();
+        current.Bind(arcMaterial);
+        current.Backlights=coast.RearSwitchyard(centralStation,arcMaterial);
+    }
+
+    // Two fleet slots share a circuit. Both endpoints are inside the tunnel.
+    readonly List<Vector3> passPath = new();
+    readonly List<float> passDistances = new();
+    float PassLength => passDistances[passDistances.Count-1];
+
+    void BuildPassPath()
+    {
+        if(!GameObject.Find("Snow Valley tunnel"))return;
+        Vector2[] turns={new(-142.55f,170),new(-142.55f,82.45f),
+            new(-95.55f,82.45f),new(-95.55f,56.55f),new(-160.45f,56.55f),
+            new(-160.45f,82.45f),new(-139.45f,82.45f),new(-139.45f,170)};
+        void Add(Vector2 p)
+        {
+            float y=p.y>=151?10:coast.FloorHeight(p.x,p.y);
+            var point=new Vector3(p.x,y+.085f,p.y);
+            int i=passPath.Count;
+            passDistances.Add(i==0?0:passDistances[i-1]+Vector3.Distance(passPath[i-1],point));
+            passPath.Add(point);
+        }
+        Vector2 last=turns[0];
+        Add(last);
+        for(int i=1;i<turns.Length;i++)
+        {
+            var corner=turns[i];
+            bool end=i==turns.Length-1;
+            var a=Vector2.MoveTowards(corner,last,end?0:4.5f);
+            int steps=Mathf.CeilToInt(Vector2.Distance(last,a));
+            for(int j=1;j<=steps;j++)Add(Vector2.Lerp(last,a,(float)j/steps));
+            if(end)break;
+            var b=Vector2.MoveTowards(corner,turns[i+1],4.5f);
+            for(int j=1;j<=14;j++){
+                float f=j/14f;
+                Add(Vector2.Lerp(Vector2.Lerp(a,corner,f),Vector2.Lerp(corner,b,f),f));
+            }
+            last=b;
+        }
+    }
+
+    Vector3 PassPoint(float distance)
+    {
+        int i=passDistances.BinarySearch(distance);
+        if(i<0)i=~i;
+        i=Mathf.Clamp(i,1,passPath.Count-1);
+        return passPath[i-1]+(passPath[i]-passPath[i-1])*Mathf.InverseLerp(passDistances[i-1],passDistances[i],distance);
+    }
+
+    void EnterPass(Car car,float travel)
+    {
+        car.Lane=LaneCount;
+        car.Travel=travel;
+        car.Speed=car.CruiseSpeed=7f;
+        Pose(car,true);
     }
 
     private void BuildFleet()
@@ -215,6 +338,7 @@ public sealed class RockwellRoadside : MonoBehaviour
         rig = GetComponent<RockwellPlayerRig>();
         if (rig && rig.Hogarth) boy = rig.Hogarth.GetComponent<CharacterController>();
         int activeCount = Mathf.Clamp(vehicleCount, 1, LaneCount - 2);
+        BuildPassPath();
         var active = new List<Car>();
         for (int i = 0; i < vehiclePrefabs.Length; i++)
         {
@@ -235,6 +359,8 @@ public sealed class RockwellRoadside : MonoBehaviour
                 ? System.Array.Find(vehicleCatalog.vehicles, candidate => candidate && candidate.prefab == prefab)
                 : null;
             var visuals = vehicle.GetComponent<VehicleVisuals>();
+            if (visuals) DressTraffic(visuals,i);
+            BuildingToon.Dress(vehicle.transform);
             if (!vehicle.TryGetComponent<Rigidbody>(out var rigid)) rigid = vehicle.AddComponent<Rigidbody>();
             rigid.isKinematic = true;
             rigid.detectCollisions = true;
@@ -268,7 +394,8 @@ public sealed class RockwellRoadside : MonoBehaviour
             if (active.Count < activeCount)
             {
                 active.Add(car);
-                PickLane(car, Random.Range(4f, roadLength - 6f));
+                if(passPath.Count>0 && active.Count<=2) EnterPass(car,active.Count==1?0:PassLength*.5f);
+                else PickLane(car, Random.Range(4f, roadLength - 6f));
             }
             else
             {
@@ -284,12 +411,14 @@ public sealed class RockwellRoadside : MonoBehaviour
         var outgoing = fleet[index];
         int lane = outgoing.Lane;
         outgoing.Body.gameObject.SetActive(false);
+        outgoing.Interaction.ResetBites();
         outgoing.Lane = -1;
         reserves.Enqueue(outgoing);
         var next = fleet[index] = reserves.Dequeue();
         next.Lane = lane;
         next.Body.gameObject.SetActive(true);
-        PickLane(next, 0f);
+        if(lane==LaneCount) EnterPass(next,0);
+        else PickLane(next, 0f);
     }
 
     private static Light Headlight(VehicleVisuals visuals, string socketName)
@@ -310,8 +439,18 @@ public sealed class RockwellRoadside : MonoBehaviour
     private void PickLane(Car car, float travel)
     {
         int previous = car.Lane;
+        // One round trip per outer road. Keep the vehicle alive at the open north end.
+        if (passPath.Count > 0)
+        {
+            car.Lane = previous >= 0 ? previous : occupied[0] ? 4 : 0;
+            occupied[car.Lane] = true;
+            car.Travel = travel;
+            car.Speed = car.CruiseSpeed = Random.Range(5.5f, 10.5f);
+            Pose(car, true);
+            return;
+        }
         int lane = Random.Range(0, LaneCount);
-        while (occupied[lane] || (previous >= 0 && lane / 2 == previous / 2))
+        while (occupied[lane] || (passPath.Count>0 && lane/2==1) || (previous >= 0 && lane / 2 == previous / 2))
             lane = (lane + 1) % LaneCount;
         if (previous >= 0) occupied[previous] = false;
         occupied[lane] = true;
@@ -321,15 +460,46 @@ public sealed class RockwellRoadside : MonoBehaviour
         Pose(car, true);
     }
 
+    const float TurnRadius = 1.55f;
+    const float TunnelRun = 19f;
+    float Straight => roadLength + TunnelRun - 4f;
+    float RoundTrip => 2 * Straight + Mathf.PI * TurnRadius;
+
+    Vector3 TownPoint(Car car, float travel)
+    {
+        float arc = Mathf.Clamp(travel - Straight, 0, Mathf.PI * TurnRadius);
+        float angle = arc / TurnRadius;
+        float x = RoadX(car.Lane / 2) + TurnRadius * Mathf.Cos(angle);
+        float z = -roadLength * .5f - TunnelRun + Mathf.Min(travel, Straight)
+            + TurnRadius * Mathf.Sin(angle) - Mathf.Max(0, travel - Straight - arc);
+        return new Vector3(x, (z < -58 ? 0 : coast.FloorHeight(x,z)) + .075f, z);
+    }
+
     private static float RoadX(int road) => (road - 1) * RoadSpacing;
 
     private void Pose(Car car, bool teleport = false)
     {
+        if(car.Lane==LaneCount)
+        {
+            var pos=origin+PassPoint(car.Travel);
+            var rot=Quaternion.LookRotation(PassPoint(car.Travel+1)-PassPoint(car.Travel-1));
+            if(teleport){car.PhysicsBody.position=pos;car.PhysicsBody.rotation=rot;}
+            else car.PhysicsBody.Move(pos,rot);
+            return;
+        }
         int direction = car.Lane % 2 == 0 ? 1 : -1;
         float x = RoadX(car.Lane / 2) + direction * 1.55f;
         float z = direction * (car.Travel - roadLength * .5f);
-        float height = coast.FloorHeight(x,z);
-        float ahead = coast.FloorHeight(x,z+direction);
+        if (passPath.Count > 0)
+        {
+            var point = TownPoint(car, car.Travel);
+            var heading = Quaternion.LookRotation(TownPoint(car, car.Travel + .1f) - point);
+            if (teleport) { car.PhysicsBody.position = origin + point; car.PhysicsBody.rotation = heading; }
+            else car.PhysicsBody.Move(origin + point, heading);
+            return;
+        }
+        float height = z< -58 && passPath.Count>0?0:coast.FloorHeight(x,z);
+        float ahead = z+direction< -58 && passPath.Count>0?0:coast.FloorHeight(x,z+direction);
         Vector3 position = origin + new Vector3(x, height + .075f, z);
         Quaternion rotation = Quaternion.LookRotation(new Vector3(0,ahead-height,direction));
         if (teleport)
@@ -341,13 +511,18 @@ public sealed class RockwellRoadside : MonoBehaviour
     }
 
     // Lanes run along world Z. Measure from the bumper to the upright controller capsule.
-    private static float Gap(Car car, CharacterController actor)
+    private float Gap(Car car, CharacterController actor)
     {
         if (!actor || !actor.enabled || !actor.gameObject.activeInHierarchy) return float.PositiveInfinity;
         Bounds hull = car.Hull.bounds;
         Bounds target = actor.bounds;
         if (target.min.y > hull.max.y || target.max.y < hull.min.y) return float.PositiveInfinity;
         Vector3 offset = target.center - hull.center;
+        if(passPath.Count > 0){
+            var local=Quaternion.Inverse(car.PhysicsBody.rotation)*offset;
+            if(local.z<0 || Mathf.Abs(local.x)>car.Hull.size.x*.5f+target.extents.x)return float.PositiveInfinity;
+            return local.z-car.Hull.size.z*.5f-target.extents.x;
+        }
         float ahead = car.Lane % 2 == 0 ? offset.z : -offset.z;
         float side = Mathf.Max(0f, Mathf.Abs(offset.x) - hull.extents.x);
         float radius = target.extents.x;
@@ -363,6 +538,7 @@ public sealed class RockwellRoadside : MonoBehaviour
         for (int i = 0; i < fleet.Length; i++)
         {
             var car = fleet[i];
+            if(car.Interaction.Consumed){Recycle(i);continue;}
             if(car.Interaction.Held)continue;
             var body = car.PhysicsBody;
             bool broken = car.Damage && car.Damage.IsBroken;
@@ -402,7 +578,14 @@ public sealed class RockwellRoadside : MonoBehaviour
                 continue;
             }
             car.Speed = speed;
-            float distance = Mathf.Min(speed * dt, roadLength - car.Travel);
+            float limit=car.Lane==LaneCount?PassLength:passPath.Count>0?RoundTrip:roadLength;
+            if(car.Lane==LaneCount)
+                foreach(var other in fleet)
+                    if(other!=car && other.Lane==LaneCount && other.Travel>car.Travel && other.Travel-car.Travel<8f) speed=0;
+            if (passPath.Count > 0 && car.Lane != LaneCount &&
+                Mathf.Abs(car.Travel - Straight - Mathf.PI * TurnRadius * .5f) < 6f)
+                speed = Mathf.Min(speed, 3f);
+            float distance = Mathf.Min(speed * dt, limit - car.Travel);
             if (distance <= 0f) continue;
             car.Travel += distance;
             if (car.Visuals && car.Visuals.wheels != null)
@@ -411,7 +594,7 @@ public sealed class RockwellRoadside : MonoBehaviour
                 for (int wheel = 0; wheel < car.Visuals.wheels.Length; wheel++)
                     car.Visuals.SetWheel(wheel, 0f, car.WheelAngle);
             }
-            if (car.Travel >= roadLength) Recycle(i);
+            if (car.Travel >= limit) Recycle(i);
             else Pose(car);
         }
     }

@@ -11,7 +11,10 @@ public sealed class EncounterEyes : MonoBehaviour
     Transform[] lenses;
     Material glow;
     float brightness, aperture = 1;
-    public void Bind(Transform rig)
+    float expressionUntil, tilt;
+    bool authoredEyes;
+    public bool SiegeClosed;
+    public void Bind(Transform rig, bool storyModel = false)
     {
         brightness=1;
         var bones = rig.GetComponentsInChildren<Transform>(true);
@@ -22,15 +25,38 @@ public sealed class EncounterEyes : MonoBehaviour
             eyes=bones.Where(b=>b.name=="LeftEyeBeamOrigin" || b.name=="RightEyeBeamOrigin").ToArray();
         lamps = new Light[eyes.Length];
         lenses = new Transform[eyes.Length];
-        glow = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        // The player and workshop rigs already contain luminous discs. The story
+        // FBXs lack them, so only those rigs need generated lenses.
+        var existing = rig.GetComponentsInChildren<MeshRenderer>(true)
+            .Where(r => r.transform.parent && (r.transform.parent.name=="LeftEyeFX" ||
+                                               r.transform.parent.name=="RightEyeFX"))
+            .OrderBy(r=>r.transform.parent.name).ToArray();
+        authoredEyes = existing.Length == 2 && eyes.Length == 2;
+        if (!authoredEyes && !storyModel) return;
+        if (!authoredEyes) glow = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
         for (int i=0;i<eyes.Length;i++)
         {
-            var lens = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Destroy(lens.GetComponent<Collider>());
-            lens.layer=eyes[i].gameObject.layer;
-            lens.name = "Amber reflection";
-            lens.GetComponent<Renderer>().sharedMaterial = glow;
+            GameObject lens;
+            if (authoredEyes)
+            {
+                lens = existing[i].gameObject;
+                existing[i].enabled = true;
+            }
+            else
+            {
+                lens = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                Destroy(lens.GetComponent<Collider>());
+                lens.layer=eyes[i].gameObject.layer;
+                lens.name = "Amber reflection";
+                lens.GetComponent<Renderer>().sharedMaterial = glow;
+            }
             lenses[i] = lens.transform;
+            if (authoredEyes)
+            {
+                if (eyes[i].name.EndsWith("BeamOrigin"))
+                    lens.transform.SetParent(transform,false);
+                continue;
+            }
             var lamp=new GameObject("Eye illumination");
             lamp.transform.SetParent(lens.transform,false);
             lamps[i] = lamp.AddComponent<Light>();
@@ -41,6 +67,11 @@ public sealed class EncounterEyes : MonoBehaviour
             lens.SetActive(false);
         }
         anchors = eyes;
+        if (authoredEyes && !eyes[0].name.EndsWith("BeamOrigin"))
+        {
+            rest = lenses.Select(t=>t.localRotation).ToArray();
+            scales = lenses.Select(t=>t.localScale).ToArray();
+        }
         if(eyes.Length==2&&eyes[0].name.EndsWith("BeamOrigin"))
         {
             BindSockets(rig);
@@ -48,6 +79,8 @@ public sealed class EncounterEyes : MonoBehaviour
         }
     }
     Transform[] anchors;
+    Quaternion[] rest;
+    Vector3[] scales;
     Transform socketNeck;
     Vector3[] headSpace,neckSpace;
 
@@ -83,6 +116,7 @@ public sealed class EncounterEyes : MonoBehaviour
     }
     public void Express(Mood mood, float power)
     {
+        expressionUntil = Time.time + .25f;
         float open = mood switch { Mood.Blink=>0, Mood.Angry=>.26f, Mood.Concerned=>.48f,
             Mood.Surprised=>1.2f, Mood.Curious=>.8f, _=>1 };
         aperture = Mathf.MoveTowards(aperture,open,Time.deltaTime*10);
@@ -91,22 +125,66 @@ public sealed class EncounterEyes : MonoBehaviour
     public bool Submerged;
     public float HeadTurn;
     Transform target;
-    public void Illuminate(Transform deck)
+    Quaternion gazeRest;
+    bool looking;
+    float gaze;
+    public Vector3 Center => lenses!=null && lenses.Length==2 ? (lenses[0].position+lenses[1].position)*.5f : transform.position-Vector3.up;
+    Vector3 focusOffset;
+    Material shafts;
+    LineRenderer[] rays;
+    public void Illuminate(Transform deck)=>Illuminate(deck,new Vector3(0,1,.45f));
+    public void Illuminate(Transform deck,Vector3 offset)
     {
         target=deck;
+        focusOffset=offset;
+        if(rays!=null)return;
+        shafts=new Material(Resources.Load<Shader>("RockwellBeacon"));
+        rays=new LineRenderer[lamps.Length];
+        for(int i=0;i<lamps.Length;i++){
+            if(!lamps[i]){
+                var socket=new GameObject("Storm spotlight").transform;
+                socket.SetParent(lenses[i],false);
+                lamps[i]=socket.gameObject.AddComponent<Light>();
+                lamps[i].color=new Color(1,.79f,.43f);
+            }
+            var line=rays[i]=lamps[i].gameObject.AddComponent<LineRenderer>();
+            line.useWorldSpace=true;line.sharedMaterial=shafts;line.positionCount=2;
+            line.startWidth=.32f;line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
         foreach(var lamp in lamps)
         {
+            if (!lamp) continue;
             lamp.type=LightType.Spot;
-            lamp.range=45;
+            lamp.range=66;
             lamp.spotAngle=24;
             lamp.innerSpotAngle=16;
         }
     }
     void LateUpdate()
     {
+        if(target && Head && !Submerged){
+            if(!looking){gazeRest=Quaternion.Inverse(transform.rotation)*Head.rotation;looking=true;}
+            gaze=Mathf.MoveTowards(gaze,1,Time.deltaTime*1.6f);
+            var toward=target.TransformPoint(focusOffset)-Head.position;
+            var tilt=Quaternion.FromToRotation(transform.forward,toward.normalized);
+            Head.rotation=Quaternion.RotateTowards(Quaternion.identity,tilt,52*gaze)*transform.rotation*gazeRest;
+        }else{looking=false;gaze=0;}
         if(Head && HeadTurn!=0)Head.rotation=Quaternion.AngleAxis(HeadTurn,Vector3.up)*Head.rotation;
-        if (!glow || anchors.Length!=2) return;
-        glow.color=new Color(1f,.71f,.28f,1f)*brightness*2.35f;
+        if (anchors == null || anchors.Length != 2) return;
+        // A blink, a curious look, then a short squint. Story cues take priority.
+        if (Time.time > expressionUntil)
+        {
+            float t = Time.time % 12f;
+            float Pulse(float center, float width) =>
+                1f-Mathf.SmoothStep(0,1,Mathf.Abs(t-center)/width);
+            float blink = Mathf.Max(Pulse(2,.14f),Pulse(8.3f,.16f));
+            float curious = Pulse(4.6f,1.8f);
+            float focus = Pulse(10.3f,1.3f);
+            aperture = (1+.13f*curious-.38f*focus)*(1-.96f*blink);
+            tilt = 12f*curious-15f*focus;
+        }
+        else tilt = 0;
+        if (glow) glow.color=new Color(1f,.71f,.28f,1f)*brightness*2.35f;
         if(!socketNeck && anchors[0].name.EndsWith("BeamOrigin") && headSpace==null)
         {
             headSpace=System.Array.Empty<Vector3>();
@@ -122,20 +200,42 @@ public sealed class EncounterEyes : MonoBehaviour
         for(int i=0;i<2;i++)
         {
             var lens=lenses[i];
-            lens.gameObject.SetActive(!Submerged && brightness>.01f);
+            lens.gameObject.SetActive(!SiegeClosed && !Submerged && brightness>.01f);
             if(Submerged)continue;
-            // Keep each luminous disc fixed to its socket as the deck moves.
-            lens.SetPositionAndRotation(anchors[i].position+front*size*(socketNeck?.08f:.32f),Quaternion.LookRotation(front,transform.up));
-            lens.localScale=new Vector3(1,aperture,.5f)*(size/transform.lossyScale.x);
-            float strength=intensity;
-            if(target)
+            if (rest is {Length:2} && scales is {Length:2})
             {
-                Vector3 aim=target.TransformPoint(0,1,.45f)-lens.position;
-                lamps[i].transform.rotation=Quaternion.LookRotation(aim);
-                strength=Mathf.Min(130,3+aim.sqrMagnitude*.18f);
+                var scale=scales[i];
+                scale.y*=aperture;
+                lens.localScale=scale;
+                lens.localRotation=rest[i]*Quaternion.AngleAxis(i==0?tilt:-tilt,Vector3.forward);
+                if(target)Project(i,lens);
+                continue;
             }
+            // Keep each luminous disc fixed to its socket as the deck moves.
+            var up = Vector3.Cross(front,span.normalized);
+            if (Vector3.Dot(up,transform.up)<0) up = -up;
+            if (up.sqrMagnitude < .01f) up = transform.up;
+            float side = Vector3.Dot(anchors[i].position-anchors[1-i].position,Vector3.Cross(up,front));
+            lens.SetPositionAndRotation(anchors[i].position+front*size*(socketNeck?.08f:.32f),
+                Quaternion.LookRotation(front,up)*Quaternion.AngleAxis(Mathf.Sign(side)*tilt,Vector3.forward));
+            lens.localScale=new Vector3(1,aperture,.5f)*(size/transform.lossyScale.x);
+            if (!lamps[i]) continue;
+            float strength=intensity;
+            if(target){Project(i,lens);continue;}
             lamps[i].intensity=brightness*aperture*strength;
         }
     }
-    void OnDestroy(){ if(glow) Destroy(glow); }
+    void Project(int i,Transform lens)
+    {
+        var aim=target.TransformPoint(focusOffset)-lens.position;
+        if(aim.sqrMagnitude<.001f)return;
+        lamps[i].transform.rotation=Quaternion.LookRotation(aim);
+        lamps[i].intensity=brightness*aperture*Mathf.Clamp(aim.sqrMagnitude*.2f,4,340);
+        var ray=rays[i];
+        ray.SetPosition(0,lens.position);
+        ray.SetPosition(1,lens.position+aim*1.15f);
+        ray.endWidth=Mathf.Clamp(aim.magnitude*.19f,.8f,9);
+        ray.startColor=ray.endColor=new Color(1,.78f,.42f,.42f*brightness*aperture);
+    }
+    void OnDestroy(){ if(shafts)Destroy(shafts); if(glow) Destroy(glow); }
 }

@@ -19,6 +19,7 @@ public class DeanShopUI : MonoBehaviour
 
     [SerializeField,Min(0)] private int capePrice, explorerPrice, repairPrice;
     private static float condition=1;
+    public bool CanRepair => selected == Offer.Repair && buyButton.interactable;
     public static float ConsumeCondition()
     {
         float value=condition;
@@ -27,10 +28,19 @@ public class DeanShopUI : MonoBehaviour
     }
     private Offer selected;
     private static string giantReturnScene;
+    static Offer? pendingReveal;
+    internal static UpgradeManager.GiantVariant ArrivalParts {get; private set;}
+    internal static Offer? TakeReveal(){
+        var value=pendingReveal;
+        pendingReveal=null;
+        return value;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetVisit()
     {
+        pendingReveal=null;
+        ArrivalParts=UpgradeManager.GiantVariant.Normal;
         condition=1;
         giantReturnScene = null;
     }
@@ -44,6 +54,9 @@ public class DeanShopUI : MonoBehaviour
 
     internal static void RecordEntrance()
     {
+        var player=FindFirstObjectByType<RockwellPlayerRig>();
+        ArrivalParts=player && player.Giant && player.Giant.TryGetComponent<IronGiantCannon>(out var cannon)
+            ? cannon.Deployed : UpgradeManager.GiantVariant.Normal;
         var recovery=FindFirstObjectByType<RockwellReassembly>();
         condition=recovery && !recovery.BlocksWorldReset ? recovery.HealthFraction:1;
     }
@@ -52,12 +65,62 @@ public class DeanShopUI : MonoBehaviour
 
     private void Awake()
     {
+        selectedUpgradeText.textWrappingMode=TextWrappingModes.NoWrap;
+        selectedUpgradeText.enableAutoSizing=true;
+        selectedUpgradeText.fontSizeMax=Mathf.Max(22,selectedUpgradeText.fontSize);
+        selectedUpgradeText.fontSizeMin=9;
+        statusText.enableAutoSizing=true;
+        statusText.fontSizeMax=Mathf.Max(16,statusText.fontSize);
+        statusText.fontSizeMin=8;
+        statusText.textWrappingMode=TextWrappingModes.Normal;
         if(!freeUpgrades)return;
         leftArmPrice=plasmaPrice=legPrice=eyeLaserPrice=flightPrice=0;
         capePrice=explorerPrice=repairPrice=0;
     }
 
-    private void Start() => Select(Offer.Base);
+    RenderTexture deanView;
+    GameObject portraitStage;
+    void OnDestroy(){
+        if(portraitStage)Destroy(portraitStage);
+        if(deanView){deanView.Release();Destroy(deanView);}
+    }
+
+    void ShowDean(){
+        var slot=GameObject.Find("DeanPortrait");
+        var prefab=Resources.Load<GameObject>("MeshyCast/Dean");
+        if(!slot || !prefab)return;
+        var panel=slot.GetComponent<RectTransform>();
+        if(!panel)return;
+        portraitStage=new GameObject("Dean - Junkyard");
+        portraitStage.transform.position=new Vector3(0,200,0);
+        var dean=Instantiate(prefab,portraitStage.transform,false);
+        if(dean.TryGetComponent<Rigidbody>(out var displayBody))displayBody.detectCollisions=false;
+        if(dean.TryGetComponent<CapsuleCollider>(out var displayShape))displayShape.enabled=false;
+        dean.transform.localRotation=Quaternion.Euler(0,160,0);
+        var cameraObject=new GameObject("Dean portrait camera");
+        cameraObject.transform.SetParent(portraitStage.transform,false);
+        cameraObject.transform.localPosition=new Vector3(0,1.31f,-3);
+        var lens=cameraObject.AddComponent<Camera>();
+        lens.orthographic=true;
+        lens.orthographicSize=.68f;
+        lens.clearFlags=CameraClearFlags.SolidColor;
+        lens.backgroundColor=Color.clear;
+        lens.farClipPlane=5;
+        deanView=new RenderTexture(512,512,24,RenderTextureFormat.ARGB32);
+        lens.targetTexture=deanView;
+        var face=new GameObject("Animated Dean",typeof(RectTransform),typeof(RawImage));
+        face.transform.SetParent(panel,false);
+        var view=face.GetComponent<RawImage>();
+        view.texture=deanView;
+        view.raycastTarget=false;
+        var fit=face.AddComponent<AspectRatioFitter>();
+        fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;
+        fit.aspectRatio=1;
+        var old=slot.GetComponent<Graphic>();
+        if(old)old.enabled=false;
+    }
+
+    private void Start(){ShowDean();Select(Offer.Base);}
     public void SelectLeftArmUpgrade() => Select(Offer.LeftArm);
     public void ConfirmPreview() => BuySelectedUpgrade();
 
@@ -104,7 +167,7 @@ public class DeanShopUI : MonoBehaviour
             Offer.BothArms => "AMBOS BRAZOS",
             Offer.PlasmaLegs => "PLASMA Y PIERNAS",
             Offer.MissileLegs => "MISILES Y PIERNAS",
-            Offer.FullArmor => "AMBOS BRAZOS Y PIERNAS",
+            Offer.FullArmor => "MODO COMBATE TOTAL",
             Offer.Flight => "VUELO",
             _ => "GIGANTE BASE"
         };
@@ -114,14 +177,14 @@ public class DeanShopUI : MonoBehaviour
         string balance = CurrencyManager.Instance ? $"TORNILLOS: {CurrencyManager.Instance.Scrap}" : string.Empty;
         string hint = offer switch
         {
-            Offer.EyeLaser => "V   /   DERECHO SIN BRAZOS",
+            Offer.EyeLaser => "LASER   /   RMB + LMB",
             Offer.LeftArm => "Q DESPLEGAR   DER + IZQ PLASMA",
             Offer.RightArm => "DER + IZQ MISIL",
             Offer.Legs => "F VUELO  /  MAYOR VELOCIDAD",
             Offer.BothArms => "RMB + LMB ALTERNATE",
             Offer.PlasmaLegs => "DER + IZQ PLASMA   F VUELO",
             Offer.MissileLegs => "DER + IZQ MISIL   F VUELO",
-            Offer.FullArmor => "RMB + LMB ALTERNATE   F VUELO",
+            Offer.FullArmor => "Q TRANSFORMAR   Y CA\u00d1\u00d3N   F VUELO",
             Offer.Flight => "F ACTIVAR VUELO",
             _ => string.Empty
         };
@@ -157,7 +220,7 @@ public class DeanShopUI : MonoBehaviour
             if(upgrades.Owns(Item))upgrades.SetOutfit(Item,!upgrades.Wearing(Item));
             else if(upgrades.Order(Item,OutfitPrice,wallet))upgrades.SetOutfit(Item,true);
             else {statusText.text="NOT ENOUGH SCREWS";return;}
-            ReturnToGameplay();
+            if(LeaveWorkshop() && upgrades.Wearing(Item))pendingReveal=selected;
             return;
         }
         if(selected==Offer.Repair){
@@ -180,12 +243,14 @@ public class DeanShopUI : MonoBehaviour
         if (selected == Offer.EyeLaser) upgrades.UnlockEyeLaser();
         else if (selected == Offer.Flight) upgrades.UnlockFlight();
         else upgrades.UnlockAndEquip(PartsFor(selected));
+        if(selected!=Offer.Base)pendingReveal=selected;
 
     }
 
     private bool LeaveWorkshop()
     {
         if (!SceneTransition.TryLoad(Destination)) return false;
+        pendingReveal=null;
         giantReturnScene = Destination;
         buyButton.interactable = false;
         return true;

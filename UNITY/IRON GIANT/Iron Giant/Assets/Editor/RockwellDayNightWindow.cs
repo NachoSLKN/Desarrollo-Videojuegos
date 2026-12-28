@@ -83,6 +83,17 @@ public sealed class RockwellDayNightWindow : EditorWindow
         settings.Bind(serialized);
     }
 
+    double lastTick;
+    void Update()
+    {
+        if (!preview || !night || Application.isPlaying) return;
+        double now=EditorApplication.timeSinceStartup;
+        if(now-lastTick<.033)return;
+        preview.UpdateMeteor(Mathf.Min(.1f,(float)(now-lastTick)));
+        lastTick=now;
+        SceneView.RepaintAll();
+    }
+
     private void ShowPalette(bool value)
     {
         if (!target || target.gameObject.scene != SceneManager.GetActiveScene()) return;

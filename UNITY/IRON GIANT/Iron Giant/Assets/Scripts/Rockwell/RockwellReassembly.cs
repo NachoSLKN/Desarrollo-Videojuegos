@@ -140,12 +140,24 @@ public sealed class RockwellReassembly : MonoBehaviour
         TakeDamage(maxHealth);
     }
 
+    public void TrainImpact()
+    {
+        if(BlocksWorldReset || !player || player.IsCinematic)return;
+        invulnerableUntil=0;
+        TakeDamage(maxHealth);
+    }
+
     public void TakeDamage(float amount)
     {
         if (!player.Giant || player.IsCinematic || BlocksWorldReset || Time.time < invulnerableUntil || amount <= 0f) return;
         Health = Mathf.Max(0f, Health - amount);
         HealthChanged?.Invoke(HealthFraction);
-        if (Health > 0f) return;
+        if (Health > 0f)
+        {
+            if(amount>=maxHealth*.1f && player.Giant.TryGetComponent<IronGiantMovement>(out var movement))
+                movement.PlayGroundAction("Impact");
+            return;
+        }
         StreetSignals.Emit(this, StreetSignals.Kind.Blast, player.Giant.transform.position);
         State = Phase.Exploding;
         StartCoroutine(Explode());

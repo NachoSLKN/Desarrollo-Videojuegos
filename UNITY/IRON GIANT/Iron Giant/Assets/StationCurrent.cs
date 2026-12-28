@@ -6,6 +6,7 @@ public sealed class StationCurrent : MonoBehaviour
 {
     static readonly float[] Y={5.1f,4.44f,3.8f,3.22f,2.71f,2.31f,2.02f,1.8f,1.71f,1.71f,1.79f,1.93f,2.1f};
     LineRenderer[] lines;
+    public GameObject Backlights {get;set;}
     Material white;
     float nextIcon;
     int side;
@@ -44,6 +45,8 @@ public sealed class StationCurrent : MonoBehaviour
         if(ForestChapter.Active&&!chapter)chapter=FindFirstObjectByType<ForestChapter>();
         bool on=view&&(view.transform.position-transform.position).sqrMagnitude<150*150 &&
             (!chapter||chapter.State is ForestChapter.Phase.Exploring or ForestChapter.Phase.Encounter);
+        bool powered=!chapter || chapter.State is ForestChapter.Phase.Exploring or ForestChapter.Phase.Encounter;
+        if(Backlights && Backlights.activeSelf!=powered)Backlights.SetActive(powered);
         foreach(var line in lines)line.enabled=on;
         if(!on)return;
         float tick=Mathf.Floor(Time.time*13);

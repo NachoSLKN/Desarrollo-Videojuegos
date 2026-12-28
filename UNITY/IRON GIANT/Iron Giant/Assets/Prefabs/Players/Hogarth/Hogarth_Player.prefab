@@ -1246,7 +1246,7 @@ MonoBehaviour:
   walkSpeed: 2.5
   rotationSpeed: 10
   movementCamera: {fileID: 0}
-  runSpeed: 5
+  runSpeed: 6.25
   acceleration: 22
   deceleration: 26
   airControl: 0.55

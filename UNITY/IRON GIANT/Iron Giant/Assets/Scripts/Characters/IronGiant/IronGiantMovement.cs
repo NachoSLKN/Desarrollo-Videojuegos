@@ -2,11 +2,11 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
-public class IronGiantMovement : MonoBehaviour
+public partial class IronGiantMovement : MonoBehaviour
 {
     [Header("Ground Movement")]
     [SerializeField] private float walkSpeed = 2.5f;
-    [SerializeField] private float runSpeed = 6f;
+    [SerializeField] private float runSpeed = 16f;
     [SerializeField] private float rotationSpeed = 8f;
     [SerializeField] private float groundAcceleration = 14f;
     [SerializeField] private float groundDeceleration = 20f;
@@ -50,11 +50,22 @@ public class IronGiantMovement : MonoBehaviour
     private Vector3 horizontalVelocity;
 
     private bool isSprinting;
+    public bool FeetPlanted {get;set;}
+    public bool CanGrab => !GroundAction && !isFlying && !isPushing && isGrounded;
     private bool isPushing;
     private bool isGrounded;
     private bool isFlying;
     private bool returningToTown;
     public bool HasControl { get; private set; } = true;
+
+    public bool Airborne => isFlying || GroundAction;
+
+    public void Follow(Vector3 direction,bool run)
+    {
+        if (HasControl) return;
+        moveInput=new Vector2(direction.x,direction.z);
+        isSprinting=run;
+    }
 
     public void SetControlled(bool active)
     {
@@ -126,12 +137,14 @@ public class IronGiantMovement : MonoBehaviour
     private void Update()
     {
         if (Time.timeScale <= 0f || characterController == null || !characterController.enabled) return;
-        if (HasControl)
+        if (AdvanceAction()) return;
+        if (HasControl && !FeetPlanted)
         {
             UpdateSprintInput();
             if (interactInput.WasPressedThisFrame() || Keyboard.current?.eKey.wasPressedThisFrame == true) Interact();
             if (flightInput.WasPressedThisFrame() || Keyboard.current?.fKey.wasPressedThisFrame == true) ToggleFlight();
         }
+        if (windup>0) return;
         CheckGround();
 
         if (isFlying)
@@ -190,6 +203,7 @@ public class IronGiantMovement : MonoBehaviour
         if (hogarth && hogarth.enabled && hogarth.TryTakePalm(this)) return;
 
         isPushing = !isPushing;
+        if(isPushing)PlayGroundAction("Push Start");
 
         if (animator != null)
         {
@@ -201,13 +215,34 @@ public class IronGiantMovement : MonoBehaviour
     }
 
     // Input: F / gamepad button toggles flying mode.
-    private void ToggleFlight()
+    public void PlayGroundAction(string action)
     {
-        if (!UpgradeManager.CanFly)
+        if(!animator || !animator.isInitialized || !animator.GetCurrentAnimatorStateInfo(0).IsName("Locomotion"))return;
+        int state=Animator.StringToHash("Base Layer."+action);
+        if(animator.HasState(0,state))animator.CrossFadeInFixedTime(state,.08f,0,0);
+    }
+
+    internal bool InFlight=>isFlying || lift>0 || windup>0;
+    internal void ToggleFlight()
+    {
+        if (!UpgradeManager.CanFly || GroundAction)
         {
             return;
         }
 
+        if (!isFlying && isGrounded && !isPushing)
+        {
+            horizontalVelocity = Vector3.zero;
+            if(animator) animator.SetFloat(SpeedHash,0);
+            windup=launchDuration;
+            return;
+        }
+        SetFlight();
+    }
+
+    void SetFlight()
+    {
+        thrust=0;
         isFlying = !isFlying;
         horizontalVelocity = Vector3.zero;
 
@@ -216,6 +251,7 @@ public class IronGiantMovement : MonoBehaviour
             verticalVelocity = 0f;
             isPushing = false;
 
+            PlayGroundAction("Flight Launch");
             PlayFlightEffects();
             RockwellComicEffects.Flight(transform.position + Vector3.up * 1.8f);
         }
@@ -321,7 +357,7 @@ public class IronGiantMovement : MonoBehaviour
             0f, cameraTransform.eulerAngles.y, 0f
         );
 
-        return cameraYaw * inputDirection;
+        return HasControl ? cameraYaw * inputDirection : inputDirection;
     }
 
     private void MoveOnGround()
@@ -329,6 +365,11 @@ public class IronGiantMovement : MonoBehaviour
         Vector3 direction = GetCameraRelativeDirection();
         if (RockwellCoastalScenery.ReturnToTown(transform, cameraTransform, ref returningToTown, ref direction))
             horizontalVelocity = direction * walkSpeed;
+        if (FeetPlanted)
+        {
+            horizontalVelocity = Vector3.zero;
+            direction = Vector3.zero;
+        }
         bool isMoving = direction.sqrMagnitude > 0.01f;
 
         if (isMoving)
@@ -340,6 +381,7 @@ public class IronGiantMovement : MonoBehaviour
         if (UpgradeManager.HasArmor(UpgradeManager.GiantVariant.Legs)) movementSpeed *= 1.25f;
         Vector3 targetVelocity = direction * movementSpeed;
         float changeRate = isMoving ? groundAcceleration : groundDeceleration;
+        if (isSprinting && isMoving) changeRate *= 2f;
 
         horizontalVelocity = Vector3.MoveTowards(
             horizontalVelocity,
@@ -352,6 +394,8 @@ public class IronGiantMovement : MonoBehaviour
             verticalVelocity += gravity * Time.deltaTime;
         }
 
+        if (isMoving && isSprinting && isGrounded && HasControl && !isPushing &&
+            horizontalVelocity.magnitude>walkSpeed && TryHighStep(direction.normalized)) return;
         Vector3 swimPlanar=horizontalVelocity;
         SwimMotion.Apply(characterController,animator,true,ref swimPlanar,ref verticalVelocity);
         Vector3 velocity = swimPlanar + Vector3.up * verticalVelocity;
@@ -368,8 +412,10 @@ public class IronGiantMovement : MonoBehaviour
             RotateTowards(horizontalDirection.normalized);
         }
 
-        Vector3 horizontalFlightVelocity = horizontalDirection * flySpeed;
-        Vector3 verticalFlightVelocity = Vector3.up * flyVerticalInput * verticalFlySpeed;
+        float kick = Mathf.SmoothStep(0,1,thrust/BlendTime);
+        Vector3 horizontalFlightVelocity = horizontalDirection * (flySpeed*(1-kick));
+        thrust=Mathf.Max(0,thrust-Time.deltaTime);
+        Vector3 verticalFlightVelocity = Vector3.up * (Mathf.Lerp(flyVerticalInput * verticalFlySpeed,7f,kick));
 
         characterController.Move(
             (horizontalFlightVelocity + verticalFlightVelocity) * Time.deltaTime
@@ -486,6 +532,14 @@ public class IronGiantMovement : MonoBehaviour
         );
     }
 
+    private void LateUpdate()
+    {
+        if(lift>0)return;
+        if (GroundAction) { PoseAction(); return; }
+        if (CanGrab && animator)
+            RunStance.Apply(animator,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.52f,.94f,animator.GetFloat(SpeedHash))));
+    }
+
     private void UpdateAnimator()
     {
         if (animator == null)
@@ -498,7 +552,7 @@ public class IronGiantMovement : MonoBehaviour
 
         float targetSpeed;
 
-        if (isFlying || !isMoving)
+        if (isFlying || FeetPlanted || !isMoving)
         {
             targetSpeed = 0f;
         }
@@ -510,6 +564,12 @@ public class IronGiantMovement : MonoBehaviour
         {
             targetSpeed = 0.5f;
         }
+
+        // A heavy run still needs a brisk cadence as the controller accelerates.
+        float runningWeight = Mathf.InverseLerp(.5f,1f,animator.GetFloat(SpeedHash));
+        float rate = Mathf.Lerp(.53f,.72f,Mathf.Clamp01(horizontalVelocity.magnitude/runSpeed));
+        if (UpgradeManager.HasArmor(UpgradeManager.GiantVariant.Legs)) rate *= 1.25f;
+        animator.SetFloat("StrideRate",Mathf.Lerp(1f,rate,runningWeight));
 
         if (targetSpeed <= 0f)
         {
@@ -551,6 +611,7 @@ public class IronGiantMovement : MonoBehaviour
 
         isSprinting = false;
         isPushing = false;
+        windup = thrust = stepTime = lift = 0;
         isFlying = false;
 
         verticalVelocity = 0f;

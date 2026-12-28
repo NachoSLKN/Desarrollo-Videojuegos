@@ -35,12 +35,100 @@ public class ThirdPersonCamera : MonoBehaviour
     [SerializeField] private LayerMask collisionLayers;
     [SerializeField, Min(.05f)] private float collisionRadius = .22f;
 
-    private IronGiantCannon armPose;
+
     private float shoulderView;
     private float yaw;
+    public Vector2 DoorAngles
+    {
+        get => new Vector2(yaw, pitch);
+        set
+        {
+            yaw = value.x;
+            pitch = value.y;
+            followVelocity = Vector3.zero;
+            if (target && !AnnieDiner.Inside)
+            {
+                var orbit = Quaternion.Euler(pitch,yaw,0);
+                transform.SetPositionAndRotation(ResolveOrbit(GetPivot(), orbit), orbit);
+            }
+        }
+    }
     private float pitch;
     private Vector3 followVelocity;
     private bool initialized;
+
+    RockwellPlayerRig bodyRig;
+    CharacterOutfits explorer;
+    float explorerShoulder, explorerZoom;
+    Transform actor, head, leftEye, rightEye;
+    Camera lens;
+    float originalNear, originalFov;
+    bool inside;
+    CombatVisor visor;
+    SiegeArmor siege;
+
+    public void BindBody(RockwellPlayerRig rig,GameObject body)
+    {
+        bodyRig=rig;
+        actor=body.transform;
+        head=leftEye=rightEye=null;
+        if(!visor)visor=gameObject.AddComponent<CombatVisor>();
+        if(body.GetComponent<HogarthMovement>())explorer=body.GetComponent<CharacterOutfits>();
+        lens=GetComponent<Camera>();
+        foreach(var bone in body.GetComponentsInChildren<Transform>(true))
+        {
+            if(bone.name=="CC_Base_Head" || bone.name=="mixamorig:Head")head=bone;
+            if(bone.name=="CC_Base_L_Eye" || !leftEye && bone.name=="LeftEyeBeamOrigin")leftEye=bone;
+            if(bone.name=="CC_Base_R_Eye" || !rightEye && bone.name=="RightEyeBeamOrigin")rightEye=bone;
+        }
+    }
+
+    void LeaveBody()
+    {
+        if(visor)visor.intensity=0;
+        if(!inside)return;
+        inside=false;
+        lens.nearClipPlane=originalNear;
+        lens.fieldOfView=originalFov;
+        followVelocity=Vector3.zero;
+        initialized=false;
+    }
+
+    bool BodyView()
+    {
+        if(!bodyRig || !bodyRig.BodyViewActive || !head || !actor.gameObject.activeInHierarchy)
+        {
+            LeaveBody();
+            return false;
+        }
+        bool giant=actor.gameObject==bodyRig.Giant;
+        if(giant && !siege)siege=actor.GetComponent<SiegeArmor>();
+        float combat=giant && siege?siege.Visor:0;
+        visor.intensity=combat;
+        if(!inside)
+        {
+            inside=true;
+            originalNear=lens.nearClipPlane;
+            originalFov=lens.fieldOfView;
+            lens.nearClipPlane=giant?.16f:.035f;
+            lens.fieldOfView=81;
+            yaw=actor.eulerAngles.y;
+            pitch=0;
+        }
+        pitch=Mathf.Clamp(pitch,-65f,52f);
+        float facing=actor.eulerAngles.y;
+        yaw=facing+Mathf.Clamp(Mathf.DeltaAngle(facing,yaw),-85f,85f);
+        Quaternion heading=Quaternion.Euler(0,yaw,0);
+        Vector3 eyes=giant && leftEye && rightEye?(leftEye.position+rightEye.position)*.5f:head.position+Vector3.up*.123f;
+        if(giant && actor.TryGetComponent<BookGiantSkin>(out var book) && book.Wearing)eyes=book.Eyes;
+        else if(combat>0)eyes=Vector3.Lerp(eyes,siege.EyeCenter,combat);
+        lens.fieldOfView=Mathf.MoveTowards(lens.fieldOfView,GameControls.SteadyAim?54:81,Time.deltaTime*130);
+        Vector3 front=heading*Vector3.forward;
+        float lean=Mathf.SmoothStep(0,1,Mathf.InverseLerp(30,82,pitch));
+        Vector3 pos=eyes+actor.forward*(giant?.85f+.55f*combat:.14f)+front*(giant?.45f+1.45f*lean:.06f+.025f*lean);
+        transform.SetPositionAndRotation(pos,Quaternion.Euler(pitch,yaw,0));
+        return true;
+    }
 
     private void Start()
     {
@@ -65,7 +153,7 @@ public class ThirdPersonCamera : MonoBehaviour
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
-        else if (Mouse.current != null &&
+        else if (!GameControls.PartnerPointer && Mouse.current != null &&
                  Mouse.current.leftButton.wasPressedThisFrame &&
                  Cursor.lockState != CursorLockMode.Locked)
         {
@@ -116,6 +204,32 @@ public class ThirdPersonCamera : MonoBehaviour
             }
         }
 
+        if(BodyView())return;
+        bool aimExplorer=GameControls.SteadyAim && bodyRig && bodyRig.IsHogarth;
+        explorerZoom=Mathf.MoveTowards(explorerZoom,aimExplorer?1:0,Time.deltaTime*6);
+        explorerShoulder=Mathf.MoveTowards(explorerShoulder,aimExplorer?(explorer && explorer.AimLeft?-1:1):0,Time.deltaTime*8);
+        if (AnnieDiner.Inside && actor && bodyRig && bodyRig.IsHogarth)
+        {
+            pitch = Mathf.Clamp(pitch, -22f, 38f);
+            var view = Quaternion.Euler(pitch, yaw, 0);
+            var focus = actor.position + Vector3.up * .39f + view*Vector3.right*(.42f*explorerShoulder);
+            var back = view * Vector3.back;
+            float range = Mathf.Lerp(2.45f,1.56f,explorerZoom);
+            if (Physics.SphereCast(focus,.22f,back,out var wall,range,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+                range = Mathf.Max(.06f, wall.distance - .03f);
+            var position = focus + back * range;
+            if (AnnieDiner.Inside)
+            {
+                var center = AnnieDiner.RoomCenter;
+                float width=AnnieDiner.AtHome?4.15f:3.66f;
+                position.x = Mathf.Clamp(position.x,center.x-width,center.x+width);
+                float roof=AnnieDiner.AtHome?6.08f:3.22f;
+                position.y = Mathf.Clamp(position.y,center.y+.32f,center.y+roof);
+                position.z = Mathf.Clamp(position.z,center.z-5.64f,center.z+5.64f);
+            }
+            transform.SetPositionAndRotation(position, view);
+            return;
+        }
         pitch = Mathf.Clamp(pitch, Mathf.Min(minPitch, maxPitch), Mathf.Max(minPitch, maxPitch));
         distance = Mathf.Clamp(distance, Mathf.Min(minDistance, maxDistance), Mathf.Max(minDistance, maxDistance));
 
@@ -123,8 +237,7 @@ public class ThirdPersonCamera : MonoBehaviour
         Quaternion orbitRotation = Quaternion.Euler(pitch, yaw, 0f);
         // The entire forearm projects behind the shoulder in the centred rear view.
         // Shift the orbit pivot while keeping mouse rotation and collision testing.
-        if(!armPose && target.name=="CameraTarget")armPose=target.GetComponentInParent<IronGiantCannon>();
-        bool aiming=armPose && armPose.HasRangedArm && Mouse.current?.rightButton.isPressed==true;
+        bool aiming=GameControls.SteadyAim && bodyRig && !bodyRig.IsHogarth;
         shoulderView=Mathf.MoveTowards(shoulderView,aiming?1f:0f,Time.deltaTime*5.5f);
         if(shoulderView>0)
         {
@@ -136,10 +249,23 @@ public class ThirdPersonCamera : MonoBehaviour
                 offset=offset.normalized*Mathf.Max(0,obstruction.distance-.15f);
             pivot+=offset*blend;
         }
+        if(explorerZoom>0 && actor)
+        {
+            var focus=actor.position+Vector3.up*.43f;
+            var shift=orbitRotation*Vector3.right*(.48f*explorerShoulder);
+            if(Physics.SphereCast(focus,.16f,shift.normalized,out var edge,shift.magnitude,
+                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+                shift=shift.normalized*Mathf.Max(0,edge.distance-.02f);
+            pivot=Vector3.Lerp(pivot,focus,explorerZoom)+shift;
+        }
         Vector3 desiredPosition = ResolveOrbit(pivot, orbitRotation);
+        if(explorerZoom>0)
+            desiredPosition=pivot+Vector3.ClampMagnitude(desiredPosition-pivot,Mathf.Lerp(distance,1.85f,explorerZoom));
 
-        transform.position = Vector3.SmoothDamp(
-            transform.position, desiredPosition, ref followVelocity, followSmoothTime);
+        var smoothed=Vector3.SmoothDamp(transform.position,desiredPosition,ref followVelocity,followSmoothTime);
+        var safe=ClampView(pivot,smoothed);
+        if((safe-smoothed).sqrMagnitude>.000001f)followVelocity=Vector3.zero;
+        transform.position=safe;
 
         Vector3 lookDirection = pivot - transform.position;
         if (lookDirection.sqrMagnitude > 0.0001f)
@@ -151,10 +277,27 @@ public class ThirdPersonCamera : MonoBehaviour
     private Vector3 ResolveOrbit(Vector3 pivot, Quaternion rotation)
     {
         Vector3 direction = rotation * Vector3.back;
-        if (collisionLayers.value != 0 && Physics.SphereCast(pivot, collisionRadius, direction,
-            out RaycastHit hit, distance, collisionLayers, QueryTriggerInteraction.Ignore))
-            return pivot + direction * Mathf.Max(.15f, hit.distance - .09f);
-        return pivot + direction * distance;
+        return ClampView(pivot,pivot+direction*distance);
+    }
+
+    Vector3 ClampView(Vector3 pivot,Vector3 desired)
+    {
+        Vector3 delta=desired-pivot;
+        float range=delta.magnitude;
+        if(range<.001f || collisionLayers.value==0)return desired;
+        Vector3 dir=delta/range;
+        float radius=collisionRadius;
+        if(lens){
+            float half=lens.nearClipPlane*Mathf.Tan(lens.fieldOfView*Mathf.Deg2Rad*.5f);
+            radius=Mathf.Max(radius,half*Mathf.Sqrt(1+lens.aspect*lens.aspect)+.025f);
+        }
+        // A ray also catches walls already touching the sphere at its starting point.
+        float limit=range;
+        if(Physics.SphereCast(pivot,radius,dir,out var hit,range,collisionLayers,QueryTriggerInteraction.Ignore))
+            limit=Mathf.Min(limit,hit.distance-.06f);
+        if(Physics.Raycast(pivot,dir,out var wall,range+radius,collisionLayers,QueryTriggerInteraction.Ignore))
+            limit=Mathf.Min(limit,wall.distance-radius-.025f);
+        return pivot+dir*Mathf.Clamp(limit,.015f,range);
     }
 
     private Vector3 GetPivot()
@@ -189,7 +332,7 @@ public class ThirdPersonCamera : MonoBehaviour
     public void SetTarget(Transform newTarget)
     {
         target = newTarget;
-        armPose=target?target.GetComponentInParent<IronGiantCannon>():null;
+
         shoulderView=0;
         followVelocity = Vector3.zero;
 
@@ -225,6 +368,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private void OnDisable()
     {
+        LeaveBody();
         ReleaseCursor();
     }
 }

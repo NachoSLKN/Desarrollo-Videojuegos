@@ -13,9 +13,12 @@ public sealed class StoryArchive : MonoBehaviour
     }
     public static readonly Entry[] Entries = {
         new("atlantic","FALSE BEACON",SeaPrologue.Scene,"A fishing boat follows the wrong light."),
+        new("window","HOGARTH?S WINDOW",SeaPrologue.Scene,"A light falls beyond the bedroom window."),
         new("pines","IN THE PINES",SeaPrologue.Scene,"Footsteps shake the forest floor."),
         new("arrival","INTO ROCKWELL",SeaPrologue.Scene,"Two friends arrive from the woods."),
-        new("twilight","LAST LIGHT","Chapter02_Rockwell_3D","Night reaches the coast.")
+        new("twilight","LAST LIGHT","Chapter02_Rockwell_3D","Night reaches the coast."),
+        new("rooftop","A HELPING HAND","Chapter02_Rockwell_3D","A lift above Main Street."),
+        new("accusation","THE ACCUSATION","Chapter02_Rockwell_3D","A witness calls in the army.")
     };
     public static string Replay {get;private set;}
     public static bool ReturnToShelf {get;private set;}
@@ -33,12 +36,12 @@ public sealed class StoryArchive : MonoBehaviour
     }
     static string Prefix=>Testing?"IG.test.final.":"IG.archive.v1.";
     public static string PathFor(string id)=>Path.Combine(Application.persistentDataPath,Prefix+id+".png");
-    public static bool Open(Entry item)=>PlayerPrefs.GetInt(Prefix+"film."+item.id)==1;
+    public static bool Open(Entry item)=>item.id is "window" or "accusation" || PlayerPrefs.GetInt(Prefix+"film."+item.id)==1;
     public static void Play(Entry item)
     {
         if(!Open(item)||Replay!=null)return;
         Replay=item.id;
-        if(!(item.id=="atlantic"?SeaPrologue.Begin():(item.id=="pines" || item.id=="arrival")?ForestChapter.Begin():SceneTransition.TryLoad(item.scene)))Replay=null;
+        if(!((item.id is "atlantic" or "window")?SeaPrologue.Begin():(item.id=="pines" || item.id=="arrival")?ForestChapter.Begin():SceneTransition.TryLoad(item.scene)))Replay=null;
     }
     public static void Complete(string id)
     {

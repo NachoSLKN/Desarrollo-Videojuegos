@@ -4,7 +4,7 @@ using UnityEngine.UI;
 // Mesh outlines crop the supplied PNG without a second texture or the paper between keys.
 public sealed class ControlTile : MaskableGraphic
 {
-    public enum Key { Move, Arrows, Left, E, Escape, Shift, Space, Triangle }
+    public enum Key { Move, Arrows, Left, E, Escape, Shift, Space, Triangle, Right }
     Key key;
     public override Texture mainTexture=>ComicType.Shared.keys;
 
@@ -51,6 +51,7 @@ public sealed class ControlTile : MaskableGraphic
                 Cap(1151,180,197,192,0,.46f,.35f,.54f);
                 Cap(1337,180,181,192,.33f,.46f,.34f,.54f);
                 Cap(1510,180,205,192,.65f,.46f,.35f,.54f);break;
+            case Key.Right: Cap(1510,180,205,192,0,0,1,1);break;
             case Key.Left: Cap(1151,180,197,192,0,0,1,1);break;
             case Key.E: Cap(645,14,198,187,0,0,1,1);break;
             case Key.Escape: Cap(891,396,214,162,0,0,1,1);break;

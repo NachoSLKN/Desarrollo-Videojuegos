@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 // The lane is a one-dimensional route in the same frame as the generated shops.
 public sealed class StreetMotor : MonoBehaviour
@@ -23,14 +23,34 @@ public sealed class StreetMotor : MonoBehaviour
         a=armL.localRotation;b=armR.localRotation;
     }
 
+    public bool FitCast(Transform root)
+    {
+        var bones=root.GetComponentsInChildren<Transform>(true);
+        Transform Bone(string n)=>System.Array.Find(bones,t=>t.name==n);
+        var left=Bone("LeftArm"); var right=Bone("RightArm");
+        if(!left||!right||!Bone("LeftUpLeg")||!Bone("RightUpLeg")||!Bone("LeftForeArm")||!Bone("RightForeArm"))return false;
+        thighL=Bone("LeftUpLeg"); thighR=Bone("RightUpLeg");
+        armL=left; armR=right;
+        foreach(var arm in new[]{left,right}){
+            var elbow=Bone(arm==left?"LeftForeArm":"RightForeArm");
+            Vector3 outward=(elbow.position-arm.position).normalized;
+            arm.rotation=Quaternion.FromToRotation(outward,-transform.up+.28f*outward)*arm.rotation;
+        }
+        l=thighL.localRotation;r=thighR.localRotation;a=left.localRotation;b=right.localRotation;
+        return true;
+    }
+
     void Animate(Transform joint,Quaternion rest,float angle)
     {
         joint.localRotation=Quaternion.AngleAxis(angle,joint.parent.InverseTransformDirection(transform.right))*rest;
     }
     public Transform leftLeg,rightLeg;
-    public bool Arrived => Mathf.Abs(transform.position.z-goal)<.12f;
+    public bool Arrived => Mathf.Abs(Axis-goal)<.12f;
     public bool Blocked { get; private set; }
-    public float LocalZ => transform.position.z-origin.z;
+    bool across;
+    float Axis=>across?transform.position.x:transform.position.z;
+    float StartAxis=>across?origin.x:origin.z;
+    public float LocalZ => Axis-StartAxis-routeCenter;
     [SerializeField] float goal;
     float speed, stride, nextCheck, lane;
     Vector3 origin;
@@ -44,12 +64,27 @@ public sealed class StreetMotor : MonoBehaviour
         coast=ground;
         lane=x;
         transform.position=Point(z);
-        goal=transform.position.z;
+        goal=Axis;
     }
-    Vector3 Point(float z) => origin+new Vector3(lane,coast.FloorHeight(lane,z)+.1f,z);
+    float routeCenter,routeRadius;
+    public void SetRoute(float center,float radius,bool horizontal=false)
+    {
+        routeCenter=center;
+        across=horizontal;
+        routeRadius=radius;
+    }
+    Vector3 Point(float t){
+        float x=across?routeCenter+t:lane,z=across?lane:routeCenter+t;
+        return origin+new Vector3(x,coast.FloorHeight(x,z)+.1f,z);
+    }
+    public void ShiftRoute(Vector3 offset){
+        lane+=across?offset.z:offset.x;
+        routeCenter+=across?offset.x:offset.z;
+        goal+=across?offset.x:offset.z;
+    }
     public void Go(float z,float pace=1)
     {
-        goal=origin.z+Mathf.Clamp(z,-25.5f,19.5f);
+        goal=StartAxis+routeCenter+(routeRadius>0?Mathf.Clamp(z,-routeRadius,routeRadius):Mathf.Clamp(z,-25.5f,19.5f));
         speed=pace*sense.profile.speed;
     }
     public void Face(Vector3 point)
@@ -63,8 +98,8 @@ public sealed class StreetMotor : MonoBehaviour
         float best=LocalZ,score=-1;
         foreach(float z in sense.profile.shelters)
         {
-            float separation=Mathf.Abs(origin.z+z-hazard.z);
-            if((z-LocalZ)*(hazard.z-transform.position.z)>0) separation*=.1f;
+            float separation=Mathf.Abs(StartAxis+routeCenter+z-(across?hazard.x:hazard.z));
+            if((z-LocalZ)*((across?hazard.x:hazard.z)-Axis)>0) separation*=.1f;
             if(separation>score){score=separation;best=z;}
         }
         Go(best,1.8f);
@@ -76,7 +111,7 @@ public sealed class StreetMotor : MonoBehaviour
         bool walk=speed>0 && !Arrived;
         if(walk)
         {
-            var direction=Vector3.forward*Mathf.Sign(goal-transform.position.z);
+            var direction=(across?Vector3.right:Vector3.forward)*Mathf.Sign(goal-Axis);
             transform.rotation=Quaternion.LookRotation(direction);
             if(Time.time>=nextCheck)
             {
@@ -85,7 +120,8 @@ public sealed class StreetMotor : MonoBehaviour
             }
             if(!Blocked)
             {
-                transform.position=Point(Mathf.MoveTowards(LocalZ,goal-origin.z,speed*Time.deltaTime));
+                transform.position=Point(Mathf.MoveTowards(LocalZ,goal-StartAxis-routeCenter,speed*Time.deltaTime));
+                SnowTracks.Walk(transform,.22f);
                 stride+=Time.deltaTime*speed*6;
             }
         }

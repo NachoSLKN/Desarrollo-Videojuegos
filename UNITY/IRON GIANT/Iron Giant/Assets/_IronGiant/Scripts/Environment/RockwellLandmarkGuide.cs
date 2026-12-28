@@ -20,6 +20,8 @@ public sealed class RockwellLandmarkGuide : MonoBehaviour
         public SpriteRenderer World;
         public RawImage Pointer;
         public float BearingOffset;
+        public float scale=1, pulse, rise;
+        public bool aligned;
         public bool Workshop;
     }
 
@@ -40,6 +42,7 @@ public sealed class RockwellLandmarkGuide : MonoBehaviour
         Create("Lighthouse waypoint",lighthouse,lighthouseArt);
         Create("Rail break waypoint",railBreak,railArt);
         Create("Dean's scrapyard waypoint",scrapyard,scrapyardArt,true);
+        Create("Annie's Diner waypoint",AnnieDiner.Entrance,Resources.Load<Texture2D>("AnniesDinerWaypoint"));
     }
 
     private void Create(string name, Transform anchor, Texture2D art,bool workshop=false)
@@ -81,7 +84,7 @@ public sealed class RockwellLandmarkGuide : MonoBehaviour
     private void LateUpdate()
     {
         var camera=Camera.main;
-        bool show=camera && Time.timeScale>0f && (!rig || !rig.IsCinematic) && !SeaPrologue.Active && !ForestChapter.Active;
+        bool show=!AnnieDiner.Inside && camera && Time.timeScale>0f && (!rig || !rig.IsCinematic) && !SeaPrologue.Active && !ForestChapter.Active;
         if (strip && strip.gameObject.activeSelf!=show) strip.gameObject.SetActive(show);
         Vector3 forward=show ? Vector3.ProjectOnPlane(camera.transform.forward,Vector3.up) : Vector3.forward;
         foreach (var marker in landmarks)
@@ -103,6 +106,16 @@ public sealed class RockwellLandmarkGuide : MonoBehaviour
             if (!marker.Pointer) continue;
             Vector3 flat=Vector3.ProjectOnPlane(delta,Vector3.up);
             float bearing=Vector3.SignedAngle(forward,flat,Vector3.up);
+            float angle=Mathf.Abs(bearing);
+            bool aligned=angle<(marker.aligned?10f:6f);
+            if(aligned && !marker.aligned)marker.pulse=1;
+            marker.aligned=aligned;
+            marker.pulse=Mathf.Max(0,marker.pulse-Time.deltaTime*2.7f);
+            float bounce=Mathf.Sin(marker.pulse*Mathf.PI);
+            marker.rise=Mathf.MoveTowards(marker.rise,aligned?1:0,Time.deltaTime*7);
+            marker.scale=1+.15f*marker.rise+.14f*bounce;
+            marker.Pointer.rectTransform.localScale=Vector3.one*marker.scale;
+            marker.World.transform.localScale=Vector3.one*(3.1f*marker.scale);
             marker.BearingOffset=Mathf.Clamp(bearing/76f,-1f,1f)*(HalfWidth-IconWidth*.5f-3f);
             marker.Pointer.color=new Color(1f,1f,1f,Mathf.Abs(bearing)<=76f?1f:.68f);
         }
@@ -111,21 +124,24 @@ public sealed class RockwellLandmarkGuide : MonoBehaviour
 
     private void KeepIconsApart()
     {
-        const float edge=HalfWidth-IconWidth*.5f-3f;
+        compassOrder.RemoveAll(m=>!m.Pointer);
         compassOrder.Sort((first,second)=>first.BearingOffset.CompareTo(second.BearingOffset));
-        float current=-edge-IconWidth;
+        float current=-HalfWidth+1;
         foreach (var marker in compassOrder)
         {
-            current=Mathf.Max(current+IconWidth,marker.BearingOffset);
-            marker.Pointer.rectTransform.anchoredPosition=new Vector2(current,-16f);
+            float half=IconWidth*marker.scale*.5f;
+            current=Mathf.Max(current+half,marker.BearingOffset);
+            marker.Pointer.rectTransform.anchoredPosition=new Vector2(current,-16f+5*marker.rise);
+            current+=half+1;
         }
-        float limit=edge;
+        float limit=HalfWidth-1;
         for (int i=compassOrder.Count-1;i>=0;i--)
         {
             RectTransform target=compassOrder[i].Pointer.rectTransform;
-            float position=Mathf.Min(target.anchoredPosition.x,limit);
-            target.anchoredPosition=new Vector2(position,-16f);
-            limit=position-IconWidth;
+            float half=IconWidth*compassOrder[i].scale*.5f;
+            float position=Mathf.Min(target.anchoredPosition.x,limit-half);
+            target.anchoredPosition=new Vector2(position,target.anchoredPosition.y);
+            limit=position-half-1;
         }
     }
 

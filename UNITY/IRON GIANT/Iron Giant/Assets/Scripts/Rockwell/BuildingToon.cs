@@ -17,6 +17,21 @@ public sealed class BuildingToon : MonoBehaviour
     static void Apply(Scene scene, LoadSceneMode mode)
     {
         foreach(var root in scene.GetRootGameObjects()) Dress(root.transform);
+        // Include props assembled in Start, after the authored scene is dressed.
+        var roots=scene.GetRootGameObjects();
+        foreach(var root in roots)
+        {
+            if(!root.activeInHierarchy)continue;
+            var host=root.GetComponent<BuildingToon>() ?? root.AddComponent<BuildingToon>();
+            host.StartCoroutine(AfterBuild(scene));
+            break;
+        }
+    }
+
+    static System.Collections.IEnumerator AfterBuild(Scene scene)
+    {
+        yield return null;
+        if(scene.isLoaded)foreach(var root in scene.GetRootGameObjects())Dress(root.transform);
     }
 
     public static void Dress(Transform root)
@@ -37,7 +52,10 @@ public sealed class BuildingToon : MonoBehaviour
                    source.IsKeywordEnabled("_EMISSION") || source.IsKeywordEnabled("_ALPHATEST_ON")) continue;
                 var shaderName=source.shader.name;
                 if(shaderName!="Universal Render Pipeline/Lit" && shaderName!="Standard" &&
-                   shaderName!="Universal Render Pipeline/Simple Lit" && !Structure(mesh.transform)) continue;
+                   shaderName!="Universal Render Pipeline/Simple Lit" &&
+                   shaderName!="Universal Render Pipeline/Baked Lit" &&
+                   !(mesh is MeshRenderer && (shaderName=="Unlit/Texture" || shaderName=="Unlit/Color")) &&
+                   !Structure(mesh.transform)) continue;
                 if(!cache)
                 {
                     cache=root.GetComponent<BuildingToon>() ?? root.gameObject.AddComponent<BuildingToon>();
@@ -46,7 +64,11 @@ public sealed class BuildingToon : MonoBehaviour
                 {
                     styled=new Material(shader){name=source.name+" (comic)"};
                     if(source.HasProperty("_BaseColor") || source.HasProperty("_Color")) styled.color=source.color;
-                    if(source.HasProperty("_BaseMap") || source.HasProperty("_MainTex")) styled.mainTexture=source.mainTexture;
+                    if(source.HasProperty("_BaseMap") || source.HasProperty("_MainTex")) {
+                        styled.mainTexture=source.mainTexture;
+                        styled.mainTextureScale=source.mainTextureScale;
+                        styled.mainTextureOffset=source.mainTextureOffset;
+                    }
                     RockwellRoadside.Style(styled);
                     if(mesh is SkinnedMeshRenderer)
                     {

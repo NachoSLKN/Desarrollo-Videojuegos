@@ -166,6 +166,7 @@ MonoBehaviour:
   coverArt: {fileID: 2800000, guid: 60e1dc813c3f4761903fecd48352aa1b, type: 3}
   paperArt: {fileID: 2800000, guid: 5648ed7d7ab345db86db06e5d444ab7e, type: 3}
   forestArt: {fileID: 2800000, guid: ab814c214c1f40bd804ce47bd4df3708, type: 3}
+  newGameArt: {fileID: 2800000, guid: 63da74d0d27d8eb4388b8a91368725e8, type: 3}
   giantArt: {fileID: 2800000, guid: 68c5796055794e32aa021da1ed8faf3f, type: 3}
   editorialArt: {fileID: 2800000, guid: 593be4d7f44d4e5e9fbb787b770a889e, type: 3}
   archivePrints:

@@ -52,7 +52,7 @@ public sealed class GroundTracks : MonoBehaviour
         impact.SetData(samples,0);
     }
 
-    static Mesh Sole(bool giant)
+    internal static Mesh Sole(bool giant)
     {
         var v=new List<Vector3>();var indices=new List<int>();
         void Pad(float x,float z,float w,float h,int sides)
@@ -134,8 +134,8 @@ public sealed class GroundTracks : MonoBehaviour
         float shore=RockwellCoastalScenery.Shore(z)-x;
         bool beach=shore<8&&Mathf.Abs(z)<54;
         if(shore< -1.35f || (!beach&&shore<8)||RockwellCoastalScenery.LakeRadius(x,z)<1)return;
-        float r=new Vector2((x+141)*.87f,z-186).magnitude;
-        bool snow=r<26+10*Mathf.PerlinNoise(x*.09f,z*.09f);
+        bool snow=RockwellCoastalScenery.SnowDepth(x,z)>0;
+        if(snow)SnowTracks.Step(hit.point,direction,giant?height*.078f:.25f);
         bool dirt=ForestChapter.Active||Mathf.PerlinNoise(x*.16f,z*.16f)<.42f;
         if(!snow&&!beach&&Mathf.Abs(x)<35&&Mathf.Abs(z)<56)return;
         var m=marks[cursor];
@@ -143,7 +143,7 @@ public sealed class GroundTracks : MonoBehaviour
         cursor=(cursor+1)%marks.Length;
         m.root.gameObject.SetActive(true);
         m.mesh.sharedMesh=giant?tread:boot;
-        m.root.SetPositionAndRotation(hit.point+hit.normal*((snow?.114f:.014f)+(giant?.043f:0)),
+        m.root.SetPositionAndRotation(hit.point+hit.normal*((snow?RockwellCoastalScenery.SnowLift(x,z)+.115f:.014f)+(giant?.043f:0)),
             Quaternion.LookRotation(Vector3.ProjectOnPlane(direction,hit.normal),hit.normal));
         m.root.localScale=giant?new Vector3(.1f,1,.195f)*height:new Vector3(.119f,1,.24f);
         block.SetColor("_BaseColor",snow?new Color(.43f,.52f,.61f):beach?new Color(.49f,.36f,.25f):

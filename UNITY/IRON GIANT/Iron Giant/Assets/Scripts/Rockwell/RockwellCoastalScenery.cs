@@ -3,9 +3,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public sealed class RockwellCoastalScenery : MonoBehaviour
+public sealed partial class RockwellCoastalScenery : MonoBehaviour
 {
-    private const float SeaLevel = -1.65f;
+    public const float SeaLevel = -1.65f;
     private const float OriginalHalfLength = 132.5f;
     private const float HalfLength = OriginalHalfLength * 2f;
     private static readonly Vector3 LakeCenter = new(-22f, 4f, 184f);
@@ -61,17 +61,6 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
     private RockwellDayNight cycle;
     private Light lighthouseLight;
     private Light beacon;
-    RockwellPlayerRig shorelineRig;
-    Transform seaVisitor;
-    Vector3 splash;
-    bool tracking;
-
-    public void FollowSplash(Transform visitor,Vector3 surface)
-    {
-        seaVisitor=visitor;
-        splash=surface;
-    }
-
     public static bool WaterAt(Vector3 position,out float level)
     {
         level=0;
@@ -84,27 +73,6 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
         return true;
     }
 
-    bool OceanTarget(out Vector3 target)
-    {
-        target=default;
-        if(seaVisitor)
-        {
-            target=splash;
-            target.y=Mathf.Max(splash.y+.35f,seaVisitor.position.y-1.6f);
-            return true;
-        }
-        if(!shorelineRig)shorelineRig=GetComponentInParent<RockwellPlayerRig>();
-        if(!shorelineRig||!shorelineRig.Giant||!shorelineRig.Giant.activeInHierarchy||shorelineRig.IsCinematic)return false;
-        if(!shorelineRig.Giant.TryGetComponent<CharacterController>(out var body)||!body.enabled)return false;
-        var bounds=body.bounds;
-        var p=bounds.center-origin;
-        float surface=origin.y+SeaLevel;
-        if(p.x<Shore(p.z)+1.2f||bounds.min.y>surface+.15f||bounds.max.y<surface)return false;
-        target=body.TryGetComponent<SwimMotion>(out var swim)&&swim.Swimming
-            ? swim.SurfaceFocus : bounds.center+Vector3.up*(bounds.extents.y*.48f);
-        target.y=Mathf.Max(surface+.4f,target.y);
-        return true;
-    }
     private LineRenderer beaconRay;
     private FracturableTarget buildingProfile;
     public Transform LighthouseLandmark { get; private set; }
@@ -132,29 +100,39 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
             windowGlass.SetColor("_BaseColor",DayGlass);
             materials.Add(windowGlass);
         }
-        if (unified) mapBounds = nativeFootprint;
+        if (unified)
+        {
+            mapBounds=nativeFootprint;
+            if(nativeFootprint.xMax>130 && nativeFootprint.yMin< -115 && nativeFootprint.yMax>115)ShapeBay();
+        }
         else BuildLand();
         BuildWater();
         activeCoast = this;
-        BuildTrees(charcoalPine);
-        if(unified && nativeFootprint.width>400)BuildNorthRidge();
+        if (!FindFirstObjectByType<RockwellForest>()) BuildTrees(charcoalPine);
+        if(unified && nativeFootprint.width>400)
+        {
+            BuildNorthRidge();
+            if (cycle) cycle.BindRidge(this);
+        }
+        PaintStreet();
         BuildStreet();
+        PeriodBenches();
+        StockLake();
         BuildLighthouse();
+        WorkingHarbor();
+        RockwellLayout.DetailLevels(transform);
     }
 
     private void LateUpdate()
     {
+        Swim();
         if (beacon && beacon.isActiveAndEnabled)
         {
             Vector3 lens = beacon.transform.position;
-            tracking=OceanTarget(out var focus);
-            var delta=focus-lens;
-            float length=tracking?Mathf.Max(1,delta.magnitude):43;
-            var goal=tracking&&delta.sqrMagnitude>.001f?Quaternion.LookRotation(delta):
-                Quaternion.Euler(7f,Time.time*36,0);
-            beacon.transform.rotation=Quaternion.RotateTowards(beacon.transform.rotation,goal,Time.deltaTime*(tracking?320:100));
-            beacon.range=tracking?Mathf.Max(90,length+20):90;
-            beaconRay.endWidth=tracking?Mathf.Clamp(length*.22f,3,11):12;
+            // Sweep the sea sector on a clock, independently of boats and actors.
+            const float length=79f;
+            beacon.transform.rotation=Quaternion.Euler(3,90+65*Mathf.Sin(Time.time*.46f),0);
+            beacon.range=length;
             beaconRay.SetPosition(0, lens);
             beaconRay.SetPosition(1, lens + beacon.transform.forward * length);
         }
@@ -163,24 +141,26 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
         float darkness = cycle ? cycle.NightBlend : 0f;
         if (windowGlass) windowGlass.SetColor("_BaseColor", Color.Lerp(DayGlass, NightGlass, darkness));
         foreach (var light in windowLights)
-            light.intensity = Mathf.Lerp(.025f, .52f, darkness);
+            if(light)light.intensity = Mathf.Lerp(.025f, .52f, darkness);
         if (lighthouseLight)
             lighthouseLight.intensity = Mathf.Lerp(.30f, 2.4f, darkness);
         if (beacon)
         {
-            beacon.intensity = tracking?Mathf.Clamp(beacon.range*beacon.range*.16f,900,4500):Mathf.Lerp(150f,480f,darkness);
-            beaconRay.startColor = beaconRay.endColor = new Color(1f, .88f, .57f, tracking?.86f:Mathf.Lerp(.35f,.78f,darkness));
+            beacon.intensity = Mathf.Lerp(150f,480f,darkness);
+            beaconRay.startColor = beaconRay.endColor = new Color(1f, .88f, .57f, Mathf.Lerp(.35f,.78f,darkness));
         }
         var camera = Camera.main;
         foreach (var sign in signs)
         {
+            if(!sign)continue;
             Vector3 offset = camera ? camera.transform.position - sign.transform.position : Vector3.zero;
             sign.GetComponent<MeshRenderer>().enabled = camera && offset.sqrMagnitude < 34f * 34f &&
                 Vector3.Dot(-sign.transform.forward, offset) > .3f;
         }
     }
 
-    public static float Shore(float z)
+    public static float Shore(float z) => Mathf.Abs(z)<112 ? Mathf.Max(OriginalShore(z),BayEdge(z)) : OriginalShore(z);
+    static float OriginalShore(float z)
     {
         // Reflect the coastline at each old edge to add an equal area of dry land.
         if (Mathf.Abs(z) > OriginalHalfLength)
@@ -284,11 +264,12 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
     private void BuildWater()
     {
         // The entire rim is buried in the sloping bank.
-        var lake = Primitive("North woods lake", PrimitiveType.Cylinder, LakeCenter - Vector3.up * .05f,
+        var lake = GameObject.Find("North woods lake") ? null : Primitive("North woods lake", PrimitiveType.Cylinder, LakeCenter - Vector3.up * .05f,
             new Vector3(44f, .05f, 58f), new Color(.15f,.39f,.44f), false);
         var ocean=Box("Atlantic water",new Vector3(174,SeaLevel,0),Vector3.one,Color.white);
         foreach(var body in new[]{lake,ocean})
         {
+            if (!body) continue;
             bool calm=body==lake;
             var surface=body.GetComponent<MeshRenderer>();
             surface.shadowCastingMode=ShadowCastingMode.Off;
@@ -348,25 +329,44 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
 
 
     // A thin render-only layer follows the existing terrain and collider.
+    // Signed distance to the drift. Keep the end of SnowValley and its shoulders clear.
+    public static float SnowDepth(float x, float z)
+    {
+        // The northwestern plateau continues to the terrain edges. Keep town and lake temperate.
+        float contour = (Mathf.PerlinNoise(x*.018f,z*.018f)-.5f)*14f;
+        float edge = 160f - new Vector2((x+277)*.708f,z-265).magnitude + contour;
+        float pass = 54f - new Vector2(x+144,z-184).magnitude;
+        edge = Mathf.Max(edge,pass);
+        // Keep the utility road, its western slopes and the station apron clear.
+        float apron = 1f-Mathf.SmoothStep(0,1,Mathf.InverseLerp(30,75,Mathf.Abs(z-301)));
+        float ridgeLine = -366f + 22f*apron + 10f*Mathf.PerlinNoise(1.7f,z*.027f);
+        edge = Mathf.Min(edge,x-ridgeLine);
+        return Mathf.Min(edge, Mathf.Max(Mathf.Abs(x+141)-5,z-152));
+    }
+
+    public static float SnowLift(float x,float z) =>
+        Mathf.Lerp(-.32f,.09f+.07f*Mathf.PerlinNoise(x*.18f,z*.18f),
+            Mathf.SmoothStep(0,1,Mathf.InverseLerp(-2,1,SnowDepth(x,z))));
+
     private void BuildNorthRidge()
     {
         var snow=Resources.Load<Material>("RockwellSnow");
         var moss=Resources.Load<Material>("RockwellMoss");
         if(!snow || !moss || !snow.shader.isSupported || !moss.shader.isSupported)return;
-        const int n=81;
         const float cx=-141,cz=186;
+        if (!GameObject.Find("North ridge snow"))
+        {
+        const int n=201;
         var vertices=new Vector3[n*n];
         var surface=new List<int>();
         for(int j=0;j<n;j++)
         for(int i=0;i<n;i++)
         {
-            float x=cx+i-40,z=cz+j-40;
+            float x=cx+i-100,z=cz+j-100;
             int k=j*n+i;
-            float radius=new Vector2((i-40)*.87f,j-40).magnitude;
-            float bank=27+10*Mathf.PerlinNoise(x*.09f,z*.09f);
-            float lift=Mathf.Lerp(.095f,-.5f,Mathf.InverseLerp(bank-4,bank,radius));
+            float lift=SnowLift(x,z);
             vertices[k]=new Vector3(x,FloorHeight(x,z)+lift,z);
-            if(i==0||j==0||radius>bank+1)continue;
+            if(i==0||j==0||SnowDepth(x,z)<-3)continue;
             surface.Add(k-n-1);surface.Add(k-1);surface.Add(k);
             surface.Add(k-n-1);surface.Add(k);surface.Add(k-n);
         }
@@ -375,9 +375,10 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
         var random=new System.Random(489);
         var needles=new List<Vector3>();
         var triangles=new List<int>();
-        for(int i=0;i<64;i++){
-            float angle=i*2.4f, radius=4+23*(float)random.NextDouble();
+        for(int i=0;i<106;i++){
+            float angle=i*2.4f, radius=i<64?4+23*(float)random.NextDouble():30+12*(float)random.NextDouble();
             float x=cx+Mathf.Cos(angle)*radius,z=cz+Mathf.Sin(angle)*radius;
+            if(SnowDepth(x,z)<3)continue;
             Vector3 foot=new Vector3(x,FloorHeight(x,z),z);
             float h=3+4*(float)random.NextDouble();
             for(int tier=0;tier<3;tier++){
@@ -393,10 +394,12 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
         }
         var pines=NewMesh("Snow boughs",needles.ToArray(),new[]{triangles});
         MeshObject("Snow pines",pines,Vector3.zero,Vector3.one,snow);
-        for(int i=0;i<14;i++){
-            bool onRidge=i<9;
-            float x=onRidge?cx+20*Mathf.Cos(i*4):LakeCenter.x+26*Mathf.Cos(i);
-            float z=onRidge?cz+22*Mathf.Sin(i):LakeCenter.z+33*Mathf.Sin(i);
+        }
+        for(int i=0;i<24;i++){
+            bool onRidge=i<9||i>=14;
+            float x=onRidge?cx+(i<9?20:38)*Mathf.Cos(i*4):LakeCenter.x+26*Mathf.Cos(i);
+            float z=onRidge?cz+(i<9?22:36)*Mathf.Sin(i):LakeCenter.z+33*Mathf.Sin(i);
+            if(onRidge && SnowDepth(x,z)<2)continue;
             var stone=Primitive(onRidge?"Snow ledge":"Moss stone",PrimitiveType.Sphere,
                 new Vector3(x,FloorHeight(x,z)-.23f,z),new Vector3(3.2f,1.9f,2.1f),Color.gray,false);
             var renderer=stone.GetComponent<MeshRenderer>();
@@ -498,6 +501,151 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
         root.gameObject.AddComponent<FractureBurn>();
     }
 
+    readonly List<Transform> minnows=new();
+    void StockLake()
+    {
+        for(int i=0;i<15;i++)
+        {
+            var fish=Primitive("Brook minnow",PrimitiveType.Sphere,LakeCenter,
+                new Vector3(.105f,.11f,.38f),i%3==0?new Color(.84f,.52f,.21f):new Color(.24f,.56f,.53f),false).transform;
+            for(int j=-1;j<=1;j+=2)
+            {
+                var fin=Primitive("Forked tail",PrimitiveType.Sphere,LakeCenter+new Vector3(0,j*.034f,-.19f),
+                    new Vector3(.038f,.052f,.14f),new Color(.1f,.26f,.26f),false).transform;
+                fin.rotation=Quaternion.Euler(j*34,0,0);
+                fin.SetParent(fish,true);
+            }
+            minnows.Add(fish);
+        }
+        Swim();
+    }
+
+    void Swim()
+    {
+        for(int i=0;i<minnows.Count;i++)
+        {
+            float angle=Time.time*(.17f+i/5*.03f)+i/5*2.1f+i%5*.116f;
+            float radius=10+i%3*.75f;
+            var dir=new Vector3(-Mathf.Sin(angle),0,Mathf.Cos(angle)*1.32f);
+            var position=origin+LakeCenter+new Vector3(Mathf.Cos(angle)*radius,
+                -.016f+.028f*Mathf.Sin(3*angle+i),Mathf.Sin(angle)*radius*1.32f);
+            minnows[i].SetPositionAndRotation(position,Quaternion.LookRotation(dir)*Quaternion.Euler(0,8*Mathf.Sin(Time.time*9+i),0));
+        }
+    }
+
+    void PeriodBenches()
+    {
+        var station=Resources.Load<GameObject>("RockwellPeriod/StationFurniture");
+        if(!station)return;
+        foreach(var part in station.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if(!part.sharedMesh || !part.name.ToLowerInvariant().Contains("wood bench"))continue;
+            var oak=MakeMaterial(new Color(.45f,.23f,.105f));
+            for(int side=-1;side<=1;side+=2)
+            {
+                var bench=MeshObject("Main Street oak bench",part.sharedMesh,Vector3.zero,Vector3.one,oak);
+                var t=bench.transform;
+                t.rotation=part.transform.rotation;
+                t.localScale=part.transform.lossyScale;
+                var r=bench.GetComponent<Renderer>();
+                if(r.bounds.size.x>r.bounds.size.z)t.Rotate(Vector3.up,90,Space.World);
+                if(side<0)t.Rotate(Vector3.up,180,Space.World);
+                t.localScale*=1.72f/Mathf.Max(.01f,r.bounds.size.z);
+                t.position+=origin+new Vector3(side*4.12f,.1f+r.bounds.extents.y,side>0?-6.65f:3.45f)-r.bounds.center;
+            }
+            break;
+        }
+    }
+
+    bool Farmhouse(Vector2 lot,float grade)
+    {
+        var model=Resources.Load<GameObject>("RockwellPeriod/CapeFarm");
+        if(!model)return false;
+        int first=transform.childCount;
+        var house=Instantiate(model,transform,false);
+        house.name="Painted farmhouse";
+        var parts=house.GetComponentsInChildren<MeshRenderer>();
+        if(parts.Length==0){Destroy(house);return false;}
+        var paint=MakeMaterial(Color.white);
+        paint.mainTexture=Resources.Load<Texture2D>("RockwellPeriod/CapePaint");
+        var bounds=parts[0].bounds;
+        foreach(var part in parts)
+        {
+            bounds.Encapsulate(part.bounds);
+            var slots=part.sharedMaterials;
+            for(int i=0;i<slots.Length;i++)slots[i]=paint;
+            part.sharedMaterials=slots;
+        }
+        var anchor=origin+new Vector3(lot.x,grade,lot.y);
+        float scale=5.2f/Mathf.Max(.01f,bounds.size.x,bounds.size.z);
+        house.transform.position=anchor-(bounds.center-house.transform.position-Vector3.up*bounds.extents.y)*scale;
+        house.transform.localScale*=scale;
+        var size=bounds.size*scale;
+        var center=anchor+Vector3.up*size.y*.5f;
+        var hit=house.AddComponent<BoxCollider>();
+        hit.center=house.transform.InverseTransformPoint(center);
+        var local=house.transform.InverseTransformVector(size*.86f);
+        hit.size=new Vector3(Mathf.Abs(local.x),Mathf.Abs(local.y),Mathf.Abs(local.z));
+        GroupBuilding(first,"Farmhouse building",center-origin,size);
+        return true;
+    }
+
+    public void IndustrialLandmarks(Transform gate,Transform station)
+    {
+        Color steel=new(.26f,.32f,.34f), rust=new(.55f,.21f,.1f), brass=new(.88f,.58f,.24f);
+        if(gate)
+        {
+            // Keep the workshop door and the waiting spot clear.
+            for(int i=0;i<6;i++)
+            {
+                float side=i%2==0?1:-1;
+                Vector3 p=gate.position-origin+new Vector3(side<0?-17:18+i/2*4,0,-5-i/2*10);
+                p.y=FloorHeight(p.x,p.z);
+                float h=8+i*1.63f;
+                for(int tier=0;tier<4;tier++)
+                    Box("Pressed steel",p+Vector3.up*(tier*.89f+.45f),new Vector3(6-tier,.91f,4.2f),tier%2==0?steel:rust)
+                        .transform.rotation=Quaternion.Euler(0,tier*21+i*35,0);
+                Box("Welded column",p+Vector3.up*h*.5f,new Vector3(.55f,h,.65f),rust);
+                for(int k=0;k<3;k++)
+                {
+                    var joint=p+Vector3.up*(h-2*k);
+                    var rot=Quaternion.Euler(0,i*35+k*50,24+k*21);
+                    Box("Mobile spar",joint,new Vector3(7,.25f,.31f),steel).transform.rotation=rot;
+                    for(int j=-1;j<=1;j+=2)
+                    {
+                        var hub=joint+rot*Vector3.right*(3.28f*j);
+                        Primitive("Salvaged flywheel",PrimitiveType.Cylinder,hub,new Vector3(1.7f,.17f,1.7f),j>0?rust:brass,false)
+                            .transform.rotation=rot*Quaternion.Euler(90,0,0);
+                        Box("Axle pin",hub,new Vector3(.36f,.36f,.7f),steel).transform.rotation=rot;
+                    }
+                }
+            }
+        }
+        OuterWorks(gate,station);
+        if(!station)return;
+        var basePoint=station.position-origin;
+        for(int side=-1;side<=1;side+=2)
+        {
+            var tower=basePoint+new Vector3(side*9,0,6);
+            for(int j=-1;j<=1;j+=2)
+                Box("Switchyard gantry",tower+new Vector3(j*2,5,0),new Vector3(.32f,11,.35f),steel);
+            for(int n=0;n<5;n++)
+            {
+                var at=tower+Vector3.up*(n*2+1);
+                Box("Truss brace",at,new Vector3(4.5f,.14f,.22f),steel).transform.rotation=Quaternion.Euler(0,0,n%2==0?26:-26);
+            }
+            Box("Transmission crossarm",tower+Vector3.up*10,new Vector3(7,.37f,.52f),steel);
+            for(int n=-1;n<=1;n++)
+            {
+                var at=tower+Vector3.right*n*2.1f;
+                Primitive("Transformer tank",PrimitiveType.Cylinder,at+new Vector3(0,2,2),new Vector3(1.9f,2,1.9f),steel,false);
+                for(int k=0;k<4;k++)
+                    Primitive("Porcelain bushing",PrimitiveType.Cylinder,at+Vector3.up*(10.3f+k*.25f),new Vector3(.61f,.09f,.61f),Cream,false);
+            }
+        }
+        Box("Transmission cable",basePoint+new Vector3(0,11.06f,6),new Vector3(22.2f,.055f,.055f),Ink);
+    }
+
     private void BuildStreet()
     {
         roof = NewMesh("Gable roof module", new[] {
@@ -506,7 +654,7 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
         }, new[] { new List<int>{0,2,1,3,4,5,0,3,5,0,5,2,1,2,5,1,5,4} });
         var colors = new[] {new Color(.72f,.41f,.25f),new Color(.56f,.62f,.60f),
             new Color(.73f,.62f,.40f),new Color(.51f,.42f,.44f)};
-        var shops = new[] {"HARBOR PHARMACY", "LARK DINER", "COASTAL HARDWARE", "RECORD SHOP",
+        var shops = new[] {"HARBOR PHARMACY", "ANNIE'S DINER", "COASTAL HARDWARE", "RECORD SHOP",
             "POST OFFICE", "BAKERY", "BARBER", "GENERAL STORE"};
         for (int sideIndex = 0; sideIndex < 2; sideIndex++)
         {
@@ -520,7 +668,7 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
                 string shop = shops[sideIndex*4+i];
                 Shop(shop,side,z,colors[(i+sideIndex)%colors.Length],i);
                 GroupBuilding(first,shop+" building",new Vector3(side*8.46f,2.8f,z),new Vector3(5.8f,5.6f,8.75f));
-                StreetLamp(new Vector3(side*3.86f,0f,z-3f),side);
+                Curbside(side,z,i);
             }
         }
         var roofMaterial = MakeMaterial(new Color(.31f,.30f,.33f));
@@ -540,6 +688,7 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
                 var center=origin+new Vector3(lot.x,grade+2.5f,lot.y);
                 if(Physics.CheckBox(center,new Vector3(3.2f,1.9f,3.8f),Quaternion.identity,
                     Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))continue;
+                if(i%4==0 && Farmhouse(lot,grade))continue;
                 Cottage(lot.x,lot.y,colors[(i+i/3)%colors.Length],roofMaterial);
             }
         }
@@ -571,20 +720,42 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
         {
             float depth = grade - bottom + .2f;
             var footing = Box("Stone foundation", new Vector3(x,grade-depth*.5f,z),
-                new Vector3(4.5f,depth,5.2f),new Color(.27f,.26f,.24f),true);
+                new Vector3(4.42f,depth,5.12f),new Color(.27f,.26f,.24f),true);
             footing.transform.SetParent(cottage,true);
         }
         var walls = Box("Cottage walls",new Vector3(x,grade+1.08f,z),new Vector3(4.5f,3.44f,5.2f),wall,true);
         var roofPart = MeshObject("Cape cottage roof",roof,new Vector3(x,grade+2.8f,z),
             new Vector3(4.9f,1.3f,5.5f),roofMaterial);
-        var window = Glaze("Cottage window",new Vector3(x-2.27f,grade+1.62f,z),new Vector3(.1f,.86f,1.15f));
+        var details=new List<Renderer>();
+        void Detail(GameObject part)
+        {
+            part.transform.SetParent(cottage,true);
+            details.Add(part.GetComponent<Renderer>());
+        }
+        foreach(int side in new[]{-1,1})
+        {
+            for(int pane=-1;pane<=1;pane+=2)
+            {
+                var at=new Vector3(x+side*2.26f,grade+1.6f,z+pane*1.52f);
+                Detail(Box("Painted casing",at,new Vector3(.12f,1.42f,1.12f),Cream));
+                Detail(Glaze("Cottage sash",at+Vector3.right*(side*.075f),new Vector3(.07f,1.19f,.92f)).gameObject);
+                Detail(Box("Sash rail",at+Vector3.right*(side*.12f),new Vector3(.045f,.075f,.96f),Cream));
+            }
+            Detail(Glaze("Gable window",new Vector3(x,grade+1.71f,z+side*2.62f),
+                new Vector3(1.42f,1.12f,.09f)).gameObject);
+        }
+        Detail(Box("Front door",new Vector3(x-2.29f,grade+1.09f,z),new Vector3(.11f,2.18f,1.03f),Ink));
+        Detail(Box("Porch canopy",new Vector3(x-2.57f,grade+2.35f,z),new Vector3(.83f,.15f,1.66f),Cream));
+        Detail(Box("Chimney",new Vector3(x+1.22f,grade+3.54f,z+1.29f),new Vector3(.56f,1.69f,.54f),
+            new Color(.52f,.22f,.13f)));
         walls.transform.SetParent(cottage,true);
         roofPart.transform.SetParent(cottage,true);
-        window.transform.SetParent(cottage,true);
+
         var skin = new Renderer[]{walls.GetComponent<Renderer>(),roofPart.GetComponent<Renderer>()};
         var lod = cottage.gameObject.AddComponent<LODGroup>();
+        details.AddRange(skin);
         lod.SetLODs(new[] {
-            new LOD(.13f,new[]{skin[0],skin[1],window}),
+            new LOD(.042f,details.ToArray()),
             new LOD(.012f,skin)
         });
         lod.RecalculateBounds();
@@ -594,11 +765,48 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
     private void Shop(string sign,int side,float z,Color paint,int index)
     {
         float wall = side * 5.57f;
-        float height = index % 3 == 0 ? 6.1f : 5.25f;
-        Box(sign,new Vector3(side*8.46f,height*.5f,z),new Vector3(5.78f,height,8.75f),paint,true);
+        bool gable = index==1 || (index==3 && side>0);
+        bool cinema = index==3 && side<0;
+        bool brick = index==2 || (index==0 && side>0);
+        float height = brick ? 8.7f : cinema ? 7.3f : gable ? 5.7f : 6.45f;
+        paint = gable ? (side<0 ? new Color(.26f,.51f,.61f) : new Color(.51f,.61f,.41f))
+            : brick ? (side<0 ? new Color(.48f,.24f,.21f) : new Color(.65f,.31f,.23f))
+            : cinema ? new Color(.34f,.45f,.34f) : new Color(.83f,.56f,.31f);
+        Color trim = new Color(.96f,.83f,.61f);
+        Color red = new Color(.68f,.18f,.13f);
+        if (cinema) sign="ROCKWELL  -  CINEMA";
+        var shell=Box(sign,new Vector3(side*8.46f,height*.5f,z),new Vector3(5.78f,height,8.75f),paint,true);
+        // Include projecting shop trim in the existing destructible wall collider.
+        var barrier=shell.GetComponent<BoxCollider>();
+        float frontage=side<0 && index==1?.20f:.40f;
+        barrier.size+=Vector3.right*(frontage/5.78f);
+        barrier.center-=Vector3.right*(side*frontage/11.56f);
         Box("Cornice",new Vector3(side*8.46f,height-.16f,z),new Vector3(5.99f,.29f,8.98f),Cream);
-        if (index % 2 == 0)
-            MeshObject("Street gable",roof,new Vector3(side*8.46f,height,z),new Vector3(5.92f,1.25f,9f),MakeMaterial(Ink));
+        if (gable)
+        {
+            var peak = MeshObject("Clapboard gable",roof,new Vector3(side*8.46f,height,z),
+                new Vector3(8.76f,2.95f,5.84f),MakeMaterial(paint));
+            peak.transform.rotation=Quaternion.Euler(0,90,0);
+            for (int s=-1;s<=1;s+=2)
+            {
+                var slope=Box("Slate rake",new Vector3(side*8.46f,height+1.48f,z+s*2.23f),
+                    new Vector3(6.32f,.22f,5.63f),Ink);
+                slope.transform.rotation=Quaternion.Euler(s*34,0,0);
+                Facade("Attic surround",wall,side,z+s*.52f,height+.91f,.79f,1.24f,trim,.08f);
+                Glaze("Attic light",new Vector3(wall-side*.15f,height+.91f,z+s*.52f),new Vector3(.06f,1,.57f));
+            }
+            for(int j=1;j<=9;j++)
+                Facade("Siding",wall,side,z,height+j*.27f,8.7f-j*.79f,.035f,paint*.77f,.04f);
+        }
+        else
+        {
+            Box("Overhanging cap",new Vector3(side*8.46f,height+.13f,z),new Vector3(6.28f,.22f,9.12f),Ink);
+            Facade("Frieze",wall,side,z,height-.52f,8.7f,.17f,trim,.14f);
+            for(int j=-5;j<=5;j++)
+                Box("Cornice bracket",new Vector3(wall-side*.14f,height-.26f,z+j*.79f),new Vector3(.32f,.4f,.16f),Ink);
+        }
+        Box("Brick stack",new Vector3(side*9.85f,height+.65f,z+2.6f),new Vector3(.68f,2.3f,.77f),red);
+        Box("Chimney cap",new Vector3(side*9.85f,height+1.81f,z+2.6f),new Vector3(.82f,.19f,.92f),Ink);
         Facade("Shop fascia",wall,side,z,2.85f,7.9f,.62f,Ink,.07f);
         for (int pane=-1;pane<=1;pane++)
         {
@@ -606,28 +814,65 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
             Facade("Window frame",wall,side,center,1.29f,2.05f,1.86f,Cream,.058f);
             Glaze("Storefront glass",new Vector3(wall-side*.12f,1.29f,center),new Vector3(.1f,1.64f,1.85f));
             Facade("Window sash",wall,side,center,1.38f,.06f,1.53f,Cream,.175f);
-            Facade("Upper sash frame",wall,side,center,height-1.6f,1.53f,1.35f,Cream,.06f);
-            Glaze("Upper glazing",new Vector3(wall-side*.12f,height-1.61f,center),new Vector3(.1f,1.13f,1.32f));
+            int floors=brick ? 2 : 1;
+            for(int level=0;level<floors;level++)
+            {
+                float y=height-(gable?1.39f:1.84f)-level*2.32f;
+                Facade("Upper sash frame",wall,side,center,y,1.36f,1.83f,trim,.06f);
+                Glaze("Upper glazing",new Vector3(wall-side*.12f,y,center),new Vector3(.1f,1.58f,1.13f));
+                Facade("Meeting rail",wall,side,center,y,1.21f,.075f,trim,.19f);
+                Facade("Stone sill",wall,side,center,y-.91f,1.56f,.13f,trim,.19f);
+            }
         }
-        for (int stripe=0;stripe<9;stripe++)
-            Box("Striped shop awning",new Vector3(wall-side*.37f,2.37f,z+(stripe-4)*.85f),
-                new Vector3(.84f,.12f,.85f),stripe%2==0?Cream:paint);
+        ShopDetails(side,index,z);
+        if (sign == "ANNIE'S DINER")
+        {
+            var front = Resources.Load<GameObject>("AnniesFront");
+            if (front)
+            {
+                var shop = Instantiate(front, origin + new Vector3(wall,.10f,z), Quaternion.Euler(0,-90,0), transform);
+                gameObject.AddComponent<AnnieDiner>().Bind(shop.transform.Find("Entrance"));
+                return;
+            }
+        }
+        if(cinema)
+        {
+            Box("Marquee",new Vector3(wall-side*.92f,2.87f,z),new Vector3(1.9f,.84f,7.92f),Ink);
+            foreach(float y in new[]{2.42f,3.32f})
+                Box("Marquee piping",new Vector3(wall-side*.95f,y,z),new Vector3(2,.13f,8.12f),red);
+            for(int j=-7;j<=7;j++)
+                Glaze("Marquee bulb",new Vector3(wall-side*1.98f,2.43f,z+j*.51f),Vector3.one*.095f);
+            Box("Blade sign",new Vector3(wall-side*.75f,5.27f,z-3.48f),new Vector3(1.42f,4.27f,.32f),red);
+            for(int j=0;j<6;j++)
+                Facade("Blade light",wall,side,z-3.48f,3.74f+j*.61f,.21f,.25f,trim,1.5f);
+        }
+        else for (int stripe=0;stripe<13;stripe++)
+        {
+            float at=z+(stripe-6)*.59f;
+            Color canvas=stripe%2==0?trim:(gable?new Color(.16f,.38f,.46f):red);
+            var shade=Box("Striped shop awning",new Vector3(wall-side*.54f,2.35f,at),
+                new Vector3(1.16f,.09f,.59f),canvas);
+            shade.transform.rotation=Quaternion.Euler(0,0,side*21);
+            Facade("Valance",wall,side,at,2.04f,.59f,.24f,canvas,1.07f);
+        }
         if (index % 2 == 0)
             windowLights.Add(PointLight("Storefront spill",new Vector3(wall-side*.53f,1.55f,z),
                 new Color(1f,.70f,.42f),4.3f,.025f));
         if (!lettering) return;
         var label = new GameObject("Shop sign").AddComponent<TextMeshPro>();
         label.transform.SetParent(transform,false);
-        label.transform.SetPositionAndRotation(origin+new Vector3(wall-side*.17f,2.86f,z),
+        label.transform.SetPositionAndRotation(origin+new Vector3(wall-side*(cinema?1.91f:.17f),2.86f,z),
             Quaternion.LookRotation(Vector3.right*side));
-        label.text=sign;
+        bool drugstore=side<0 && index==0;
+        if(drugstore)label.transform.position+=Vector3.right*.105f;
+        label.text=drugstore?"EDDIE'S   PHARMACY":sign;
         ComicType.Apply(label);
         label.alignment=TextAlignmentOptions.Center;
         label.rectTransform.sizeDelta=new Vector2(7.5f,.62f);
         label.enableAutoSizing=true;
         label.fontSizeMin=2.2f;
         label.fontSizeMax=4.4f;
-        label.color=Cream;
+        label.color=drugstore?new Color(.65f,.14f,.07f):Cream;
         label.GetComponent<MeshRenderer>().enabled=false;
         signs.Add(label);
     }
@@ -646,13 +891,9 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
     private void BuildLighthouse()
     {
         int first = transform.childCount;
-        const float z = 36f;
-        float x = Shore(z) + 16f;
-        float floor = FloorHeight(x,z);
-        var site = new Vector3(x,SeaLevel - 3.2f,z);
-        float baseHeight = site.y - floor + 1.8f;
-        BlockCylinder("Submerged foundation",new Vector3(x, floor - 1.5f + baseHeight * .5f,z),
-            new Vector3(4.4f,baseHeight * .5f,4.4f),Ink,true);
+        const float z=61f;
+        const float x=102f;
+        var site=new Vector3(x,FloorHeight(x,z),z);
         LighthouseLandmark = new GameObject("Lighthouse landmark").transform;
         LighthouseLandmark.SetParent(transform,false);
         LighthouseLandmark.position=origin+site+Vector3.up*8.15f;
@@ -718,13 +959,6 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
     private void Facade(string name,float wall,int side,float z,float y,float width,float height,Color tint,float depth) =>
         Box(name,new Vector3(wall-side*depth,y,z),new Vector3(.1f,height,width),tint);
 
-    private void StreetLamp(Vector3 foot,int side)
-    {
-        Box("Street lamp post",foot+Vector3.up*1.63f,new Vector3(.12f,3.26f,.12f),Ink);
-        Box("Lamp arm",foot+new Vector3(-side*.21f,3.21f,0),new Vector3(.52f,.12f,.14f),Ink);
-        Box("Lamp lens",foot+new Vector3(-side*.46f,3.09f,0),new Vector3(.28f,.18f,.24f),Cream);
-    }
-
     private Material MakeMaterial(Color color)
     {
         var material=new Material(architecture);
@@ -777,7 +1011,9 @@ public sealed class RockwellCoastalScenery : MonoBehaviour
 
     private void OnDestroy()
     {
+        RestoreBay();
         if (activeCoast == this) activeCoast = null;
+        if(enamel)Destroy(enamel);
         foreach (var mesh in meshes) Destroy(mesh);
         foreach (var material in materials) Destroy(material);
     }

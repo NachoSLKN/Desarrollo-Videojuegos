@@ -815,9 +815,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeanUpgradePreview
   armorModel: {fileID: 919132149155446097, guid: 7afef3fb421b6134aacaf7d015b3e7b2, type: 3}
+  idleSource: {fileID: 8140313207857338996, guid: 44cfc2f8988780e42801fbb1d8c1da96, type: 3}
   normal: {fileID: 543150377}
   war: {fileID: 1531305932}
   degreesPerSecond: 18
+  hogarth: {fileID: 3237737340932095913, guid: 70b79cdba557fca49a2cdede600f88be, type: 3}
+  hero: {fileID: 11400000, guid: c91bb23bdebe01b4c9a021949ecf9c28, type: 2}
 --- !u!1 &210668633
 GameObject:
   m_ObjectHideFlags: 0
@@ -11642,6 +11645,7 @@ MonoBehaviour:
   equip: {fileID: 352413653}
   select: {fileID: 1053288335}
   preview: {fileID: 197828188}
+  screen: {fileID: 979425715}
 --- !u!1 &2140006096
 GameObject:
   m_ObjectHideFlags: 0

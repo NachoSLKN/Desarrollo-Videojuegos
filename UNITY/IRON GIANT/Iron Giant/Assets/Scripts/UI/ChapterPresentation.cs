@@ -2,7 +2,7 @@
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-public sealed class ChapterPresentation : MonoBehaviour
+public sealed partial class ChapterPresentation : MonoBehaviour
 {
     [SerializeField] private ForestChapter forest;
     [SerializeField] private RockwellPlayerRig rockwell;
@@ -10,6 +10,8 @@ public sealed class ChapterPresentation : MonoBehaviour
     [SerializeField] private Texture2D hogarthPortrait, giantPortrait;
 
     private RawImage portrait;
+    private BookPortrait bookPortrait;
+    private BookGiantSkin bookSkin;
     public Canvas Overlay { get; private set; }
     private bool rockwellPaused;
     private float previousScale;
@@ -41,19 +43,32 @@ public sealed class ChapterPresentation : MonoBehaviour
         tile.anchoredPosition = new Vector2(20, -20);
         portrait.raycastTarget = false;
         portrait.texture = hogarthPortrait;
+        bookPortrait=new GameObject("Book Giant portrait",typeof(RectTransform)).AddComponent<BookPortrait>();
+        bookPortrait.transform.SetParent(overlay.transform,false);
+        var icon=bookPortrait.rectTransform;
+        icon.anchorMin=icon.anchorMax=icon.pivot=tile.pivot;
+        icon.anchoredPosition=tile.anchoredPosition;
+        icon.sizeDelta=tile.sizeDelta;
+        bookPortrait.raycastTarget=false;
+        bookPortrait.texture=Resources.Load<Texture2D>("BookGiantPortrait");
+        bookPortrait.enabled=false;
     }
 
     private void Update()
     {
-        if (rockwell && !rockwell.IsCinematic && !SeaPrologue.Active && (!dayNight || !dayNight.IsTransitioning) &&
+        if (!LoadoutWheel.BlocksPause && rockwell && !rockwell.IsCinematic && !SeaPrologue.Active && (!dayNight || !dayNight.IsTransitioning) &&
             GameControls.PausePressed && (!rockwellPaused || !panel.Back()))
             SetPaused(!rockwellPaused);
     }
 
     private void LateUpdate()
     {
+        PartnerUI();
         portrait.texture = !rockwell || rockwell.IsHogarth ? hogarthPortrait : giantPortrait;
-        portrait.enabled = !Paused && portrait.texture;
+        if(rockwell && rockwell.Giant && !bookSkin)bookSkin=rockwell.Giant.GetComponent<BookGiantSkin>();
+        bool useBook=bookPortrait.texture && rockwell && !rockwell.IsHogarth && bookSkin && bookSkin.Wearing;
+        bookPortrait.enabled=!Paused && useBook;
+        portrait.enabled = !Paused && !useBook && portrait.texture;
     }
 
     private void SetPaused(bool pause)
@@ -91,6 +106,7 @@ public sealed class ChapterPresentation : MonoBehaviour
 
     private void OnDisable()
     {
+        if(balloon)balloon.gameObject.SetActive(false);
         if (rockwellPaused) SetPaused(false);
     }
 }
