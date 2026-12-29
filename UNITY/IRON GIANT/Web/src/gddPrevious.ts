@@ -61,7 +61,8 @@ export const chapters:Chapter[] = [
    'La fuente ya se utiliza en los títulos de esta web y se seguirá aplicando a los elementos gráficos donde mantenga una buena legibilidad.'
   ]},
   {id:'animacion',title:'Animación y movimiento',paragraphs:[
-   'El Gigante dispone de movimiento y vuelo. Las animaciones todavía necesitan trabajo y se seguirán ajustando.'
+   'El Gigante dispone de movimiento y vuelo. Las animaciones todavía necesitan trabajo y se seguirán ajustando.',
+   'Para el rigging de los personajes civiles de Rockwell se utiliza Adobe Mixamo Auto-Rigger: se prepara el modelo en pose T y se posicionan los marcadores anatómicos antes de generar el esqueleto. La captura documenta esta fase; la integración en Unity se apoya en Codex y herramientas de línea de comandos.'
   ]},
   {id:'vfx',title:'Efectos visuales',paragraphs:[
    'Se han probado rayos oculares y feedback gráfico de cómic dentro del gameplay.',

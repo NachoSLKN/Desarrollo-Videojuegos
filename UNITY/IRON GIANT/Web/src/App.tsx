@@ -17,6 +17,7 @@ import screwImage from './assets/gdd/screw.png'
 import crashImage from './assets/gdd/crash.png'
 import shaderFlatKitDemo from './assets/gdd/shader-flatkit-demo.png'
 import splashComicV01 from './assets/gdd/splash-comic-v01.png'
+import mixamoCivilRigging from './assets/gdd/mixamo-civil-rigging.png'
 
 type Page = 'inicio'|'documentacion'|'arte'|'desarrollo'
 const nav: {id:Page;label:string}[]=[{id:'inicio',label:'Inicio'},{id:'documentacion',label:'Documentación'},{id:'arte',label:'Dirección artística'},{id:'desarrollo',label:'Desarrollo'}]
@@ -68,6 +69,14 @@ function SectionBody({s}:{s:Section}){return <>
     <div className="media-single">
       <img src={shaderFlatKitDemo} alt="Aplicación de Flat Kit: Toon Shading and Water en el Gigante"/>
     </div>
+  </>}
+
+  {s.id==='animacion'&&<>
+    <div className="media-title">RIGGING DE PERSONAJES CIVILES / MIXAMO</div>
+    <figure className="media-single">
+      <img src={mixamoCivilRigging} alt="Personaje civil en pose T con marcadores de auto-rigging de Mixamo"/>
+      <small>Auto-Rigger de Adobe Mixamo: colocación de marcadores sobre el modelo antes de generar el esqueleto.</small>
+    </figure>
   </>}
 
   {s.id==='mapa'&&<>
