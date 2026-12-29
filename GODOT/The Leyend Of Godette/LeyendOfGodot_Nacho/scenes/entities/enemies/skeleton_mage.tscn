@@ -56,14 +56,13 @@ script = ExtResource("2_8053y")
 
 [node name="skin" parent="." index="0" unique_id=1714697404 instance=ExtResource("2_a37h4")]
 
-[node name="BoneAttachment3D" type="BoneAttachment3D" parent="skin/Rig/Skeleton3D" parent_id_path=PackedInt32Array(1714697404, 1261324118) index="9" unique_id=556754785]
-transform = Transform3D(-0.999999, 4.6839318e-07, 4.573103e-07, 3.9779994e-07, -5.8875344e-07, 0.99999946, 3.9761645e-07, 0.99999946, 5.358822e-07, -0.8831323, 1.0492611, -7.275953e-07)
+[node name="BoneAttachment3D" type="BoneAttachment3D" parent="skin/Rig/Skeleton3D" parent_id_path=PackedInt32Array(1714697404, 1809739752) index="9" unique_id=556754785]
 bone_name = "handslot.r"
 bone_idx = 13
 
 [node name="wand2" parent="skin/Rig/Skeleton3D/BoneAttachment3D" index="0" unique_id=357969815 instance=ExtResource("3_8053y")]
 
-[node name="wand" parent="skin/Rig/Skeleton3D/BoneAttachment3D/wand2" index="0" unique_id=1743834518]
+[node name="wand" parent="skin/Rig/Skeleton3D/BoneAttachment3D/wand2" index="0" unique_id=1971909929]
 surface_material_override/0 = SubResource("StandardMaterial3D_04b2v")
 
 [node name="CollisionShape3D" parent="." index="1" unique_id=974490748]
@@ -77,6 +76,7 @@ anim_player = NodePath("../skin/AnimationPlayer")
 parameters/AttackOneShot/active = false
 parameters/AttackOneShot/internal_active = false
 parameters/AttackOneShot/request = 0
+parameters/AttackOneShot/observer = null
 
 [node name="AttackTimer" parent="Timers" parent_id_path=PackedInt32Array(1303328847) index="0" unique_id=2021180817]
 wait_time = 2.0

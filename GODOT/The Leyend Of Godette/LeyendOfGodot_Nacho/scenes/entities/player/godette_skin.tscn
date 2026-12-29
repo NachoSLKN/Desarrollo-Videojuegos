@@ -129,7 +129,7 @@ node_connections = [&"output", 0, &"ExtraOneShot", &"AttackOneShot", 0, &"Shield
 [node name="GodetteSkin" unique_id=333586939 instance=ExtResource("1_ajt42")]
 script = ExtResource("2_2vk48")
 
-[node name="Skeleton3D" parent="Rig" parent_id_path=PackedInt32Array(1670593207) index="0" unique_id=509068421]
+[node name="Skeleton3D" parent="Rig" parent_id_path=PackedInt32Array(1060396444) index="0" unique_id=2037213566]
 bones/1/position = Vector3(0, 0.39206383, 0)
 bones/1/rotation = Quaternion(-1.11122625e-10, 0.043157753, 2.5724098e-09, 0.9990683)
 bones/1/scale = Vector3(0.99999994, 1, 0.99999994)
@@ -215,28 +215,26 @@ bones/40/position = Vector3(-0.5108437, 0.78831214, 0.059736922)
 bones/40/rotation = Quaternion(-0.7582528, -1.527369e-07, 0.65196073, -1.1175871e-08)
 bones/40/scale = Vector3(1, 1.0000001, 1)
 
-[node name="Godette_Head" parent="Rig/Skeleton3D" index="3" unique_id=469937840]
+[node name="Godette_Head" parent="Rig/Skeleton3D" index="3" unique_id=844182099]
 surface_material_override/0 = SubResource("StandardMaterial3D_p240l")
 
 [node name="RightHandSlot" type="BoneAttachment3D" parent="Rig/Skeleton3D" index="6" unique_id=905953943]
-transform = Transform3D(5.4387374e-07, -0.14989409, -0.9887016, -0.99999875, 2.3841845e-07, 1.5356464e-07, -2.851514e-07, 0.98870134, -0.14989468, -0.49106073, 0.64102995, 0.106595494)
 bone_name = "handslot.r"
 bone_idx = 13
 
 [node name="sword_1handed2" parent="Rig/Skeleton3D/RightHandSlot" index="0" unique_id=1341189426 instance=ExtResource("3_asomj")]
 visible = false
 
-[node name="sword_1handed" parent="Rig/Skeleton3D/RightHandSlot/sword_1handed2" index="0" unique_id=1103215087]
+[node name="sword_1handed" parent="Rig/Skeleton3D/RightHandSlot/sword_1handed2" index="0" unique_id=1345439886]
 material_override = SubResource("StandardMaterial3D_xjw0u")
 surface_material_override/0 = SubResource("StandardMaterial3D_w65gf")
 
 [node name="wand2" parent="Rig/Skeleton3D/RightHandSlot" index="1" unique_id=357969815 instance=ExtResource("5_w65gf")]
 
-[node name="wand" parent="Rig/Skeleton3D/RightHandSlot/wand2" index="0" unique_id=1743834518]
+[node name="wand" parent="Rig/Skeleton3D/RightHandSlot/wand2" index="0" unique_id=1971909929]
 material_override = SubResource("StandardMaterial3D_pg4gy")
 
 [node name="LeftHandSlot" type="BoneAttachment3D" parent="Rig/Skeleton3D" index="7" unique_id=1295542672]
-transform = Transform3D(2.6229458e-07, 0.26286277, 0.9648328, 0.99999857, 2.9802164e-08, 6.0059955e-07, 4.3752277e-07, 0.9648324, -0.2628633, 0.5077679, 0.63670534, -0.018521108)
 bone_name = "handslot.l"
 bone_idx = 8
 
@@ -249,10 +247,12 @@ anim_player = NodePath("../AnimationPlayer")
 parameters/AttackOneShot/active = false
 parameters/AttackOneShot/internal_active = false
 parameters/AttackOneShot/request = 0
+parameters/AttackOneShot/observer = null
 parameters/ShieldBlend/blend_amount = 0.0
 parameters/ExtraOneShot/active = false
 parameters/ExtraOneShot/internal_active = false
 parameters/ExtraOneShot/request = 0
+parameters/ExtraOneShot/observer = null
 
 [node name="SecondAttackTimer" type="Timer" parent="." index="3" unique_id=594047079]
 wait_time = 0.5

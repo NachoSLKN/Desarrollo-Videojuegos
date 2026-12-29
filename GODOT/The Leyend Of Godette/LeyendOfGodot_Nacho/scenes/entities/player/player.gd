@@ -1,42 +1,46 @@
 extends CharacterBody3D
 
-
 @export var base_speed := 4.0
-@onready var camera = $CameraController/Camera3D
+@onready var skin = $GodetteSkin
+var sword := true
+var mouse_released := false
+var state := ""
 
+func _ready() -> void:
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    skin.switch_weapon(sword)
 
-var movement_input = Vector2.ZERO
-
-func _physics_process(_delta:float) -> void:
-	movement_input = Input.get_vector("left", "right", "forward", "backward").rotated(-camera.global_rotation.y) #Esta variable nos indica la dirección hacia donde miramos
-	print(movement_input)
-	velocity = Vector3(movement_input.x,0,movement_input.y) * base_speed 
-	move_and_slide()
-	
-	
-
-
-
-#const SPEED = 5.0
-#const JUMP_VELOCITY = 4.5
-#func _physics_process(delta: float) -> void:
-	## Add the gravity.
-	#if not is_on_floor():
-		#velocity += get_gravity() * delta
-#
-	## Handle jump.
-	#if Input.is_action_just_pressed("ui_accept") and is_on_floor():
-		#velocity.y = JUMP_VELOCITY
-#
-	## Get the input direction and handle the movement/deceleration.
-	## As good practice, you should replace UI actions with custom gameplay actions.
-	#var input_dir := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	#var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	#if direction:
-		#velocity.x = direction.x * SPEED
-		#velocity.z = direction.z * SPEED
-	#else:
-		#velocity.x = move_toward(velocity.x, 0, SPEED)
-		#velocity.z = move_toward(velocity.z, 0, SPEED)
-#
-	#move_and_slide()
+func _physics_process(delta: float) -> void:
+    if Input.is_action_just_pressed("ui_cancel"):
+        mouse_released = true
+        Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    elif Input.is_action_just_pressed("ability"):
+        if mouse_released:
+            mouse_released = false
+            Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+        elif not skin.attacking and not Input.is_action_pressed("block"):
+            if sword:
+                skin.attack()
+            else:
+                skin.cast_spell()
+    if Input.is_action_just_pressed("switch weapon") and not skin.attacking:
+        sword = not sword
+        skin.switch_weapon(sword)
+    if Input.is_action_just_pressed("block") or Input.is_action_just_released("block"):
+        skin.defend(Input.is_action_pressed("block"))
+    var direction := Input.get_vector("left", "right", "forward", "backward").rotated(-$CameraController.rotation.y)
+    var speed := base_speed * (1.7 if Input.is_action_pressed("run") else 1.0)
+    velocity.x = direction.x * speed
+    velocity.z = direction.y * speed
+    if direction.length_squared() > 0.001:
+        skin.rotation.y = rotate_toward(skin.rotation.y, atan2(direction.x, direction.y), delta * 14.0)
+    if not is_on_floor():
+        velocity += get_gravity() * delta
+    elif Input.is_action_just_pressed("jump"):
+        velocity.y = 6.0
+    move_and_slide()
+    var next := "Jump" if not is_on_floor() else ("Running" if direction else "Idle")
+    if state != next:
+        state = next
+        skin.set_move_state(state)
+    RenderingServer.global_shader_parameter_set("player_position", global_position)

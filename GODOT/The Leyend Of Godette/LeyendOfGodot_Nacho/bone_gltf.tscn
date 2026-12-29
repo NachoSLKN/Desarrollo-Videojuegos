@@ -7,5 +7,5 @@ albedo_color = Color(0, 0.3882353, 1, 1)
 
 [node name="bone_gltf" unique_id=1746016831 instance=ExtResource("1_r7ak3")]
 
-[node name="bone" parent="." index="0" unique_id=5263867]
+[node name="bone" parent="." index="0" unique_id=490180141]
 surface_material_override/0 = SubResource("StandardMaterial3D_635qg")

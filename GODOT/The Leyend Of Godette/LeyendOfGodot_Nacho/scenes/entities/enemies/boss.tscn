@@ -76,7 +76,7 @@ shape = SubResource("CapsuleShape3D_uu705")
 [node name="skin" parent="." index="1" unique_id=1149780155 instance=ExtResource("2_uu705")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -1.13, 1.495, 0)
 
-[node name="Skeleton3D" parent="skin/Rig" parent_id_path=PackedInt32Array(1149780155, 642052737) index="0" unique_id=572571515]
+[node name="Skeleton3D" parent="skin/Rig" parent_id_path=PackedInt32Array(1149780155, 863530365) index="0" unique_id=1795612135]
 bones/1/position = Vector3(0.008410764, 0.37496126, 1.2184853e-10)
 bones/2/rotation = Quaternion(-0.060599465, -0.13028215, -0.007978079, 0.9895912)
 bones/3/rotation = Quaternion(0.005920572, 0.00019356914, -0.0015745586, 0.9999813)
@@ -126,14 +126,8 @@ bones/41/rotation = Quaternion(-0.7071068, -7.279511e-08, -7.279509e-08, 0.70710
 bones/42/position = Vector3(-0.3399454, 0.8241731, 0.2777799)
 bones/42/rotation = Quaternion(-0.32392263, 0.22463657, 0.90596414, -0.15440741)
 
-[node name="Nagonford_Axe" parent="skin/Rig/Skeleton3D" index="0" unique_id=84246199]
-transform = Transform3D(0.21504876, 0.77158535, 0.5986726, 0.6162329, 0.36835968, -0.6961083, -0.7576338, 0.51861924, -0.39626163, -0.28405225, 0.6892949, 0.35149562)
-
-[node name="Nagonford_Axe" parent="skin/Rig/Skeleton3D/Nagonford_Axe" index="0" unique_id=914489035]
+[node name="Nagonford_Axe" parent="skin/Rig/Skeleton3D/Nagonford_Axe" parent_id_path=PackedInt32Array(1149780155, 36044728) index="0" unique_id=1061935220]
 transform = Transform3D(1, 0, 0, 0, 0.90630776, -0.42261827, 0, 0.42261827, 0.90630776, 0, 0, 0)
-
-[node name="Nagonford_Cape" parent="skin/Rig/Skeleton3D" index="1" unique_id=2044973469]
-transform = Transform3D(0.9659259, 0.031580124, -0.25688517, -0.0031727813, 0.9938982, 0.11025456, 0.2587996, -0.105682686, 0.9601323, 0.027919859, 1.1808853, -0.06990636)
 
 [node name="AnimationTree" parent="." index="2" unique_id=431243754]
 root_node = NodePath("../skin")
@@ -142,6 +136,7 @@ anim_player = NodePath("../skin/AnimationPlayer")
 parameters/AttackOneShot/active = false
 parameters/AttackOneShot/internal_active = false
 parameters/AttackOneShot/request = 0
+parameters/AttackOneShot/observer = null
 parameters/TimeScale/scale = 0.5
 parameters/SpinBlend/blend_amount = 0.0
 
@@ -149,7 +144,7 @@ parameters/SpinBlend/blend_amount = 0.0
 wait_time = 5.0
 autostart = true
 
-[node name="Area3D" type="Area3D" parent="." index="5" unique_id=928395960]
+[node name="Area3D" type="Area3D" parent="." index="4" unique_id=928395960]
 collision_layer = 0
 collision_mask = 2
 

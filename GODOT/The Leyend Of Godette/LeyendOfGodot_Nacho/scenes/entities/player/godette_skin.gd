@@ -20,6 +20,11 @@ const faces = {
 
 var rng = RandomNumberGenerator.new()
 
+func _ready() -> void:
+	for clip in ["Running_C", "Idle", "Jump_Idle"]:
+		$AnimationPlayer.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+
+
 func set_move_state(state_name: String) -> void:
 	move_state_machine.travel(state_name)
 
@@ -28,10 +33,30 @@ func attack_toggle(value: bool):
 	attacking = value
 
 
+var melee_active := false
+var first_strike := false
+
 func attack() -> void:
-	if not attacking:
-		attack_state_machine.travel("Slice" if $SecondAttackTimer.time_left else "Chop")
-		$AnimationTree.set("parameters/AttackOneShot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	if attacking:
+		return
+	first_strike = $SecondAttackTimer.is_stopped()
+	$SecondAttackTimer.stop()
+	attacking = true
+	attack_state_machine.start("Chop" if first_strike else "Slice", true)
+	$AnimationTree.set("parameters/AttackOneShot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+func _process(_delta: float) -> void:
+	var active: bool = $AnimationTree.get("parameters/AttackOneShot/active")
+	var length: float = attack_state_machine.get_current_length()
+	if melee_active and active and length > 0 and attack_state_machine.get_current_play_position() >= length - 0.01:
+		$AnimationTree.set("parameters/AttackOneShot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+		active = false
+	if melee_active and not active:
+		attacking = false
+		if first_strike:
+			$SecondAttackTimer.start()
+	melee_active = active
 
 
 func defend(forward: bool) -> void:
@@ -59,6 +84,8 @@ func cast_spell() -> void:
 
 
 func hit() -> void:
+	first_strike = false
+	$SecondAttackTimer.stop()
 	# Change the extra animation to Hit_A
 	extra_animation.animation = "Hit_A"
 	$AnimationTree.set("parameters/ExtraOneShot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
