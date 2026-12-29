@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 public class InputManager : MonoBehaviour
@@ -33,10 +32,6 @@ public class InputManager : MonoBehaviour
         playerMovement = GetComponent<PlayerMovement>();
 
         playerControls = new PlayerControls();
-    }
-
-    private void OnEnable()
-    {
         // Movimiento
         playerControls.PlayerMovement.Movement.performed +=
             context => movementInput = context.ReadValue<Vector2>();
@@ -97,19 +92,38 @@ public class InputManager : MonoBehaviour
 
 
 
+    }
+
+    private void OnEnable()
+    {
         playerControls.Enable();
     }
 
     private void OnDisable()
     {
         playerControls.Disable();
+        ClearGameplayActions();
+    }
+
+    private void OnDestroy()
+    {
+        playerControls?.Dispose();
+    }
+
+    public void ClearGameplayActions()
+    {
+        EInput = changeRifleInput = reloadInput = shootInput = scopeInput = false;
     }
 
     public void HandleAllInputs()
     {
         HandleMovementInput();
         HandleSprintingInput();
-        HandleEInput();
+        if (EInput)
+        {
+            EInput = false;
+            DeadBodyPick.Interact(transform);
+        }
 
         animatorManager.UpdateAnimValues(
             horizontalInput,
@@ -137,16 +151,5 @@ public class InputManager : MonoBehaviour
         playerMovement.isRunning =
             bInput && moveAmount > 0.5f;
     }
-
-    IEnumerator HandleEInput()
-    {
-        yield return new WaitForSeconds(.2f);
-        if (EInput)
-        {
-            EInput = false;
-        }
-    }
-
-
 
 }

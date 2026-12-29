@@ -26,7 +26,6 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("Death")]
     public Animator animator;
-    private bool isDead = false;
 
     [Header("Foot Steps")]
     public AudioSource leftFootAudioSource;

@@ -4,30 +4,30 @@ public class PlayerManager : MonoBehaviour
 {
     private InputManager inputManager;
     private PlayerMovement playerMovement;
-    private CameraManager cameraManager;
+    private PlayerCameraManager cameraManager;
 
     private void Awake()
     {
         inputManager = GetComponent<InputManager>();
         playerMovement = GetComponent<PlayerMovement>();
-        cameraManager = FindFirstObjectByType<CameraManager>();
+        cameraManager = FindFirstObjectByType<PlayerCameraManager>();
     }
 
     private void Update()
     {
         // Input y parámetros del Animator.
-        inputManager.HandleAllInputs();
+        if (Time.timeScale > 0f && !WeaponWheel.IsOpen) inputManager.HandleAllInputs();
     }
 
     private void FixedUpdate()
     {
         // Todo lo relacionado con el Rigidbody.
-        playerMovement.HandleAllMovement();
+        if (!WeaponWheel.IsOpen) playerMovement.HandleAllMovement();
     }
 
     private void LateUpdate()
     {
         // La cámara se actualiza después de mover al personaje.
-        cameraManager.HandleAllCameraMovement();
+        if (Time.timeScale > 0f && !WeaponWheel.IsOpen && cameraManager != null) cameraManager.HandleAllCameraMovement();
     }
 }
