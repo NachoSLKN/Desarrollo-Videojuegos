@@ -50,6 +50,7 @@ export const chapters:Chapter[] = [
   original("mejoras","mejoras","Mejoras"),
   original("escalada","escalada","Escalada de Hogarth"),
   original("tren","tren","Tren y evento rápido"),
+  {id:"minijuegos",title:"Minijuegos de Rockwell",status:"Prototipo",paragraphs:["Cannonball Lake: actividad junto al lago; el jugador pulsa espacio repetidamente durante cuatro segundos para ganar potencia antes del salto.","Junkyard Spin: actividad en la chatarrería de Dean; se pulsan A, S, D y F cuando las letras alcanzan la zona dorada. La precisión y los aciertos determinan la puntuación."]},
   original("reconstruccion","reconstruccion","Desmontaje y reconstrucción"),
  ]},
  {id:"grid-3",title:"Elementos de juego",sections:[
@@ -65,6 +66,10 @@ export const chapters:Chapter[] = [
   pending("tile","Tile / módulo de entorno","No trabajado."),
   original("gigante","gigante","Personaje — El Gigante de Hierro"),
   original("hogarth","hogarth","Personaje — Hogarth"),
+  original("dean","dean-npcs","Personajes - Dean y NPCs de Rockwell"),
+  original("enemigos","enemigos","Soldados, fauna y antagonistas"),
+  {id:"dragon",title:"Jefe final - Space-Bat-Angel-Dragon",status:"Prototipo",paragraphs:["Criatura del libro original The Iron Man de Ted Hughes reinterpretada como jefe final. La llegada se anticipa mediante el periódico de Rockwell y se presenta en la quinta noche.","Durante la cinemática se muestra inicialmente plegado, como una silueta negra suspendida ante el sol. El modelo y la presentación están incorporados; el enfrentamiento final sigue en desarrollo."]},
+  {id:"lago",title:"Escenario - Lago de Rockwell",status:"Prototipo",paragraphs:["Zona exterior de Rockwell que alberga Cannonball Lake, una actividad secundaria de salto al agua."]},
   original("chatarreria","chatarreria","Escenario — Chatarrería de Dean"),
   original("bosque","bosque","Escenario — Bosque"),
   original("ciudad","ciudad","Escenario — Ciudad low-poly"),

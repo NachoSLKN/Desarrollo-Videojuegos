@@ -18,6 +18,7 @@ import crashImage from './assets/gdd/crash.png'
 import shaderFlatKitDemo from './assets/gdd/shader-flatkit-demo.png'
 import splashComicV01 from './assets/gdd/splash-comic-v01.png'
 import mixamoCivilRigging from './assets/gdd/mixamo-civil-rigging.png'
+import dragonArrival from './assets/gdd/dragon-arrival-sun.png'
 
 type Page = 'inicio'|'documentacion'|'arte'|'desarrollo'
 const nav: {id:Page;label:string}[]=[{id:'inicio',label:'Inicio'},{id:'documentacion',label:'Documentación'},{id:'arte',label:'Dirección artística'},{id:'desarrollo',label:'Desarrollo'}]
@@ -69,6 +70,14 @@ function SectionBody({s}:{s:Section}){return <>
     <div className="media-single">
       <img src={shaderFlatKitDemo} alt="Aplicación de Flat Kit: Toon Shading and Water en el Gigante"/>
     </div>
+  </>}
+
+  {s.id==='dragon'&&<>
+    <div className="media-title">CINEMÁTICA DE LLEGADA / NOCHE 5</div>
+    <figure className="media-single">
+      <img src={dragonArrival} alt="Silueta negra del dragón plegado ante el sol"/>
+      <small>Captura de la cinemática en Unity: el dragón permanece plegado sobre el disco solar antes de revelarse.</small>
+    </figure>
   </>}
 
   {s.id==='animacion'&&<>
@@ -137,7 +146,7 @@ function App(){
         <span><strong>IRON GIANT</strong><small> PROJECT</small></span>
       </button>
       <nav className="topnav" aria-label="Navegación principal">{nav.map(n=><button key={n.id} className={page===n.id?'active':''} onClick={()=>navigate(n.id)}>{n.label}</button>)}</nav>
-      <div className="topmeta">GDD / v0.3 <span className="accent-dot"/></div>
+      <div className="topmeta">GDD / v0.4 <span className="accent-dot"/></div>
     </header>
 
     {page==='inicio'&&<main className="home">

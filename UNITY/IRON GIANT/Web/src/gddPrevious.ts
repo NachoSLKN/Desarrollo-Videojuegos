@@ -39,7 +39,9 @@ export const chapters:Chapter[] = [
    'El código se seguirá reorganizando para mantener los sistemas escalables y aplicar estados y patrones de diseño cuando sean necesarios.'
   ]},
   {id:'plan',title:'Planificación del desarrollo',paragraphs:[
-   'La fase actual está centrada en la dirección artística y en documentar el trabajo realizado. El resto del proyecto se ampliará en siguientes fases.'
+   "Estado anterior: La fase actual está centrada en la dirección artística y en documentar el trabajo realizado. El resto del proyecto se ampliará en siguientes fases.",
+   "La fase actual amplía el prototipo jugable de Rockwell: actividades secundarias, personajes no jugables, narrativa, ambiente urbano y llegada del jefe final.",
+   "La integración y el diseño sonoro mediante FMOD Studio quedan pendientes."
   ]},
   {id:'pipeline',title:'Pipeline y control de versiones',paragraphs:[
    'Blender y Krita se utilizan para crear y editar recursos; Unity para integrarlos y probarlos; GitHub para control de versiones y documentación.'
@@ -61,8 +63,9 @@ export const chapters:Chapter[] = [
    'La fuente ya se utiliza en los títulos de esta web y se seguirá aplicando a los elementos gráficos donde mantenga una buena legibilidad.'
   ]},
   {id:'animacion',title:'Animación y movimiento',paragraphs:[
-   'El Gigante dispone de movimiento y vuelo. Las animaciones todavía necesitan trabajo y se seguirán ajustando.',
-   'Para el rigging de los personajes civiles de Rockwell se utiliza Adobe Mixamo Auto-Rigger: se prepara el modelo en pose T y se posicionan los marcadores anatómicos antes de generar el esqueleto. La captura documenta esta fase; la integración en Unity se apoya en Codex y herramientas de línea de comandos.'
+   "El Gigante dispone de movimiento y vuelo. Las animaciones todavía necesitan trabajo y se seguirán ajustando.",
+   "Para el rigging de los personajes civiles de Rockwell se utiliza Adobe Mixamo Auto-Rigger: se prepara el modelo en pose T y se posicionan los marcadores anatómicos antes de generar el esqueleto. La captura documenta esta fase; la integración en Unity se apoya en Codex y herramientas de línea de comandos.",
+   "Se ha ampliado el reparto de NPCs de Rockwell, incluidos civiles y personajes de la historia. Adobe Mixamo se utiliza para preparar modelos en pose T, generar el rig y obtener animaciones que se integran en Unity."
   ]},
   {id:'vfx',title:'Efectos visuales',paragraphs:[
    'Se han probado rayos oculares y feedback gráfico de cómic dentro del gameplay.',
@@ -78,18 +81,28 @@ export const chapters:Chapter[] = [
   {id:'hogarth',title:'Hogarth',paragraphs:[
    'Hogarth está integrado en Unity y se utiliza también para comprobar la diferencia de escala respecto al Gigante.'
   ]},
-  {id:'dean',title:'Dean y NPC',paragraphs:['Por hacer.']},
-  {id:'enemigos',title:'Soldados, fauna y dragón',paragraphs:['Por hacer.']}
+  {id:'dean',title:'Dean y NPC',paragraphs:[
+   "Dean participa en la chatarrería y en las actividades del lago y del desguace.",
+   "El reparto de Rockwell incluye habitantes, visitantes del diner y personajes de la historia como Kent Mansley. Se incorporan animaciones, retratos e interacciones mediante diálogos."
+  ]},
+  {id:'enemigos',title:'Soldados, fauna y dragón',paragraphs:[
+   "El prototipo incluye soldados y la respuesta militar de Rockwell, además de fauna costera. El antagonista final es el Space-Bat-Angel-Dragon, basado en el libro original de Ted Hughes."
+  ]}
  ]},
 
  {id:'escenarios',title:'05 · Escenarios',sections:[
   {id:'escenarios-general',title:'Escenario',paragraphs:[
-   'Se ha realizado una primera propuesta de escenario para situar al Gigante en la chatarrería de Dean.'
+   "Se ha realizado una primera propuesta de escenario para situar al Gigante en la chatarrería de Dean.",
+   "Rockwell funciona como escenario 3D explorable que conecta el pueblo, sus exteriores, el lago y la chatarrería de Dean."
   ]},
-  {id:'chatarreria',title:'Chatarrería de Dean',paragraphs:['Por hacer.']},
+  {id:'chatarreria',title:'Chatarrería de Dean',paragraphs:[
+   "La chatarrería de Dean dispone de acceso mediante interacción. Allí se incorpora Junkyard Spin, un minijuego de pulsaciones rítmicas con un vehículo."
+  ]},
   {id:'bosque',title:'Bosque y secuencia de introducción',paragraphs:['Por hacer.']},
   {id:'ciudad',title:'Ciudad low-poly',paragraphs:[
-   'Existe una escena urbana de prueba utilizada para integrar personajes, edificios, cel shading y destrucción de bloques.'
+   "Existe una escena urbana de prueba utilizada para integrar personajes, edificios, cel shading y destrucción de bloques.",
+   "Rockwell se amplía con edificios y comercios de estética low-poly inspirada en los años cincuenta, calles, vías del tren, vegetación, vehículos y población civil.",
+   "El ciclo de día y noche modifica la iluminación, el cielo y la atmósfera del pueblo."
   ]},
   {id:'niveles',title:'Progresión de niveles',paragraphs:['Por definir.']},
   {id:'sintesis-escena',title:'Composición y documentación del escenario',paragraphs:[
@@ -129,7 +142,9 @@ export const chapters:Chapter[] = [
   {id:'tren',title:'Tren y Quick Time Event',paragraphs:['Por hacer.']},
   {id:'reconstruccion',title:'Derrota y reconstrucción',paragraphs:['Por hacer.']},
   {id:'combate',title:'Combate y jefe de zona',paragraphs:[
-   'Actualmente existen pruebas de ataque mediante rayos oculares. El resto del combate está por desarrollar.'
+   "Estado anterior: Actualmente existen pruebas de ataque mediante rayos oculares. El resto del combate está por desarrollar.",
+   "El prototipo incluye ajustes de equipamiento y de cámaras del Gigante.",
+   "Se ha incorporado el dragón como jefe final y una cinemática de presentación. El combate final completo aún requiere desarrollo y validación."
   ]}
  ]},
 
@@ -139,12 +154,19 @@ export const chapters:Chapter[] = [
   ]},
   {id:'reglas',title:'Reglas del juego',paragraphs:['Por definir.']},
   {id:'victoria',title:'Condiciones de victoria y derrota',paragraphs:['Por definir.']},
-  {id:'ia',title:'IA y comportamiento',paragraphs:['Por hacer.']},
+  {id:'ia',title:'IA y comportamiento',paragraphs:[
+   "Rockwell incorpora población civil, movimiento de residentes y respuesta militar a acciones del Gigante. Los comportamientos y su integración siguen en fase de prototipo."
+  ]},
   {id:'expresividad',title:'Expresividad y feedback',paragraphs:[
    'Se están probando animación, efectos, UI y recursos gráficos de cómic como feedback de las acciones.'
   ]},
-  {id:'guardado',title:'Guardado y persistencia',paragraphs:['Por hacer.']},
-  {id:'audio',title:'Audio y música',paragraphs:['Por hacer.']},
+  {id:'guardado',title:'Guardado y persistencia',paragraphs:[
+   "El proyecto cuenta con un sistema de ranuras de partida que conserva el capítulo, el inventario y los recursos. Se continúa revisando su integración."
+  ]},
+  {id:'audio',title:'Audio y música',paragraphs:[
+   "Pendiente de desarrollo. Se utilizará FMOD Studio y su integración con Unity para implementar el diseño sonoro, la música, los efectos y el audio espacial.",
+   "La presencia del plugin y el proyecto FMOD no equivale a una implementación sonora final ni validada."
+  ]},
   {id:'distribucion',title:'Publicación y distribución',paragraphs:['Por definir.']}
  ]},
 
@@ -180,11 +202,12 @@ export const chapters:Chapter[] = [
    rows:[
     ['29/09/2026','Propuesta inicial'],
     ['01/11/2026','Primera estructura extensa del GDD'],
-    ['05/11/2026','Reescritura del GDD como memoria de desarrollo']
+    ['05/11/2026','Reescritura del GDD como memoria de desarrollo'],
+    ['31/12/2026','Devlog: Rockwell, NPCs, Cannonball Lake, Junkyard Spin y Space-Bat-Angel-Dragon; audio FMOD pendiente']
    ]
   }},
   {id:'pendientes',title:'Preguntas abiertas',paragraphs:[
-   'Se completará cuando aparezcan decisiones pendientes que necesiten quedar registradas.'
+   "Implementación y mezcla de audio mediante FMOD Studio; ajustes y validación de la narrativa, los minijuegos y el combate final."
   ]}
  ]}
 ]
