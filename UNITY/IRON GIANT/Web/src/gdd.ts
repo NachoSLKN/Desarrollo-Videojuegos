@@ -89,6 +89,7 @@ export const chapters:Chapter[] = [
   original("entidades","entidad","Entidad"),
   {"id": "unidad", "title": "Unidad / personaje", "status": "Prototipo", "paragraphs": ["Gigante y Hogarth son controlables; habitantes y soldados actúan como NPCs y el dragón es el jefe final en desarrollo."]},
   {"id": "propiedad", "title": "Propiedad / objeto interactivo", "status": "Prototipo", "paragraphs": ["Vehículos, árboles, tornillos y otros objetos pueden ser interactivos según el personaje y el contexto."]},
+  {id:"periodicos",title:"Atrezzo narrativo - Periódicos",status:"Prototipo",paragraphs:["Dos ediciones de prensa de los años cincuenta: una sobre el accidente ferroviario y otra que anticipa la llegada del dragón. Se utilizan como atrezo en las escenas de Rockwell. Diseños sujetos a cambios."]},
   original("escenarios-general","mapa","Escenario"),
   pending("tile","Tile / módulo de entorno","No trabajado."),
   original("gigante","gigante","Personaje — El Gigante de Hierro"),

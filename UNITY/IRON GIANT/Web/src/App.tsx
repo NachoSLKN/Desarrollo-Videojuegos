@@ -21,6 +21,9 @@ import mixamoCivilRigging from './assets/gdd/mixamo-civil-rigging.png'
 import dragonArrival from './assets/gdd/dragon-arrival-sun.png'
 import steamLogo from './assets/gdd/steam-logo.jpg'
 import fmodLogo from './assets/gdd/fmod-logo.png'
+import newspaperDragon from './assets/gdd/newspaper-dragon.png'
+import newspaperTrain from './assets/gdd/newspaper-train.png'
+
 
 type Page = 'inicio'|'documentacion'|'arte'|'desarrollo'
 const nav: {id:Page;label:string}[]=[{id:'inicio',label:'Inicio'},{id:'documentacion',label:'Documentación'},{id:'arte',label:'Dirección artística'},{id:'desarrollo',label:'Desarrollo'}]
@@ -97,6 +100,10 @@ function SectionBody({s}:{s:Section}){return <>
     </figure>
   </>}
 
+  {s.id==='periodicos'&&<>
+    <div className="media-title">EDICIONES DEL PERIÓDICO</div>
+    <ImageGallery items={[["Mysterious Train Accident Investigated",newspaperTrain],["Space Dragon Nearer",newspaperDragon]]}/>
+  </>}
   {s.id==='animacion'&&<>
     <div className="media-title">RIGGING DE PERSONAJES CIVILES / MIXAMO</div>
     <figure className="media-single">
