@@ -163,13 +163,18 @@ export const chapters:Chapter[] = [
       ]
     }
   },
-  {"id": "set1", "title": "Set 1 - Zona prototipo", "status": "Prototipo", "paragraphs": ["Rockwell y su costa, bosque lateral, casa de Hogarth, diner, chatarrería de Dean y lago. La escena DragonFinale está incorporada en la configuración de compilación; su combate final sigue en desarrollo."]},
-  {"id": "nivel-1-1", "title": "1.1 - Primer contacto", "status": "Prototipo", "paragraphs": ["Prólogo en la costa: el barco se acerca a una luz que resulta ser el Gigante; después, el capítulo de Hogarth comienza con el encuentro en el bosque."]},
-  pending("anotaciones-1-1","Anotaciones 1.1",""),
-  {"id": "nivel-1-2", "title": "1.2 - Recolección", "status": "Prototipo", "paragraphs": ["Rockwell: exploración, cooperación, tornillos, taller de Dean y actividades secundarias del lago y la chatarrería."]},
-  pending("anotaciones-1-2","Anotaciones 1.2",""),
-  {"id": "nivel-1-3", "title": "1.3 - Amenaza y cierre", "status": "Prototipo", "paragraphs": ["La reparación de las vías conduce a la acusación y al despliegue militar. La quinta noche introduce al dragón mediante una cinemática; el desenlace se sigue desarrollando."]},
-  pending("anotaciones-1-3","Anotaciones 1.3",""),
+  {"id": "set1", "title": "Estructura general de los niveles", "status": "Prototipo", "paragraphs": ["Rockwell y su costa, bosque lateral, casa de Hogarth, diner, chatarrería de Dean y lago. La escena DragonFinale está incorporada en la configuración de compilación; su combate final sigue en desarrollo."]},
+
+  {"id": "nivel-1-1", "title": "Noche 1 - THE SHIP", "status": "Prototipo", "paragraphs": ["Primer contacto con el juego. El jugador controla al marinero Earl Stutz y navega en medio de una tormenta hasta chocar contra el Gigante de Hierro, al que confunde con un faro."]},
+  pending("anotaciones-1-1","Anotaciones de la noche 1",""),
+
+  {"id": "nivel-1-2", "title": "Noche 2 - IN THE PINES", "status": "Prototipo", "paragraphs": ["Nivel de plataformas 2D en el bosque. Hogarth rescata al Gigante, pero acaba huyendo de él cuando se convierte en una amenaza. El contraste presenta la fuerza del personaje y la incertidumbre de su comportamiento."]},
+  pending("anotaciones-1-2","Anotaciones de la noche 2",""),
+
+  {"id": "nivel-1-3", "title": "Noche 3 - ROCKWELL", "status": "Prototipo", "paragraphs": ["Mundo abierto de Rockwell. El jugador alterna entre Hogarth y el Gigante, explora el pueblo y reúne tornillos, el coleccionable principal y moneda de cambio.", "Los tornillos sirven también para avanzar en la historia. Desde Rockwell se accede a los minijuegos Cannonball Lake y Junkyard Spin y al taller de Dean."]},
+  pending("anotaciones-1-3","Anotaciones de la noche 3",""),
+  {"id": "nivel-1-4", "title": "Noche 4 - MANSLEY & THE ARMY", "status": "Prototipo", "paragraphs": ["Conflicto a dos bandos entre el ejército y el Gigante. Los militares lo consideran una amenaza: después de reparar las vías del tren, lo acusan de haber provocado los daños.", "Cinemática prevista: una acción de Mansley o los militares contra Hogarth provoca que el Gigante pierda el control y entre en modo combate."]},
+  {"id": "nivel-1-5", "title": "Noche 5 - THE LAST STAND", "status": "En estudio", "paragraphs": ["El Space-Bat-Angel-Dragon llega a Rockwell. El pueblo pide al Gigante que lo proteja.", "Se plantea un enfrentamiento a tres bandos: ejército, Gigante y dragón. La mecánica de la cama será parte de la resolución definitiva contra el dragón. El combate y su desenlace siguen pendientes de desarrollo."]},
  ]},
  {id:"grid-7",title:"Diseño Visual y Arte Final — Entrega",sections:[
   original("rubrica","rubrica","Primera muestra de avance · 5 noviembre 2026"),

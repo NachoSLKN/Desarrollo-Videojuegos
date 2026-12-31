@@ -190,11 +190,11 @@ export const chapters:Chapter[] = [
    'Actualmente se trabaja con personajes jugables, objetos destructibles y elementos interactivos básicos.',
    "Personajes controlables, habitantes, soldados, fauna, vehículos, objetos interactivos y destructibles, coleccionables, edificios y zonas de actividad se integran en Rockwell."
   ]},
-  {id:'reglas',title:'Reglas del juego',paragraphs:[
-   "La progresión depende del capítulo, las interacciones y los recursos. Los minijuegos tienen sus propias instrucciones y resultados; el taller permite desbloquear y equipar mejoras."
+  {id:'reglas',title:'Reglas del juego',paragraphs:["La progresión depende del capítulo, las interacciones y los recursos. Los minijuegos tienen sus propias instrucciones y resultados; el taller permite desbloquear y equipar mejoras.",
+   "El juego se estructura en cinco noches. Cada noche tiene sus propios objetivos y reglas de progreso."
   ]},
-  {id:'victoria',title:'Condiciones de victoria y derrota',paragraphs:[
-   "Las actividades y secuencias tienen objetivos individuales; todavía no está validada una condición global de victoria para la aventura completa ni el combate final."
+  {id:'victoria',title:'Condiciones de victoria y derrota',paragraphs:["Las actividades y secuencias tienen objetivos individuales; todavía no está validada una condición global de victoria para la aventura completa ni el combate final.",
+   "Objetivo final previsto: derrotar definitivamente al dragón mediante el enfrentamiento y la mecánica de la cama."
   ]},
   {id:'ia',title:'IA y comportamiento',paragraphs:["Rockwell incorpora población civil, movimiento de residentes y respuesta militar a acciones del Gigante. Los comportamientos y su integración siguen en fase de prototipo.",
    "Rutinas de civiles: recorrer, observar, investigar, avisar, huir y volver. Las patrullas militares reaccionan a incidentes y alertas compartidas."

@@ -56,12 +56,24 @@ const comics: [string, string][] = [
 function ImageGallery({items,className=''}:{items:[string,string][];className?:string}){
   return <div className={'media-grid '+className}>
     {items.map(([label,src])=><figure key={src}>
-      <img src={src} alt={label}/>
+      <img src={src} alt={label} loading="lazy"/>
       <figcaption>{label}</figcaption>
     </figure>)}
   </div>
 }
 
+const captureFiles = import.meta.glob('./assets/gdd/captures/*.png', { eager: true, import: 'default' }) as Record<string,string>
+const captureGroups: Record<string,[string,string][]> = {"gigante":[["Forma original","giant-normal"],["Brazo izquierdo","giant-left-arm"],["Brazo derecho","giant-right-arm"],["Ambos brazos","giant-both-arms"],["Piernas","giant-legs"],["Brazo izquierdo y piernas","giant-left-arm-legs"],["Brazo derecho y piernas","giant-right-arm-legs"],["Modo combate completo","giant-full-armor"],["Capa de Superman","giant-cape"],["Variante inspirada en el libro","giant-book"]],"hogarth":[["Vestuario original","hogarth-normal"],["Explorador","hogarth-explorer"]],"dean-npcs":[["Dean en la chatarreria","dean"]],"enemigos":[["Gaviotas de la costa","birds"],["Ciervo del bosque","deer"]],"dragon":[["Modelo desplegado","dragon-framed"]],"ciudad":[["Vista general de Rockwell","scene-rockwell-day"]],"lago":[["Lago de Rockwell","scene-lake-day"]],"chatarreria":[["Chatarreria de Dean","scene-junkyard-day"]],"interiores":[["Casa de Hogarth","interior-home"],["Annie's Diner","interior-diner-clear"]]}
+
+function PrototypeCaptures({section}:{section:string}){
+  const entries = captureGroups[section]
+  if (!entries) return null
+  return <>
+    <div className="media-title">CAPTURAS DE UNITY / PROTOTIPO</div>
+    <p>Estado actual del desarrollo, sujeto a cambios.</p>
+    <ImageGallery items={entries.map(([label,file])=>[label,captureFiles['./assets/gdd/captures/'+file+'.png']])}/>
+  </>
+}
 function SectionBody({s}:{s:Section}){return <>
   {s.paragraphs?.map((p,i)=><p key={i}>{p}</p>)}
 
@@ -111,6 +123,7 @@ function SectionBody({s}:{s:Section}){return <>
     <div className="media-icon crash-media"><img src={crashImage} alt="Gráfico CRASH utilizado como feedback visual"/></div>
   }
 
+  <PrototypeCaptures section={s.id}/>
   {s.bullets&&<ul className="doc-list">{s.bullets.map((b,i)=><li key={i}>{b}</li>)}</ul>}
   {s.table&&<div className="table-scroll"><table><thead><tr>{s.table.columns.map(c=><th key={c}>{c}</th>)}</tr></thead><tbody>{s.table.rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v.startsWith('#')&&/^#[0-9A-F]{6}$/i.test(v)?<><span className="dot-color" style={{background:v}}/>{v}</>:v}</td>)}</tr>)}</tbody></table></div>}
   {s.id==='paleta'&&<div className="palette-inline">{palette.map(([name,hex])=><div className="palette-chip" key={hex} title={`${name}: ${hex}`}><span style={{background:hex}}/><small>{hex}</small></div>)}</div>}
