@@ -20,9 +20,15 @@ export const chapters:Chapter[] = [
    'El modelo fue realizado por el autor del proyecto.',
    'El proyecto actual reutiliza este material para crear una nueva propuesta visual y jugable en Unity.'
   ]},
-  {id:'pitch',title:'Concepto y pitch',paragraphs:['Juego 3D en tercera persona.']},
+  {id:'pitch',title:'Concepto y pitch',paragraphs:[
+   'Juego 3D en tercera persona.',
+   "La propuesta actual combina un prólogo y secuencias narrativas, un tramo de plataformas 2D con Hogarth y exploración 3D de Rockwell controlando alternativamente a Hogarth y al Gigante."
+  ]},
   {id:'publico',title:'Público objetivo',paragraphs:['Por definir.']},
-  {id:'objetivos',title:'Objetivo del producto',paragraphs:['Crear una demo jugable y visualmente coherente.']}
+  {id:'objetivos',title:'Objetivo del producto',paragraphs:[
+   'Crear una demo jugable y visualmente coherente.',
+   "El prototipo busca combinar la exploración, la cooperación entre ambos personajes y la recreación estilizada del mundo de la película y del libro."
+  ]}
  ]},
 
  {id:'produccion',title:'02 · Producción y técnica',sections:[
@@ -33,10 +39,12 @@ export const chapters:Chapter[] = [
    'Blender.',
    'Krita.',
    'Git y GitHub.',
-   'React, TypeScript y Vite para la web.'
+   'React, TypeScript y Vite para la web.',
+   "PC (Windows), Unity Input System, TextMeshPro. FMOD Studio integrado como plugin; diseño sonoro pendiente."
   ]},
   {id:'arquitectura',title:'Arquitectura del proyecto',paragraphs:[
-   'El código se seguirá reorganizando para mantener los sistemas escalables y aplicar estados y patrones de diseño cuando sean necesarios.'
+   'El código se seguirá reorganizando para mantener los sistemas escalables y aplicar estados y patrones de diseño cuando sean necesarios.',
+   "El proyecto usa componentes C# separados para movimiento, cámara, interacción, equipamiento, economía, guardado, transición de escenas y presentación de capítulos."
   ]},
   {id:'plan',title:'Planificación del desarrollo',paragraphs:[
    "Estado anterior: La fase actual está centrada en la dirección artística y en documentar el trabajo realizado. El resto del proyecto se ampliará en siguientes fases.",
@@ -44,7 +52,8 @@ export const chapters:Chapter[] = [
    "La integración y el diseño sonoro mediante FMOD Studio quedan pendientes."
   ]},
   {id:'pipeline',title:'Pipeline y control de versiones',paragraphs:[
-   'Blender y Krita se utilizan para crear y editar recursos; Unity para integrarlos y probarlos; GitHub para control de versiones y documentación.'
+   'Blender y Krita se utilizan para crear y editar recursos; Unity para integrarlos y probarlos; GitHub para control de versiones y documentación.',
+   "Se utiliza Mixamo para los rigs y animaciones de personajes y Codex como apoyo para integrar y revisar cambios en Unity."
   ]},
   {id:'equipo',title:'Equipo y responsabilidades',paragraphs:['Por definir.']}
  ]},
@@ -56,7 +65,8 @@ export const chapters:Chapter[] = [
   {id:'paleta',title:'Paleta cromática'},
   {id:'materiales',title:'Materiales, texturas y sombreado',paragraphs:[
    'El sombreado actual utiliza Flat Kit: Toon Shading and Water.',
-   'Se ha aplicado cel shading y contorno al Gigante y a elementos de prueba de la escena.'
+   'Se ha aplicado cel shading y contorno al Gigante y a elementos de prueba de la escena.',
+   "Rockwell incorpora materiales estilizados, vegetación otoñal, nieve local y variaciones del cielo y la iluminación según la hora."
   ]},
   {id:'tipografia',title:'Tipografía y rotulación',paragraphs:[
    'Se ha creado una fuente propia basada en la tipografía original de la película para utilizarla en el proyecto.',
@@ -69,17 +79,20 @@ export const chapters:Chapter[] = [
   ]},
   {id:'vfx',title:'Efectos visuales',paragraphs:[
    'Se han probado rayos oculares y feedback gráfico de cómic dentro del gameplay.',
-   'Al destruir un bloque puede aparecer brevemente un gráfico CRASH! con desvanecimiento. Se plantean variantes como BOOM! y efectos de impulso para el vuelo.'
+   'Al destruir un bloque puede aparecer brevemente un gráfico CRASH! con desvanecimiento. Se plantean variantes como BOOM! y efectos de impulso para el vuelo.',
+   "Se han añadido cartelas de capítulo, efectos de daño y reconstrucción del Gigante, además de transiciones de escena y efectos ambientales."
   ]}
  ]},
 
  {id:'personajes',title:'04 · Personajes',sections:[
   {id:'gigante',title:'El Gigante de Hierro',paragraphs:[
    'Modelo 3D propio reutilizado para este proyecto.',
-   'El personaje se documenta mediante vistas frontal, lateral, tres cuartos frontal, tres cuartos trasero y trasera.'
+   'El personaje se documenta mediante vistas frontal, lateral, tres cuartos frontal, tres cuartos trasero y trasera.',
+   "Dispone de locomoción, vuelo desbloqueable, variantes de armadura y vestuario, interacción con Hogarth, recogida, consumo y lanzamiento de objetos del escenario."
   ]},
   {id:'hogarth',title:'Hogarth',paragraphs:[
-   'Hogarth está integrado en Unity y se utiliza también para comprobar la diferencia de escala respecto al Gigante.'
+   'Hogarth está integrado en Unity y se utiliza también para comprobar la diferencia de escala respecto al Gigante.',
+   "Hogarth cuenta con carrera, salto, plataformas y persecución en el bosque, interacción con NPCs y objetos, y variantes de vestuario de explorador. Puede trepar o subir al Gigante y cambiar de personaje durante la exploración."
   ]},
   {id:'dean',title:'Dean y NPC',paragraphs:[
    "Dean participa en la chatarrería y en las actividades del lago y del desguace.",
@@ -98,13 +111,17 @@ export const chapters:Chapter[] = [
   {id:'chatarreria',title:'Chatarrería de Dean',paragraphs:[
    "La chatarrería de Dean dispone de acceso mediante interacción. Allí se incorpora Junkyard Spin, un minijuego de pulsaciones rítmicas con un vehículo."
   ]},
-  {id:'bosque',title:'Bosque y secuencia de introducción',paragraphs:['Por hacer.']},
+  {id:'bosque',title:'Bosque y secuencia de introducción',paragraphs:[
+   "El primer capítulo incluye un recorrido de plataformas lateral y una persecución del Gigante. Hogarth puede correr, saltar, usar la linterna y accionar el interruptor de la subestación; al escapar regresa la historia a Rockwell."
+  ]},
   {id:'ciudad',title:'Ciudad low-poly',paragraphs:[
    "Existe una escena urbana de prueba utilizada para integrar personajes, edificios, cel shading y destrucción de bloques.",
    "Rockwell se amplía con edificios y comercios de estética low-poly inspirada en los años cincuenta, calles, vías del tren, vegetación, vehículos y población civil.",
    "El ciclo de día y noche modifica la iluminación, el cielo y la atmósfera del pueblo."
   ]},
-  {id:'niveles',title:'Progresión de niveles',paragraphs:['Por definir.']},
+  {id:'niveles',title:'Progresión de niveles',paragraphs:[
+   "Ruta narrativa del prototipo: prólogo marítimo, llegada a la casa de Hogarth, bosque y persecución, exploración de Rockwell, actividades secundarias, intervención del ejército y presentación del jefe final."
+  ]},
   {id:'sintesis-escena',title:'Composición y documentación del escenario',paragraphs:[
    'Se seguirán incorporando capturas de las escenas conforme avance el trabajo artístico.'
   ]}
@@ -112,35 +129,52 @@ export const chapters:Chapter[] = [
 
  {id:'interfaz',title:'06 · Interfaz y navegación',sections:[
   {id:'hud',title:'HUD de juego',paragraphs:[
-   'Existe un HUD integrado en Unity con información de personaje, salud, recursos, lock-on y controles de prueba.'
+   'Existe un HUD integrado en Unity con información de personaje, salud, recursos, lock-on y controles de prueba.',
+   "El HUD muestra retratos, vida, recursos, brújula y diálogos. Las ruedas de equipamiento y de órdenes Stay/Follow permiten seleccionar acciones y variantes según el personaje."
   ]},
   {id:'menus',title:'Title Screen, menú principal y carga',paragraphs:[
-   'Existen pruebas de pantalla de título, menú y carga. Los cómics del proyecto se utilizarán también como recurso visual en las pantallas de carga.'
+   'Existen pruebas de pantalla de título, menú y carga. Los cómics del proyecto se utilizarán también como recurso visual en las pantallas de carga.',
+   "El menú principal es interactivo y tiene diseño de cómic, con ranuras de partida, opciones, controles, álbum fotográfico y galería de cinemáticas. Las pantallas de pausa ofrecen reanudar, opciones, controles, vestuario y regresar a la portada."
   ]},
   {id:'navegacion',title:'Diagrama de navegación',paragraphs:[
-   'Title Screen → Menú → Carga → Partida.'
+   'Title Screen → Menú → Carga → Partida.',
+   "Flujo actual: portada de cómic → partida nueva o continuar → prólogo/capítulo guardado. Las transiciones de escena también conectan el taller, el diner y la casa de Hogarth; el menú de pausa permite regresar a la portada."
   ]},
   {id:'accesibilidad',title:'Accesibilidad y localización',paragraphs:['Por definir.']}
  ]},
 
  {id:'mecanicas',title:'07 · Mecánicas de juego',sections:[
-  {id:'papel',title:'Papel del jugador',paragraphs:['El jugador controla al Gigante y a Hogarth.']},
-  {id:'controles',title:'Controles',paragraphs:[
-   'Existen controles de movimiento y diferentes acciones del Gigante.'
+  {id:'papel',title:'Papel del jugador',paragraphs:[
+   'El jugador controla al Gigante y a Hogarth.',
+   "Hogarth explora a escala humana, supera obstáculos y habla con los habitantes; el Gigante ofrece una perspectiva a gran escala y puede interactuar con el entorno, transportar a Hogarth y utilizar equipamiento."
   ]},
-  {id:'bucle',title:'Ciclo de juego',paragraphs:['Por definir.']},
+  {id:'controles',title:'Controles',paragraphs:[
+   'Existen controles de movimiento y diferentes acciones del Gigante.',
+   "En Rockwell: WASD para moverse, E para interactuar, Tab para cambiar personaje, R/LB para la rueda de equipo y órdenes, V/R3 para primera persona, Esc/P para pausa.",
+   "Hogarth usa espacio para saltar y Mayús para correr. El Gigante puede recoger y lanzar objetos, y volar después de desbloquear las piernas. El menú incluye la referencia de controles."
+  ]},
+  {id:'bucle',title:'Ciclo de juego',paragraphs:[
+   "Explorar y avanzar en los capítulos, alternar entre Hogarth y el Gigante, recoger tornillos, desbloquear mejoras en el taller de Dean, realizar actividades opcionales y avanzar en el conflicto de Rockwell."
+  ]},
   {id:'tornillos',title:'Tornillos y recursos',paragraphs:[
    'Los tornillos funcionan como recurso del proyecto y ya existe un contador integrado en el HUD.',
-   'Los bloques destructibles pueden añadir tornillos al romperse.'
+   'Los bloques destructibles pueden añadir tornillos al romperse.',
+   "Se han integrado tornillos recogibles en Rockwell. La historia utiliza un contador específico para activar el evento de reparación de la vía; el saldo del taller se mantiene aparte."
   ]},
   {id:'mejoras',title:'Sistema de mejoras',paragraphs:[
-   'Se han preparado variantes visuales del Gigante con diferentes piezas. El sistema jugable de mejoras todavía está por definir.'
+   'Estado anterior: se han preparado variantes visuales del Gigante con diferentes piezas. El sistema jugable de mejoras todavía está por definir.',
+   "El taller de Dean permite comprar, equipar o retirar mejoras, variantes de armadura y vestuario, desbloquear el vuelo y reparar al Gigante. Las compras y el equipo se conservan por ranura."
   ]},
   {id:'escalada',title:'Escalada sobre el Gigante',paragraphs:[
-   'Por hacer. La idea es que Hogarth pueda utilizar el cuerpo del Gigante para alcanzar determinadas zonas.'
+   'Propuesta inicial. La idea es que Hogarth pueda utilizar el cuerpo del Gigante para alcanzar determinadas zonas.',
+   "En el prototipo de Rockwell, Hogarth puede trepar o subir al Gigante y soltarse. El sistema de interacción permite que ambos personajes cooperen durante la exploración."
   ]},
-  {id:'tren',title:'Tren y Quick Time Event',paragraphs:['Por hacer.']},
-  {id:'reconstruccion',title:'Derrota y reconstrucción',paragraphs:['Por hacer.']},
+  {id:'tren',title:'Tren y Quick Time Event',paragraphs:[
+   "Rockwell contiene vías y un tren en movimiento. La recolección de tornillos activa la reparación de las vías y la secuencia de acusación que desencadena la llegada del ejército. El QTE específico sigue sujeto a revisión."
+  ]},
+  {id:'reconstruccion',title:'Derrota y reconstrucción',paragraphs:[
+   "Se ha implementado un prototipo de pérdida de vida, despiece y recuperación del Gigante: el jugador selecciona las piezas desprendidas, las mueve y las acopla en el punto de reconstrucción para recuperar parte de la vida."
+  ]},
   {id:'combate',title:'Combate y jefe de zona',paragraphs:[
    "Estado anterior: Actualmente existen pruebas de ataque mediante rayos oculares. El resto del combate está por desarrollar.",
    "El prototipo incluye ajustes de equipamiento y de cámaras del Gigante.",
@@ -150,15 +184,21 @@ export const chapters:Chapter[] = [
 
  {id:'sistemas',title:'08 · Sistemas y elementos',sections:[
   {id:'entidades',title:'Entidades y componentes',paragraphs:[
-   'Actualmente se trabaja con personajes jugables, objetos destructibles y elementos interactivos básicos.'
+   'Actualmente se trabaja con personajes jugables, objetos destructibles y elementos interactivos básicos.',
+   "Personajes controlables, habitantes, soldados, fauna, vehículos, objetos interactivos y destructibles, coleccionables, edificios y zonas de actividad se integran en Rockwell."
   ]},
-  {id:'reglas',title:'Reglas del juego',paragraphs:['Por definir.']},
-  {id:'victoria',title:'Condiciones de victoria y derrota',paragraphs:['Por definir.']},
+  {id:'reglas',title:'Reglas del juego',paragraphs:[
+   "La progresión depende del capítulo, las interacciones y los recursos. Los minijuegos tienen sus propias instrucciones y resultados; el taller permite desbloquear y equipar mejoras."
+  ]},
+  {id:'victoria',title:'Condiciones de victoria y derrota',paragraphs:[
+   "Las actividades y secuencias tienen objetivos individuales; todavía no está validada una condición global de victoria para la aventura completa ni el combate final."
+  ]},
   {id:'ia',title:'IA y comportamiento',paragraphs:[
    "Rockwell incorpora población civil, movimiento de residentes y respuesta militar a acciones del Gigante. Los comportamientos y su integración siguen en fase de prototipo."
   ]},
   {id:'expresividad',title:'Expresividad y feedback',paragraphs:[
-   'Se están probando animación, efectos, UI y recursos gráficos de cómic como feedback de las acciones.'
+   'Se están probando animación, efectos, UI y recursos gráficos de cómic como feedback de las acciones.',
+   "Los diálogos incorporan retratos, bocadillos y avance por líneas; las animaciones de habitantes y soldados y la reacción de la ciudad refuerzan la narrativa."
   ]},
   {id:'guardado',title:'Guardado y persistencia',paragraphs:[
    "El proyecto cuenta con un sistema de ranuras de partida que conserva el capítulo, el inventario y los recursos. Se continúa revisando su integración."
@@ -167,7 +207,9 @@ export const chapters:Chapter[] = [
    "Pendiente de desarrollo. Se utilizará FMOD Studio y su integración con Unity para implementar el diseño sonoro, la música, los efectos y el audio espacial.",
    "La presencia del plugin y el proyecto FMOD no equivale a una implementación sonora final ni validada."
   ]},
-  {id:'distribucion',title:'Publicación y distribución',paragraphs:['Por definir.']}
+  {id:'distribucion',title:'Publicación y distribución',paragraphs:[
+   "La documentación del proyecto está publicada en GitHub Pages y existe una demo temprana en itch.io. La versión definitiva y sus condiciones de distribución permanecen por definir."
+  ]}
  ]},
 
  {id:'entrega',title:'09 · Arte Final: entrega',sections:[
@@ -182,12 +224,13 @@ export const chapters:Chapter[] = [
    'En esta fase se ha priorizado definir y probar la dirección artística antes de ampliar el alcance jugable.'
   ]},
   {id:'evidencias',title:'Evidencias del proceso artístico',paragraphs:[
-   'Las capturas y piezas de esta web documentan el trabajo realizado durante el desarrollo.'
+   'Las capturas y piezas de esta web documentan el trabajo realizado durante el desarrollo.',
+   "El GDD documenta solo avances constatados; las capturas adicionales se reservarán hasta que el arte y las mecánicas estén más consolidados."
   ]}
  ]},
 
  {id:'anexos',title:'10 · Anexos y referencias',sections:[
-  {id:'referencias',title:'Referencias principales',bullets:['The Iron Giant.','Cómic clásico y pop-art.']},
+  {id:'referencias',title:'Referencias principales',bullets:['The Iron Giant.','The Iron Man, Ted Hughes.','Cómic clásico y pop-art.']},
   {id:'glosario',title:'Glosario',table:{
    columns:['Término','Significado'],
    rows:[
