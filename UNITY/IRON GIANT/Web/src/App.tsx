@@ -19,6 +19,8 @@ import shaderFlatKitDemo from './assets/gdd/shader-flatkit-demo.png'
 import splashComicV01 from './assets/gdd/splash-comic-v01.png'
 import mixamoCivilRigging from './assets/gdd/mixamo-civil-rigging.png'
 import dragonArrival from './assets/gdd/dragon-arrival-sun.png'
+import steamLogo from './assets/gdd/steam-logo.jpg'
+import fmodLogo from './assets/gdd/fmod-logo.png'
 
 type Page = 'inicio'|'documentacion'|'arte'|'desarrollo'
 const nav: {id:Page;label:string}[]=[{id:'inicio',label:'Inicio'},{id:'documentacion',label:'Documentación'},{id:'arte',label:'Dirección artística'},{id:'desarrollo',label:'Desarrollo'}]
@@ -62,6 +64,9 @@ function ImageGallery({items,className=''}:{items:[string,string][];className?:s
 
 function SectionBody({s}:{s:Section}){return <>
   {s.paragraphs?.map((p,i)=><p key={i}>{p}</p>)}
+
+  {s.id==='objetivo-producto'&&<figure className="media-single"><img src={steamLogo} alt="Steam, plataforma prevista" style={{maxWidth:160}}/><small>Plataforma a valorar en el futuro. No existe lanzamiento confirmado. Steam y su logotipo son marcas de Valve Corporation.</small></figure>}
+  {s.id==='audio'&&<figure className="media-single"><img src={fmodLogo} alt="FMOD Studio" style={{maxWidth:220}}/><small>Implementación del audio prevista con FMOD Studio de Firelight Technologies Pty Ltd.</small></figure>}
 
   {s.id==='gigante'&&<>
     <div className="media-title">TURNAROUND</div>

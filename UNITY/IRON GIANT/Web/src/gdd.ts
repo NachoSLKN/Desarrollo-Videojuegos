@@ -22,6 +22,32 @@ export const chapters:Chapter[] = [
   original("pitch","grid-tactics","The Iron Giant — Descripción general"),
   original("publico","publico","Público objetivo"),
   original("objetivos","objetivo-producto","Objetivo del producto"),
+  {
+    "id": "estado-actual",
+    "title": "Estado actual del prototipo",
+    "status": "Prototipo",
+    "bullets": [
+      "Motor: Unity 6.3 LTS, URP e Input System.",
+      "Menú de cómic, pantalla de título, carga y pausa.",
+      "Prólogo marítimo del falso faro, casa de Hogarth y encuentro en el bosque.",
+      "Capítulo de plataformas y persecución lateral en 2D; Rockwell explorable en 3D.",
+      "Dos personajes jugables: Hogarth y el Gigante.",
+      "Movimiento, salto, carrera, vuelo, cooperación y cambio de personaje.",
+      "Cámara orbital y primera persona; rueda de equipamiento y órdenes al compañero.",
+      "Entorno reactivo: vehículos y árboles interactivos, elementos destructibles.",
+      "Vida, daño, despiece y reconstrucción del Gigante.",
+      "Variantes del Gigante y Hogarth; equipamiento modular y taller de Dean.",
+      "Tornillos, compras, reparación y persistencia por ranura.",
+      "NPCs, diálogos, retratos, rigging y animaciones con Mixamo.",
+      "Rockwell: calles, edificios, puerto, ferrocarril, diner, casa de Hogarth, lago y chatarrería.",
+      "Ciclo de día y noche, nieve, vegetación, tráfico y fauna.",
+      "Eventos narrativos: reparación de las vías, acusación de Mansley y aparición del ejército.",
+      "Dos minijuegos: Cannonball Lake y Junkyard Spin.",
+      "Space-Bat-Angel-Dragon: modelo y cinemática de presentación; jefe final en desarrollo.",
+      "Álbum de fotografías y galería de cinemáticas desbloqueables.",
+      "Audio: integración final con FMOD Studio pendiente."
+    ]
+  },
   {"id": "mvp", "title": "MVP - Producto mínimo viable", "status": "Prototipo", "paragraphs": ["Prototipo actual: menú, prólogo, capítulo de bosque, Rockwell explorable, dos personajes jugables, taller, actividades y secuencias narrativas. El cierre y la validación del MVP siguen pendientes."]},
   pending("mmp","MMP — Producto mínimo comercializable"),
   pending("map","MAP — Producto mínimo asombroso"),
@@ -95,6 +121,48 @@ export const chapters:Chapter[] = [
  ]},
  {id:"grid-6",title:"Niveles de juego",sections:[
   original("niveles","niveles","Introducción / Niveles de juego"),
+  {
+    "id": "cinco-noches",
+    "title": "Estructura narrativa - Cinco noches",
+    "status": "Definido",
+    "paragraphs": [
+      "El juego se divide en cinco noches, señalizadas mediante cartelas inspiradas en el cómic."
+    ],
+    "table": {
+      "columns": [
+        "Noche",
+        "Título",
+        "Contenido"
+      ],
+      "rows": [
+        [
+          "1",
+          "The Ship",
+          "Prólogo marítimo del falso faro."
+        ],
+        [
+          "2",
+          "In the Pines",
+          "Hogarth, el bosque y el encuentro con el Gigante."
+        ],
+        [
+          "3",
+          "Rockwell",
+          "Exploración del pueblo y actividades secundarias."
+        ],
+        [
+          "4",
+          "Mansley & the Army",
+          "Acusación de Mansley y aparición del ejército."
+        ],
+        [
+          "5",
+          "The Last Stand",
+          "Llegada del dragón y enfrentamiento final en desarrollo."
+        ]
+      ]
+    }
+  },
   {"id": "set1", "title": "Set 1 - Zona prototipo", "status": "Prototipo", "paragraphs": ["Rockwell y su costa, bosque lateral, casa de Hogarth, diner, chatarrería de Dean y lago. La escena DragonFinale está incorporada en la configuración de compilación; su combate final sigue en desarrollo."]},
   {"id": "nivel-1-1", "title": "1.1 - Primer contacto", "status": "Prototipo", "paragraphs": ["Prólogo en la costa: el barco se acerca a una luz que resulta ser el Gigante; después, el capítulo de Hogarth comienza con el encuentro en el bosque."]},
   pending("anotaciones-1-1","Anotaciones 1.1",""),
