@@ -1,6 +1,24 @@
 ﻿{
     "games":  [
                   {
+                      "id": "unity-essentials",
+                      "title": "Essentials Pathway",
+                      "engine": "Unity",
+                      "folder": "UNITY/PATHWAYS/UNITY ESSENTIALS",
+                      "status": "Finalizado",
+                      "description": "Pathway de Unity Learn completado: seis escenas interactivas de 3D, audio, programación, físicas y un puzle 2D.",
+                      "tags": [
+                          "Unity 6",
+                          "C#",
+                          "2D",
+                          "3D",
+                          "WebGL"
+                      ],
+                      "github": "https://github.com/NachoSLKN/Desarrollo-Videojuegos/tree/main/UNITY/PATHWAYS/UNITY%20ESSENTIALS",
+                      "readme": "https://github.com/NachoSLKN/Desarrollo-Videojuegos/blob/main/UNITY/PATHWAYS/UNITY%20ESSENTIALS/README.md",
+                      "imageUrl": "./games/unity-essentials/portada.png"
+                  },
+                  {
                       "id": "nascor-vr-metro",
                       "title": "Metro VR",
                       "engine": "Unity",
