@@ -13,7 +13,7 @@ Official Unity Technologies certification in virtual reality development.
 - **Issued:** December 9, 2026
 - **Expires:** December 9, 2031
 
-[Verify certification on Credly](https://www.credly.com/go/ggz5HKYK)
+[Verify certification on Credly](https://www.credly.com/go/ggz5HKYK) | [Credly profile](https://www.credly.com/users/ignacio-linan-vicente/badges/credly)
 
 ## Projects
 
