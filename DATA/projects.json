@@ -38,23 +38,6 @@
                       "readme": "https://github.com/NachoSLKN/Desarrollo-Videojuegos/blob/main/UNITY/CERTIFICATIONS/UNITY%20CERTIFIED%20USER%20-%20VR%20DEVELOPER/%28VR%29%20NASCOR/PROYECTO_METRO/README.md"
                   },
                   {
-                      "id": "nascor-vr-clase",
-                      "title": "NASCOR VR | Prácticas de clase",
-                      "engine": "Unity",
-                      "status": "En desarrollo",
-                      "description": "Prueba los mandos y las manos virtuales en Unity. Practica el agarre de objetos y su acople en un socket con XR Interaction Toolkit.",
-                      "tags": [
-                          "Unity",
-                          "C#",
-                          "XR",
-                          "OpenXR"
-                      ],
-                      "folder": "UNITY/CERTIFICATIONS/UNITY CERTIFIED USER - VR DEVELOPER/(VR) NASCOR/PROYECTO_CLASE",
-                      "github": "https://github.com/NachoSLKN/Desarrollo-Videojuegos/tree/main/UNITY/CERTIFICATIONS/UNITY%20CERTIFIED%20USER%20-%20VR%20DEVELOPER/%28VR%29%20NASCOR/PROYECTO_CLASE",
-                      "readme": "https://github.com/NachoSLKN/Desarrollo-Videojuegos/blob/main/UNITY/CERTIFICATIONS/UNITY%20CERTIFIED%20USER%20-%20VR%20DEVELOPER/%28VR%29%20NASCOR/PROYECTO_CLASE/README.md",
-                      "imageUrl": "https://raw.githubusercontent.com/NachoSLKN/Desarrollo-Videojuegos/main/UNITY/CERTIFICATIONS/UNITY%20CERTIFIED%20USER%20-%20VR%20DEVELOPER/%28VR%29%20NASCOR/PROYECTO_CLASE/portada.png"
-                  },
-                  {
                       "id":  "hitman",
                       "title":  "Hitman: The Temple Sun",
                       "engine":  "Unity",
