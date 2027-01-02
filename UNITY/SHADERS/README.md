@@ -1,6 +1,6 @@
 # Shader Graph Fundamentals
 
-![Shader Graph Fundamentals](img/1.JPG)
+![Shader Graph Fundamentals — Portfolio Cover](https://nachoslkn.com/img/Portada.png)
 
 Introductory project to **shaders and Unity Shader Graph**, created while learning the fundamentals of shader development through the **GameDev.tv** course *Unity Shader Graph: Create Procedural Shaders & Dynamic FX*.
 
@@ -22,6 +22,8 @@ Throughout the project I experimented with:
 - Water, foam and refraction
 
 ## Shader Examples
+
+![Shader Graph Fundamentals — Winter scene](img/1.JPG)
 
 ![Shader Example](img/2.JPG)
 
